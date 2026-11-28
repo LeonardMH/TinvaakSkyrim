@@ -17,6 +17,11 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <set>
+#include <map>
+#include <format>
+
+#include <nlohmann/json.hpp>
 
 #undef GetObject
 #undef PlaySound
