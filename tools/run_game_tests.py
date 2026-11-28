@@ -7,7 +7,8 @@
 4. Writes testrun.json (which turns on the plugin's test mode) and launches the game through
    MO2's "LoreRim" (SKSE) executable with the Tinvaak Dev profile.
 5. Waits for TinvaakTestReport.json; the plugin quits the game when done. After a timeout it
-   kills only the SkyrimSE.exe it started, never MO2.
+   kills only the SkyrimSE.exe it started. MO2 is only ended when it failed to start the game
+   (it then waits forever behind a lock window).
 6. Restores everything from step 3, removes testrun.json, prints the report.
 
 Usage: python tools/run_game_tests.py [--suite smoke,spells,...|all] [--rebuild-fixture] [--timeout 900]
@@ -37,6 +38,46 @@ USER_DIR = SKSE_DIR / "Tinvaak"
 REPORT = SKSE_DIR / "TinvaakTestReport.json"
 FIXTURE_SAVE = "TinvaakFixture"
 OUT = ROOT / "out"
+
+
+def job_forbids_breakaway() -> bool:
+    """MO2 starts games with CREATE_BREAKAWAY_FROM_JOB. Inside a job object that does not allow
+    breakaway (some terminals and agent shells run commands in one) that fails with
+    ERROR_ACCESS_DENIED, and MO2 then waits forever behind its lock window."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    class Basic(ctypes.Structure):
+        _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("LimitFlags", wintypes.DWORD),
+                    ("c", ctypes.c_size_t), ("d", ctypes.c_size_t), ("e", wintypes.DWORD),
+                    ("f", ctypes.c_size_t), ("g", wintypes.DWORD), ("h", wintypes.DWORD)]
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.IsProcessInJob.argtypes = [wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)]
+    k32.QueryInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                              ctypes.c_void_p]
+    in_job = wintypes.BOOL()
+    if not k32.IsProcessInJob(k32.GetCurrentProcess(), None, ctypes.byref(in_job)) or not in_job:
+        return False
+    info = Basic()
+    if not k32.QueryInformationJobObject(None, 2, ctypes.byref(info), ctypes.sizeof(info), None):
+        return False
+    JOB_OBJECT_LIMIT_BREAKAWAY_OK = 0x800
+    return not (info.LimitFlags & JOB_OBJECT_LIMIT_BREAKAWAY_OK)
+
+
+def spawn_failed(since: float) -> bool:
+    """usvfs logs "failed to spawn" when MO2 could not start the game's executable."""
+    for log in (INSTANCE / "logs").glob("usvfs-*.log"):
+        try:
+            if log.stat().st_mtime >= since and "failed to spawn" in log.read_text(encoding="utf-8", errors="replace"):
+                return True
+        except OSError:
+            pass
+    return False
 
 
 def running(image: str) -> list[int]:
@@ -126,6 +167,10 @@ def main() -> int:
         if running(image):
             print(f"{image} is running; close it first (the tests launch the game themselves)")
             return 2
+    if job_forbids_breakaway():
+        print("this shell runs commands in a job object that forbids breakaway, so MO2 cannot start the game "
+              "(ERROR_ACCESS_DENIED). Run the tests from a normal PowerShell or cmd window.")
+        return 2
 
     games = ROOT / "tests" / "game"
     available = sorted(p for p in games.glob("*.json") if p.name != "fixture.json")
@@ -190,6 +235,10 @@ def main() -> int:
                 if pids:
                     game_pid = pids[0]
                     print(f"game started (pid {game_pid}) after {time.time() - started:.0f} s")
+                elif spawn_failed(started - 1):
+                    print("MO2 could not start skse64_loader.exe (see logs/mo_interface.log); ending MO2")
+                    subprocess.run(["taskkill", "/PID", str(mo2.pid), "/F"], capture_output=True)
+                    break
                 elif mo2.poll() is not None and not running("ModOrganizer.exe") and time.time() - started > 20:
                     print("MO2 exited and no game is running: the game failed to start or closed at once")
                     break
