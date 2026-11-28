@@ -1,0 +1,305 @@
+// SPDX-License-Identifier: MIT
+#include <doctest/doctest.h>
+
+#include "core/match/matcher.h"
+#include "sample_vocab.h"
+
+using namespace tvk;
+using namespace tvk::test;
+
+namespace {
+
+MatchResult M(const Vocabulary& v, std::string text, MatchSettings s = {}, const CommandWords& w = CommandWords{})
+{
+    return Match({ Hypothesis{ std::move(text), 1.0f } }, v, w, s);
+}
+
+std::string Target(const MatchResult& r) { return r.command && r.command->target ? r.command->target->display : ""; }
+
+}  // namespace
+
+TEST_CASE("vocabulary: short forms, aliases, exclusions, clashes, bias phrases")
+{
+    CHECK(Vocabulary::ShortForms("Apocalypse: Ash Shell") == std::vector<std::string>{ "ash shell" });
+    CHECK(Vocabulary::ShortForms("[Apoc] Ash Shell") == std::vector<std::string>{ "ash shell" });
+    CHECK(Vocabulary::ShortForms("Fireball").empty());
+
+    AliasTable aliases{ { "skyrim.esm|0x01C789", { "fire orb" } } };
+    auto v = SampleVocabulary(aliases, { "skyrim.esm|0x02B96B" });
+    const auto* fireball = v.Find("skyrim.esm|0x01C789");
+    REQUIRE(fireball);
+    CHECK(std::ranges::find(fireball->spoken, "fire orb") != fireball->spoken.end());
+    CHECK_FALSE(v.Find("skyrim.esm|0x02B96B"));  // Frostbite excluded
+    const auto* ash = v.Find("apocalypse - magic of skyrim.esp|0x000AB1");
+    REQUIRE(ash);
+    CHECK(std::ranges::find(ash->spoken, "ash shell") != ash->spoken.end());
+
+    auto bias = v.BiasPhrases();
+    CHECK(std::ranges::find(bias, "fus ro dah") != bias.end());
+    CHECK(std::ranges::find(bias, "steel sword") != bias.end());
+
+    // Same name on two kinds is reported as a clash.
+    Vocabulary c;
+    c.Add(E(EntryKind::Spell, "Oakflesh", 1));
+    c.Add(E(EntryKind::Power, "Oakflesh", 2));
+    c.Finalize({}, {});
+    REQUIRE(c.Clashes().size() == 1);
+    CHECK(c.Clashes()[0].spoken == "oakflesh");
+}
+
+TEST_CASE("matcher: bare spell names and hands")
+{
+    auto v = SampleVocabulary();
+    auto r = M(v, "Fireball");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipSpell);
+    CHECK(Target(r) == "Fireball");
+    CHECK_FALSE(r.command->hand);
+
+    r = M(v, "fireball left");
+    REQUIRE(r.accepted);
+    CHECK(r.command->hand == Hand::Left);
+    r = M(v, "flames both");
+    REQUIRE(r.accepted);
+    CHECK(r.command->hand == Hand::Both);
+    r = M(v, "healing offhand");
+    REQUIRE(r.accepted);
+    CHECK(r.command->hand == Hand::Left);
+    r = M(v, "oak flesh");  // split word from the recognizer
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Oakflesh");
+    r = M(v, "ash shell");  // automatic short form
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Apocalypse: Ash Shell");
+}
+
+TEST_CASE("matcher: cast, hold, release, follower casts")
+{
+    auto v = SampleVocabulary();
+    auto r = M(v, "cast oakflesh");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastSpell);
+
+    r = M(v, "cast close wounds on lydia");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastOnFollower);
+    REQUIRE(r.command->follower);
+    CHECK(r.command->follower->display == "Lydia");
+    CHECK(r.command->follower->handle == 0x1234);
+
+    r = M(v, "healing lydia");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastOnFollower);
+
+    r = M(v, "hold flames right");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::HoldSpell);
+    CHECK(r.command->hand == Hand::Right);
+
+    r = M(v, "release");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::Release);
+}
+
+TEST_CASE("matcher: shouts by words, shouts and powers by name")
+{
+    auto v = SampleVocabulary();
+    auto r = M(v, "fus");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::Shout);
+    CHECK(r.command->target->words == 1);
+
+    r = M(v, "fus ro dah");
+    REQUIRE(r.accepted);
+    CHECK(r.command->target->words == 3);
+    r = M(v, "fus row da");  // as a recognizer might write it
+    REQUIRE(r.accepted);
+    CHECK(r.command->target->words == 3);
+    r = M(v, "wuld nah");
+    REQUIRE(r.accepted);
+    CHECK(r.command->target->display == "Whirlwind Sprint");
+    CHECK(r.command->target->words == 2);
+
+    r = M(v, "unrelenting force");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipShout);
+
+    r = M(v, "dragonskin");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipPower);
+    r = M(v, "cast dragonskin");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::UsePower);
+}
+
+TEST_CASE("matcher: items, potions, food, poisons, scrolls, torch")
+{
+    auto v = SampleVocabulary();
+    auto r = M(v, "steel sword");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipItem);
+    r = M(v, "equip hunting bow");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Hunting Bow");
+    r = M(v, "iron dagger left");
+    REQUIRE(r.accepted);
+    CHECK(r.command->hand == Hand::Left);
+    r = M(v, "unequip steel shield");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::UnequipItem);
+    r = M(v, "equip steel helmet");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Steel Helmet");
+    r = M(v, "torch");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::Torch);
+    r = M(v, "drink restore health");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::DrinkEffect);
+    r = M(v, "drink potion of minor healing");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::DrinkPotion);
+    r = M(v, "eat vegetable soup");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::Eat);
+    r = M(v, "apply paralysis poison right");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::ApplyPoison);
+    CHECK(r.command->hand == Hand::Right);
+    r = M(v, "cast scroll of fireball");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastScroll);
+    r = M(v, "scroll of fireball");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipScroll);
+}
+
+TEST_CASE("matcher: outfits, recitals and fixed commands")
+{
+    auto v = SampleVocabulary();
+    struct Case {
+        const char* said;
+        CommandKind kind;
+    };
+    const Case cases[] = {
+        { "town clothes", CommandKind::WearOutfit },
+        { "wear town clothes", CommandKind::WearOutfit },
+        { "previous outfit", CommandKind::PreviousOutfit },
+        { "save outfit", CommandKind::SaveOutfit },
+        { "clear hands", CommandKind::ClearHands },
+        { "fish mode", CommandKind::RunRecital },
+        { "halt", CommandKind::Halt },
+        { "end fish mode", CommandKind::EndRecital },
+        { "end featherfall", CommandKind::EndSpell },
+        { "begin recital", CommandKind::BeginRecital },
+        { "seal recital", CommandKind::SealRecital },
+        { "tinvaak rest", CommandKind::Pause },
+        { "tinvaak listen", CommandKind::Resume },
+    };
+    for (const auto& c : cases) {
+        CAPTURE(c.said);
+        auto r = M(v, c.said);
+        REQUIRE(r.accepted);
+        CHECK(r.command->kind == c.kind);
+    }
+}
+
+TEST_CASE("matcher: free text names for seal recital and save outfit")
+{
+    auto v = SampleVocabulary();
+    auto r = M(v, "seal recital as morning routine");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::SealRecital);
+    CHECK(r.command->freeText == "morning routine");
+    CHECK(r.command->Describe() == "Seal recital as Morning Routine");
+    r = M(v, "save outfit as swim gear");
+    REQUIRE(r.accepted);
+    CHECK(r.command->freeText == "swim gear");
+}
+
+TEST_CASE("matcher: rejects chatter and far-off names")
+{
+    auto v = SampleVocabulary();
+    for (const char* chatter : { "what are you doing tonight", "okay let me check the map", "uh huh",
+                                 "i think we should go north", "the weather is nice", "pass me the salt please",
+                                 "did you see that dragon", "hold on a second" }) {
+        CAPTURE(chatter);
+        CHECK_FALSE(M(v, chatter).accepted);
+    }
+    CHECK_FALSE(M(v, "").accepted);
+}
+
+TEST_CASE("matcher: verbs win over clash order; clash order settles ties")
+{
+    Vocabulary v;
+    v.Add(E(EntryKind::Spell, "Oakflesh", 1));
+    v.Add(E(EntryKind::Power, "Oakflesh", 2));
+    VocabEntry r;
+    r.kind = EntryKind::Recital;
+    r.display = "Oakflesh";
+    r.key = "recital:x";
+    v.Add(r);
+    v.Finalize({}, {});
+    auto bare = M(v, "oakflesh");
+    REQUIRE(bare.accepted);
+    CHECK(bare.command->kind == CommandKind::RunRecital);  // recital first
+    auto cast = M(v, "cast oakflesh");
+    REQUIRE(cast.accepted);
+    CHECK(cast.command->kind == CommandKind::CastSpell);  // spell before power
+}
+
+TEST_CASE("matcher: thresholds, margin, strict commands, push-to-talk")
+{
+    auto v = SampleVocabulary();
+    MatchSettings strict;
+    strict.acceptThreshold = 0.99;
+    CHECK_FALSE(M(v, "fire bawl", strict).accepted);
+    MatchSettings ptt = strict;
+    ptt.pushToTalk = true;
+    ptt.pushToTalkRelief = 0.3;
+    CHECK(M(v, "fire bawl", ptt).accepted);
+
+    // "end" needs a stricter match than a bare name.
+    MatchSettings s;
+    auto r = M(v, "end feather fall", s);
+    CHECK(r.threshold == doctest::Approx(s.acceptThreshold + s.strictBonus));
+
+    // Two equally close spells: ambiguous.
+    Vocabulary amb;
+    amb.Add(E(EntryKind::Spell, "Fire Bolt", 1));
+    amb.Add(E(EntryKind::Spell, "Fire Bold", 2));
+    amb.Finalize({}, {});
+    auto a = M(amb, "fire bolt");
+    CHECK(a.accepted);  // exact match beats the near one by a margin
+    auto b = M(amb, "fire boled");
+    CHECK_FALSE(b.accepted);
+    CHECK(b.top.size() == 2);
+}
+
+TEST_CASE("matcher: only resume while paused; n-best picks the better hypothesis")
+{
+    auto v = SampleVocabulary();
+    MatchSettings paused;
+    paused.onlyResume = true;
+    CHECK_FALSE(Match({ { "fireball", 1.0f } }, v, CommandWords{}, paused).accepted);
+    auto r = Match({ { "tinvaak listen", 1.0f } }, v, CommandWords{}, paused);
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::Resume);
+
+    auto n = Match({ { "fire bowl lift", 0.6f }, { "fireball left", 0.5f } }, v, CommandWords{}, MatchSettings{});
+    REQUIRE(n.accepted);
+    CHECK(Target(n) == "Fireball");
+    CHECK(n.command->hand == Hand::Left);
+}
+
+TEST_CASE("matcher: renamed command words")
+{
+    auto v = SampleVocabulary();
+    CommandWords w;
+    w.SetForms(Word::Cast, { "invoke", "Cast" });
+    auto r = M(v, "invoke fireball", {}, w);
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastSpell);
+    w.SetForms(Word::Cast, {});  // empty restores the default
+    CHECK(w.Forms(Word::Cast) == CommandWords::Defaults(Word::Cast));
+}
