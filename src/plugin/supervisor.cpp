@@ -248,7 +248,7 @@ void Supervisor::Run()
                 msg = ch->Receive(200);
                 if (ch->Broken()) {
                     std::lock_guard lock(mutex_);
-                    reason_ = "listener closed the pipe";
+                    reason_ = std::format("pipe broke (error {})", ch->LastError());
                     break;
                 }
             }

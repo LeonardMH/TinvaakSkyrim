@@ -97,7 +97,22 @@ RE::TESForm* Resolve(const std::string& spec)
         }
         return FindByName<RE::SpellItem>(name, plugin);
     }
-    if (type == "shout") return FindByName<RE::TESShout>(name, plugin);
+    if (type == "shout") {
+        // Dragons have their own shouts with the player's names; prefer the one the player knows,
+        // then one whose words carry translations ("Force", "Balance", "Push").
+        RE::TESShout* withWords = nullptr;
+        if (auto* dh = RE::TESDataHandler::GetSingleton()) {
+            for (auto* sh : dh->GetFormArray<RE::TESShout>()) {
+                if (!sh || NameOf(sh) != name || (!plugin.empty() && !IEquals(ToRef(sh).plugin, plugin))) continue;
+                if (Controller::Get().Game().PlayerKnows(ToRef(sh))) return sh;
+                if (!withWords && sh->variations[0].word && sh->variations[0].word->translation.c_str() &&
+                    *sh->variations[0].word->translation.c_str()) {
+                    withWords = sh;
+                }
+            }
+        }
+        return withWords ? withWords : FindByName<RE::TESShout>(name, plugin);
+    }
     if (type == "weapon") return FindByName<RE::TESObjectWEAP>(name, plugin);
     if (type == "armor") return FindByName<RE::TESObjectARMO>(name, plugin);
     if (type == "ammo") return FindByName<RE::TESAmmo>(name, plugin);
@@ -204,6 +219,7 @@ struct TestMode::Impl {
     std::map<std::string, Snapshot> snapshots;
     double started = 0.0;
     std::vector<RE::FormID> casts;  // spells the player cast, newest last
+    std::string info;               // measurements from the last expect, added to its record
     bool loadIssued = false;
     bool loadSettling = false;
     double loadSettleAt = 0.0;
@@ -286,7 +302,8 @@ struct TestMode::Impl {
         }
         // Words of power do not live on the player; mark them learned and unlocked each time.
         for (const auto& name : fixture.value("shouts", json::array())) {
-            auto* form = Resolve("shout:" + name.get<std::string>());
+            const auto spec = name.get<std::string>();
+            auto* form = Resolve(spec.find('|') != std::string::npos ? spec : "shout:" + spec);
             auto* shout = form ? form->As<RE::TESShout>() : nullptr;
             if (!shout) {
                 logs::warn("fixture: shout {} not found", name.dump());
@@ -409,6 +426,7 @@ struct TestMode::Impl {
             const auto it = snapshots.find(m.value("since", std::string{}));
             if (it == snapshots.end()) return "no snapshot " + m.value("since", std::string{});
             const float spent = it->second.magicka - status.magicka;
+            info += std::format("magicka spent {:.1f}; ", spent);
             if (m.contains("approx")) {
                 const float want = m["approx"].get<float>();
                 const float tol = m.value("tol", std::max(2.0f, want * 0.1f));
@@ -423,6 +441,7 @@ struct TestMode::Impl {
             if (it == snapshots.end()) return "no snapshot";
             const auto av = AvByName(m.value("skill", std::string{}));
             const float gained = SkillXp(av) - it->second.xp[av];
+            info += std::format("{} XP {:.2f}; ", m.value("skill", std::string{}), gained);
             if (m.contains("gt") && !(gained > m["gt"].get<float>())) return std::format("gained {:.2f} {} XP, not > {}", gained, m.value("skill", std::string{}), m["gt"].dump());
             if (m.contains("approx")) {
                 const float want = m["approx"].get<float>();
@@ -663,10 +682,11 @@ struct TestMode::Impl {
             return false;
         }
         if (s.contains("expect")) {
+            info.clear();
             const auto err = CheckExpect(s["expect"]);
             // Effects and equips can take a frame or two: retry for up to "within" seconds.
             if (err && inStep < s.value("within", 1.5)) return false;
-            Record(s, !err.has_value(), err.value_or(s.value("label", std::string("ok"))));
+            Record(s, !err.has_value(), err.value_or(s.value("label", std::string("ok"))) + (info.empty() ? "" : " (" + info + ")"));
             return true;
         }
         if (s.contains("snapshot")) {
@@ -840,6 +860,10 @@ void TestMode::Tick()
 {
     if (!Active()) return;
     auto& m = *impl_;
+    // A fresh test character gets tutorial pop-ups that pause the game; close them.
+    if (auto* ui = RE::UI::GetSingleton(); ui && ui->IsMenuOpen("Tutorial Menu")) {
+        if (auto* q = RE::UIMessageQueue::GetSingleton()) q->AddMessage("Tutorial Menu", RE::UI_MESSAGE_TYPE::kHide, nullptr);
+    }
     auto* p = Player();
     using P = Impl::Phase;
     if (m.phase != P::WaitMenu && m.phase != P::Running && m.InPhase() > kPhaseTimeoutSec) {
@@ -919,7 +943,8 @@ void TestMode::Tick()
             }
             // Shout words as the game sees them.
             for (const auto& name : m.fixture.value("shouts", json::array())) {
-                auto* form = Resolve("shout:" + name.get<std::string>());
+                const auto spec = name.get<std::string>();
+                auto* form = Resolve(spec.find('|') != std::string::npos ? spec : "shout:" + spec);
                 auto* shout = form ? form->As<RE::TESShout>() : nullptr;
                 if (!shout) continue;
                 for (int i = 0; i < 3; ++i) {

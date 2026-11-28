@@ -129,7 +129,7 @@ int RunForPlugin(const Args& a)
     for (;;) {
         auto msg = channel->Receive(250);
         if (channel->Broken()) {
-            Info("pipe closed; exiting");
+            Info("pipe closed (error {}); exiting", channel->LastError());
             break;
         }
         const double now = NowMs();

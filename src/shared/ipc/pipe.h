@@ -27,6 +27,7 @@ public:
     // Next message within timeoutMs; nullopt on timeout or when the pipe broke (see Broken()).
     std::optional<Message> Receive(int timeoutMs);
     [[nodiscard]] bool Broken() const noexcept { return broken_; }
+    [[nodiscard]] unsigned long LastError() const noexcept { return lastError_; }  // Win32 error that broke the pipe
     void Close();
 
 private:
@@ -38,6 +39,7 @@ private:
     void* writeEvent_ = nullptr; // HANDLE
     bool server_ = false;
     bool broken_ = false;
+    unsigned long lastError_ = 0;
     std::mutex writeMutex_;
     FrameReader reader_;
     char buffer_[64 * 1024];

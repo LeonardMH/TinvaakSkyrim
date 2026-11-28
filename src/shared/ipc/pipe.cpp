@@ -108,12 +108,16 @@ bool PipeChannel::Send(const Message& m)
     ResetEvent(ov.hEvent);
     DWORD written = 0;
     if (!WriteFile(static_cast<HANDLE>(handle_), frame.data(), static_cast<DWORD>(frame.size()), &written, &ov)) {
-        if (GetLastError() != ERROR_IO_PENDING) {
+        const DWORD err = GetLastError();
+        if (err != ERROR_IO_PENDING) {
+            lastError_ = err;
             broken_ = true;
             return false;
         }
         if (!WaitIo(static_cast<HANDLE>(handle_), ov, 5000, written)) {
+            lastError_ = GetLastError();
             CancelIoEx(static_cast<HANDLE>(handle_), &ov);
+            GetOverlappedResult(static_cast<HANDLE>(handle_), &ov, &written, TRUE);
             broken_ = true;
             return false;
         }
@@ -123,42 +127,45 @@ bool PipeChannel::Send(const Message& m)
 
 bool PipeChannel::ReadSome(int timeoutMs)
 {
+    const HANDLE h = static_cast<HANDLE>(handle_);
     OVERLAPPED ov{};
     ov.hEvent = static_cast<HANDLE>(readEvent_);
     ResetEvent(ov.hEvent);
     DWORD got = 0;
-    if (ReadFile(static_cast<HANDLE>(handle_), buffer_, sizeof(buffer_), &got, &ov)) {
+    if (ReadFile(h, buffer_, sizeof(buffer_), &got, &ov)) {
         reader_.Append(buffer_, got);
         return got > 0;
     }
-    const DWORD err = GetLastError();
+    DWORD err = GetLastError();
+    if (err == ERROR_MORE_DATA) {
+        GetOverlappedResult(h, &ov, &got, FALSE);
+        reader_.Append(buffer_, got);
+        return true;
+    }
     if (err != ERROR_IO_PENDING) {
-        if (err == ERROR_MORE_DATA) {
-            GetOverlappedResult(static_cast<HANDLE>(handle_), &ov, &got, FALSE);
-            reader_.Append(buffer_, got);
-            return true;
-        }
+        lastError_ = err;
         broken_ = true;
         return false;
     }
-    if (!WaitIo(static_cast<HANDLE>(handle_), ov, static_cast<DWORD>(timeoutMs), got)) {
-        const DWORD e = GetLastError();
-        if (WaitForSingleObject(ov.hEvent, 0) == WAIT_TIMEOUT) {
-            // Timed out: cancel and collect whatever arrived.
-            CancelIoEx(static_cast<HANDLE>(handle_), &ov);
-            if (GetOverlappedResult(static_cast<HANDLE>(handle_), &ov, &got, TRUE) && got > 0) {
-                reader_.Append(buffer_, got);
-                return true;
-            }
-            return false;
-        }
-        if (e != ERROR_MORE_DATA) {
-            broken_ = true;
-            return false;
-        }
+    if (WaitForSingleObject(ov.hEvent, static_cast<DWORD>(timeoutMs)) == WAIT_TIMEOUT) {
+        // Cancel, then collect the real outcome: the read may have completed meanwhile.
+        CancelIoEx(h, &ov);
     }
-    reader_.Append(buffer_, got);
-    return got > 0;
+    if (GetOverlappedResult(h, &ov, &got, TRUE)) {
+        reader_.Append(buffer_, got);
+        return got > 0;
+    }
+    err = GetLastError();
+    if (err == ERROR_OPERATION_ABORTED) {
+        return false;  // our own timeout
+    }
+    if (err == ERROR_MORE_DATA) {
+        reader_.Append(buffer_, got);
+        return true;
+    }
+    lastError_ = err;
+    broken_ = true;
+    return false;
 }
 
 std::optional<Message> PipeChannel::Receive(int timeoutMs)

@@ -36,6 +36,8 @@ INI_EDITS = {
     "skyrimprefs.ini": {
         "Display": {"bFull Screen": "0", "bBorderless": "0", "iSize W": "1280", "iSize H": "720"},
         "General": {"bAlwaysActive": "1"},
+        # Tutorial pop-ups pause the game (a fresh test character gets many).
+        "Interface": {"bShowTutorials": "0"},
     },
     "skyrim.ini": {
         "General": {"bAlwaysActive": "1", "sIntroSequence": "", "sLocalSavePath": "__MO_Saves\\"},

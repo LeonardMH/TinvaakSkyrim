@@ -157,7 +157,10 @@ void GameAdapter::Tick(double realDeltaSec)
                 }
             }
         }
-        if (st.magicka <= 1.0f || st.staggered || st.dead || casterIdle) {
+        // The game stops a concentration cast a little above zero; holding the button keeps the
+        // caster busy, so compare against a fraction of the per-second cost.
+        const float floor = std::max(2.0f, concentrationCost_ * 0.25f);
+        if (st.magicka <= floor || st.staggered || st.dead || casterIdle) {
             StopConcentration();
         }
     }
@@ -394,6 +397,7 @@ ActionResult GameAdapter::StartConcentration(const FormRef& ref, Hand hand)
     concentrating_ = true;
     concentrationHand_ = hand;
     concentrationAt_ = clock_;
+    concentrationCost_ = Player() ? spell->CalculateMagickaCost(Player()) : 0.0f;
     return ActionResult::Ok();
 }
 
@@ -810,7 +814,7 @@ std::vector<OutfitPiece> GameAdapter::GetWorn()
                 piece.slotMask = armor->GetSlotMask().underlying();
                 piece.kind = (piece.slotMask & kShieldSlot) ? PieceKind::LeftHand : PieceKind::Armor;
             } else if (obj->Is(RE::FormType::Ammo)) {
-                piece.kind = PieceKind::Ammo;
+                continue;  // reported below from the game's current ammo
             } else if (obj->Is(RE::FormType::Weapon, RE::FormType::Light)) {
                 piece.kind = wornLeft ? PieceKind::LeftHand : PieceKind::RightHand;
             } else {
@@ -818,6 +822,9 @@ std::vector<OutfitPiece> GameAdapter::GetWorn()
             }
             out.push_back(std::move(piece));
         }
+    }
+    if (auto* ammo = p->GetCurrentAmmo()) {
+        out.push_back({ PieceKind::Ammo, ToRef(ammo), 0, {}, NameOf(ammo) });
     }
     for (bool left : { false, true }) {
         auto* form = p->GetEquippedObject(left);
