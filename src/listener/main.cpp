@@ -68,7 +68,7 @@ void Usage()
         "TinvaakListener - speech recognition for Tinvaak\n"
         "  --pipe NAME [--model ID] [--models DIR] [--threads N] [--device NAME] [--log DIR] [--parent PID]\n"
         "       run for the plugin (it starts this itself)\n"
-        "  --harness MANIFEST --model ID [--model ID ...] [--out DIR] [--noise SNR_DB] [--no-vad]\n"
+        "  --harness MANIFEST --model ID [--model ID ...] [--out DIR] [--noise SNR_DB] [--no-vad] [--aliases FILE]\n"
         "       score recognition on recorded clips\n"
         "  --record MANIFEST OUT_DIR [--device NAME]\n"
         "       record yourself saying each phrase of a manifest, writing OUT_DIR/manifest.json\n"
@@ -225,32 +225,47 @@ int RunRecord(const Args& a)
     std::getline(std::cin, line);
     nlohmann::json clips = nlohmann::json::array();
     std::filesystem::create_directories(outDir / "clips");
-    for (std::size_t i = 0; i < prompts.size(); ++i) {
+    // A prompt may ask for several takes ("takes": 3), to capture how a name varies.
+    std::size_t total = 0;
+    for (const auto& p : prompts) total += static_cast<std::size_t>(std::max(1, p.value("takes", 1)));
+    std::size_t n = 0;
+    bool quit = false;
+    for (std::size_t i = 0; i < prompts.size() && !quit; ++i) {
         const auto text = prompts[i].value("text", std::string{});
-        std::printf("[%zu/%zu]  Say:  %s\n", i + 1, prompts.size(), text.c_str());
-        vad.Reset();
-        mic.Discard();
-        std::optional<std::vector<float>> seg;
-        const double deadline = NowMs() + 10000.0;
-        while (!seg && NowMs() < deadline) {
-            auto s = mic.Read(50);
-            vad.Accept(s.data(), s.size());
-            seg = vad.Pop();
+        const int takes = std::max(1, prompts[i].value("takes", 1));
+        for (int t = 0; t < takes; ++t) {
+            ++n;
+            if (takes > 1) std::printf("[%zu/%zu]  Say:  %s   (take %d of %d)\n", n, total, text.c_str(), t + 1, takes);
+            else std::printf("[%zu/%zu]  Say:  %s\n", n, total, text.c_str());
+            vad.Reset();
+            mic.Discard();
+            std::optional<std::vector<float>> seg;
+            const double deadline = NowMs() + 10000.0;
+            while (!seg && NowMs() < deadline) {
+                auto s = mic.Read(50);
+                vad.Accept(s.data(), s.size());
+                seg = vad.Pop();
+            }
+            if (!seg) {
+                std::printf("   (no speech heard; Enter to retry, s to skip, q to quit) ");
+                std::getline(std::cin, line);
+                if (line == "q") {
+                    quit = true;
+                    break;
+                }
+                --n;
+                if (line != "s") --t;
+                continue;
+            }
+            const auto file = std::format("clips/{:04}.wav", clips.size() + 1);
+            WriteWav(outDir / file, *seg);
+            auto clip = prompts[i];
+            clip["file"] = file;
+            clip.erase("voice");
+            clip.erase("rate");
+            clip.erase("takes");
+            clips.push_back(clip);
         }
-        if (!seg) {
-            std::printf("   (no speech heard; Enter to retry, s to skip, q to quit) ");
-            std::getline(std::cin, line);
-            if (line == "q") break;
-            if (line != "s") --i;
-            continue;
-        }
-        const auto file = std::format("clips/{:04}.wav", i + 1);
-        WriteWav(outDir / file, *seg);
-        auto clip = prompts[i];
-        clip["file"] = file;
-        clip.erase("voice");
-        clip.erase("rate");
-        clips.push_back(clip);
     }
     nlohmann::json out{ { "name", "recorded" }, { "vocabulary", manifest["vocabulary"] }, { "clips", clips } };
     std::ofstream(outDir / "manifest.json") << out.dump(1);
@@ -358,6 +373,7 @@ int wmain(int argc, wchar_t** argv)
             h.useVad = !a.Has("--no-vad");
             h.hotwordsScore = std::stof(a.Get("--hotwords-score", "3.5"));
             h.label = a.Get("--label");
+            if (a.Has("--aliases")) h.aliases = FromUtf8(a.Get("--aliases"));
             return RunHarness(h);
         }
         if (a.Has("--record")) {

@@ -12,6 +12,7 @@
 #include <random>
 
 #include "core/match/matcher.h"
+#include "core/persist/persist.h"
 #include "listener/audio.h"
 #include "listener/engine.h"
 #include "listener/util.h"
@@ -25,6 +26,7 @@ struct ClipOutcome {
     std::string file;
     std::string text;
     std::string expectKind;  // empty: chatter
+    nlohmann::json expect;
     std::vector<Hypo> heard;
     bool accepted = false;
     std::string gotKind;
@@ -78,7 +80,7 @@ std::vector<float> TrimWithVad(Vad& vad, const std::vector<float>& pcm)
 
 }  // namespace
 
-Vocabulary VocabularyFromJson(const nlohmann::json& entries)
+Vocabulary VocabularyFromJson(const nlohmann::json& entries, const AliasTable& aliases)
 {
     Vocabulary v;
     if (!entries.is_array()) return v;
@@ -102,7 +104,7 @@ Vocabulary VocabularyFromJson(const nlohmann::json& entries)
         if (e.key.empty()) e.key = std::string(ToString(e.kind)) + ":" + e.display;
         v.Add(std::move(e));
     }
-    v.Finalize({}, {});
+    v.Finalize(aliases, {});
     return v;
 }
 
@@ -121,7 +123,19 @@ int RunHarness(const HarnessArgs& args)
         return 2;
     }
     const auto base = args.manifest.parent_path();
-    const Vocabulary vocab = VocabularyFromJson(manifest["vocabulary"]);
+    AliasTable aliases;
+    if (!args.aliases.empty()) {
+        std::ifstream af(args.aliases);
+        if (!af) {
+            Error("cannot open aliases {}", PathUtf8(args.aliases));
+            return 2;
+        }
+        aliases = persist::AliasesFromJson(nlohmann::json::parse(af, nullptr, false));
+        std::size_t forms = 0;
+        for (const auto& [k, list] : aliases) forms += list.size();
+        Info("{} aliases for {} entries from {}", forms, aliases.size(), PathUtf8(args.aliases));
+    }
+    const Vocabulary vocab = VocabularyFromJson(manifest["vocabulary"], aliases);
     const CommandWords words;
     auto bias = vocab.BiasPhrases();
     for (auto& w : words.AllForms()) bias.push_back(w);
@@ -190,6 +204,7 @@ int RunHarness(const HarnessArgs& args)
             o.file = clip.file;
             o.text = clip.text;
             o.expectKind = clip.expect.is_object() ? clip.expect.value("kind", std::string{}) : "";
+            o.expect = clip.expect;
             if (!pcm.empty()) {
                 auto r = engine->Decode(pcm);
                 o.heard = r.nbest;
@@ -244,8 +259,9 @@ int RunHarness(const HarnessArgs& args)
             if (o.correct) continue;
             nlohmann::json heard = nlohmann::json::array();
             for (const auto& h : o.heard) heard.push_back({ { "text", h.text }, { "confidence", h.confidence }, { "biased", h.biased } });
-            misses.push_back({ { "file", o.file }, { "said", o.text }, { "expect", o.expectKind }, { "heard", heard },
-                               { "accepted", o.accepted }, { "got", o.gotDescribe }, { "score", o.score } });
+            misses.push_back({ { "file", o.file }, { "said", o.text }, { "expect", o.expectKind },
+                               { "expectTarget", o.expect.is_object() ? o.expect.value("target", std::string{}) : "" },
+                               { "heard", heard }, { "accepted", o.accepted }, { "got", o.gotDescribe }, { "score", o.score } });
         }
         report.push_back({ { "model", modelId },
                            { "engine", engine->Name() },

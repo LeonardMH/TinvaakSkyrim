@@ -21,11 +21,12 @@ struct HarnessArgs {
     bool useVad = true;                // trim each clip with the VAD like the live pipeline
     float hotwordsScore = 3.5f;
     std::string label;                 // added to the result file name
+    std::filesystem::path aliases;     // an aliases.json to apply (taught or learned forms)
 };
 
 int RunHarness(const HarnessArgs& args);
 
 // A vocabulary from a manifest's "vocabulary" array (shared with the plugin's test mode).
-[[nodiscard]] Vocabulary VocabularyFromJson(const nlohmann::json& entries);
+[[nodiscard]] Vocabulary VocabularyFromJson(const nlohmann::json& entries, const AliasTable& aliases = {});
 
 }  // namespace tvk::listener

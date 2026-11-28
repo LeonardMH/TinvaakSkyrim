@@ -61,7 +61,11 @@ def main() -> int:
     ap.add_argument("--vocabulary", type=Path, default=DEFAULT_IN)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--only", choices=["shouts"], help="just the shout words, every word count of every shout you know")
+    ap.add_argument("--takes", type=int, default=1, help="recordings per phrase (2 or 3 capture how the recognizer varies)")
     args = ap.parse_args()
+    if args.only and args.out == DEFAULT_OUT:
+        args.out = DEFAULT_OUT.with_name(f"{args.only}-prompts.json")
     if not args.vocabulary.exists():
         print(f"{args.vocabulary} not found: load a save with Tinvaak installed first")
         return 2
@@ -86,6 +90,12 @@ def main() -> int:
         if target:
             e["target"] = target
         prompts.append({"text": text, "expect": e})
+
+    if args.only == "shouts":
+        for d in sorted(by_kind.get("dovahzul", []), key=lambda d: (d["display"], d.get("words", 1))):
+            if d.get("extraForms"):
+                add(d["extraForms"][0].title(), "shout", d["key"], words=d.get("words", 1))
+        return write(args, vocab, prompts, rng)
 
     hands = [None, None, "left", "right", "both"]
 
@@ -160,11 +170,17 @@ def main() -> int:
         add(text, kind)
     for c in CHATTER:
         prompts.append({"text": c, "expect": {}})
+    return write(args, vocab, prompts, rng)
 
+
+def write(args, vocab: list[dict], prompts: list[dict], rng: random.Random) -> int:
     rng.shuffle(prompts)
+    if args.takes > 1:
+        for p in prompts:
+            p["takes"] = args.takes
     keep = {"kind", "display", "key", "form", "words", "twoHanded", "extraForms"}
     manifest = {
-        "name": "personal",
+        "name": "personal" if not args.only else f"personal-{args.only}",
         "description": f"Built by tools/make_voice_test.py from {args.vocabulary.name} ({len(vocab)} entries).",
         "vocabulary": [{k: v for k, v in e.items() if k in keep} for e in vocab],
         "clips": prompts,
@@ -172,7 +188,7 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
     kinds = Counter(p["expect"].get("kind", "chatter") for p in prompts)
-    print(f"{len(prompts)} phrases from {len(vocab)} vocabulary entries -> {args.out}")
+    print(f"{len(prompts)} phrases x {max(1, args.takes)} take(s) from {len(vocab)} vocabulary entries -> {args.out}")
     print("  " + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items())))
     return 0
 
