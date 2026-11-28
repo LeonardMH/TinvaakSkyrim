@@ -334,3 +334,21 @@ TEST_CASE("vocabulary: Dovahzul sound-alikes")
     REQUIRE(r.accepted);
     CHECK(r.command->target->words == 3);
 }
+
+TEST_CASE("vocabulary: dragon-script word names decode to Latin")
+{
+    // As stored in Skyrim.esm, Dawnguard.esm and Dragonborn.esm (English strings).
+    CHECK(Vocabulary::DecodeDragonScript("D4") == "Dah");
+    CHECK(Vocabulary::DecodeDragonScript("K1n") == "Kaan");
+    CHECK(Vocabulary::DecodeDragonScript("F2m") == "Feim");
+    CHECK(Vocabulary::DecodeDragonScript("V3k") == "Viik");
+    CHECK(Vocabulary::DecodeDragonScript("3z") == "Iiz");
+    CHECK(Vocabulary::DecodeDragonScript("4") == "Ah");
+    CHECK(Vocabulary::DecodeDragonScript("D6") == "Dur");
+    CHECK(Vocabulary::DecodeDragonScript("N7") == "Nir");
+    CHECK(Vocabulary::DecodeDragonScript("T8r") == "Toor");
+    CHECK(Vocabulary::DecodeDragonScript("M9") == "Mey");
+    CHECK(Vocabulary::DecodeDragonScript("Sh1n") == "Shaan");
+    CHECK(Vocabulary::DecodeDragonScript("Fus") == "Fus");
+    CHECK(Vocabulary::DecodeDragonScript("Call Of The Wild") == "Call Of The Wild");
+}

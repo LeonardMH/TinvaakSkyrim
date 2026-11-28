@@ -113,6 +113,30 @@ std::string Vocabulary::DovahzulSoundAlike(std::string_view normalizedWords)
     return out == normalizedWords ? std::string{} : out;
 }
 
+std::string Vocabulary::DecodeDragonScript(std::string_view name)
+{
+    // Digit to compound vowel, read from the vanilla and DLC word of power names and their
+    // translations (1: K1n = Kaan, 2: F2m = Feim, 3: V3k = Viik, 4: D4 = Dah, 6: D6 = Dur,
+    // 7: N7 = Nir, 8: T8r = Toor, 9: M9 = Mey). 5 is the alphabet's remaining compound, uu;
+    // no vanilla word uses it.
+    static constexpr std::string_view kVowels[10] = { "", "aa", "ei", "ii", "ah", "uu", "ur", "ir", "oo", "ey" };
+    std::string out;
+    out.reserve(name.size() + 4);
+    bool wordStart = true;
+    for (const char c : name) {
+        if (c >= '1' && c <= '9') {
+            std::string v(kVowels[c - '0']);
+            if (wordStart) v[0] = static_cast<char>(v[0] - 'a' + 'A');
+            out += v;
+            wordStart = false;
+            continue;
+        }
+        out += c;
+        wordStart = c == ' ' || c == '-';
+    }
+    return out;
+}
+
 void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>& excludedKeys)
 {
     // Drop exclusions and merge duplicates (same kind and same normalized display name).

@@ -101,7 +101,7 @@ std::shared_ptr<Vocabulary> BuildVocabulary(GameAdapter& game, const Settings& s
         for (int i = 0; i < 3; ++i) {
             auto* word = shout->variations[i].word;
             if (!word || !(word->GetFormFlags() & RE::TESForm::RecordFlags::kUnlocked)) break;
-            const auto w = NameOf(word);
+            const auto w = Vocabulary::DecodeDragonScript(NameOf(word));  // "D4" is "Dah"
             if (w.empty()) break;
             words += (words.empty() ? "" : " ") + w;
             VocabEntry e;

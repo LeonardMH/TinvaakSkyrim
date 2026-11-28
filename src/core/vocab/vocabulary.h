@@ -88,6 +88,10 @@ public:
     // English spellings of Dovahzul words as people (and recognizers) write them: "viik" -> "veek",
     // "dah" -> "da", "haal" -> "hal". Empty when nothing changes.
     [[nodiscard]] static std::string DovahzulSoundAlike(std::string_view normalizedWords);
+    // Words of power store their names for the game's dragon-script font, with a digit for each
+    // compound vowel: "D4" is "Dah", "K1n" is "Kaan", "3z" is "Iiz". Returns the Latin spelling,
+    // keeping the first letter's case. Text without digits is returned unchanged.
+    [[nodiscard]] static std::string DecodeDragonScript(std::string_view name);
 
 private:
     std::vector<VocabEntry> entries_;
