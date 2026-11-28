@@ -6,11 +6,15 @@ Tinvaak is a Skyrim SE/AE (and VR-ready) SKSE plugin for voice control of spells
 
 ## Where we are
 
-- The repo holds only this file, the plan and the license. Nothing has been built yet.
-- Start with **M0, the spike batch** (`docs/PLAN.md`, Milestones). Do spikes on a throwaway branch and record each result and decision in `docs/spikes.md`.
-- Milestones are M0 spikes, M1 voice control, M2 recitals/outfits/undo/followers, M3 polish and release. Finish a milestone's automated tests, then hand Michael one checklist, then wait for his results before starting the next.
+- M0, M1, M2 and the cheap parts of M3 were built in one push on `feat/m0-m2-one-shot` (2026-11-27), at Michael's request, without waits between milestones. Spike results and decisions are in `docs/spikes.md`; what automation can't check is in `docs/checklist.md`.
+- **Next:** wait for Michael's checklist results (his own voice for S1, open-mic play, animations, gamepad, HUD look), then fix what they turn up. After that, the rest of M3: the VR `--settings` window, FOMOD, the Nexus page, runs on 1.5.97 / 1.6.640 / 1.7.x, VR sign-off.
+- From here on the normal gates apply again: finish a milestone's automated tests, hand Michael one checklist, wait for his results.
+- Three test layers:
+  - Unit: `build\windows\x64\releasedbg\tinvaak_tests.exe`.
+  - Recognition: `TinvaakListener --harness tests\harness\synthetic.json` (render the clips first with `tools\synth_clips.ps1`).
+  - In game: `python tools\run_game_tests.py --suite all` through Tinvaak Dev. Run it from a normal PowerShell or cmd window: MO2 can't start the game from a shell whose job object forbids breakaway, and the runner refuses to start in one.
 
-## Layout (target; create it in M1)
+## Layout
 
 ```text
 src/core/        pure C++23: grammar, matcher, phonetics, recital/outfit logic, schemas (no RE::, no windows.h)
@@ -20,8 +24,8 @@ src/shared/ipc/  message structs + JSON shared by plugin and listener
 tests/core/      doctest unit tests (Windows and Linux)
 tests/game/      in-game test scripts for test mode
 tests/harness/   WAV clip manifests (clips themselves are git-ignored)
-lib/             commonlibsse-ng submodule (alandtse/CommonLibVR, ng branch, pinned); SKSEMenuFramework header + LICENSE
-tools/           fetch_models.py (SHA-256 checked), package.py, deploy helpers
+lib/             commonlibsse-ng submodule (alandtse/CommonLibSSE-NG, ng branch, v16.13.0); SKSEMenuFramework header + LICENSE
+tools/           fetch_deps.py, fetch_models.py (SHA-256 checked), package.py, deploy.py, setup_dev_profile.py, run_game_tests.py
 ```
 
 Build: xmake + MSVC (VS 2022 toolset), C++23, Windows x64. `build.bat [releasedbg|debug]`, then `deploy.bat`. `build.local.bat` (not in git) sets `TINVAAK_DEPLOY_DIR`.
@@ -46,5 +50,7 @@ Build: xmake + MSVC (VS 2022 toolset), C++23, Windows x64. `build.bat [releasedb
 - Store forms as plugin file name + local form ID, never runtime form IDs. Light plugins (ESL) must work.
 - Keep VR in mind: no feature may depend only on the ImGui menu, the flat HUD or keyboard input.
 - Never copy code from Spell Hotbar NG or any GPL project into this MIT repo. Read for understanding, then write our own. Record every dependency and its license in `THIRD_PARTY.md` before merging it.
+- CommonLibSSE-NG is GPL-3.0-or-later (with a modding exception) since v5.0.0. Tinvaak's own source stays MIT, but the shipped `Tinvaak.dll` links it and is a GPL combined work; `TinvaakListener.exe` doesn't and stays MIT (Michael's decision, 2026-11-27).
+- Some CommonLib getters create engine data when it is missing (`TESNPC::GetSpellList()` allocates a spell list). Read members directly in code that should only read.
 - Confirm CommonLibSSE-NG signatures in the submodule headers before using them. Don't rely on memory.
 - Keep commits small, one concern each, with the milestone in the message (for example `M1: listener handshake`).

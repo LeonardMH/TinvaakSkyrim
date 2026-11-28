@@ -6,6 +6,7 @@ Automation covered what it can see: unit tests, the recognition harness on synth
 
 - Run Skyrim through MO2 with the **Tinvaak Dev** profile. The SKSE Menu Framework key in this profile is **F1**; Tinvaak is a section there.
 - Close MO2 before asking me to run the automated tests again (the runner refuses to start while it is open).
+- To run the automated in-game tests yourself, use a normal PowerShell window in the repo: `python tools\run_game_tests.py --suite all` (about 3 minutes; Skyrim opens in a small window and closes by itself).
 
 ## 1. Your voice: the real S1 bake-off (about 15 minutes)
 
@@ -32,7 +33,7 @@ Play normally with voice: equip, cast, shout, drink, wear outfits, run a recital
 ## 3. Animations and feel
 
 - "Cast Oakflesh" with weapons sheathed, then readied, then "Cast Stoneflesh left". **Pass:** the normal casting animation plays from that hand, and your previous hands come back afterwards.
-- "Fus", "Fus Ro", "Fus Ro Dah". **Pass:** the shout animation and the right strength each time; the voice cooldown shows on the compass.
+- Stand in front of an NPC and say "Fus", then "Fus Ro", then "Fus Ro Dah". This build has **no shout animation** (see S3 in `docs/spikes.md`): the shout goes off as a spell from your voice. **Pass:** the push gets stronger with each word, and the voice cooldown shows on the compass. Try Fire Breath or Become Ethereal if you have them. Whirlwind Sprint is known not to dash. **Your call:** is it worth one engine hook (`PlayerCharacter::Update`, VR-capable through CommonLib) to get the real shout and its animation back?
 - "Hold Flames right", wait, "Release"; then "Hold Flames both". **Pass:** a continuous flame stream that stops on release or when magicka runs out.
 
 ## 4. Gamepad
@@ -48,9 +49,11 @@ Plug in a controller. Shout and native-cast by voice while using it. Bind push-t
 
 ## 6. Your own recitals and outfits
 
-Make the buff recital and the water recital you actually use ("Begin recital", cast or drink, "Seal recital as …"), and two outfits ("Save outfit as …").
+Make the buff recital and the water recital you actually use ("Begin recital", cast or drink, "Seal recital as …"), and two outfits ("Save outfit as …"), one of them a full set with jewelry and an enchanted or improved piece. Swap between them in a fight.
 
-**Pass:** each runs from its name. Make a save, reload, run them again, and say "End <recital>": it removes only what the recital applied.
+**Pass:** each runs from its name; outfits swap every piece, and the improved or enchanted copy comes back rather than a plain one. Make a save, reload, run them again, and say "End <recital>": it removes only what the recital applied.
+
+This matters more than it looks: the automated suite can't save the game (see S8 in `docs/spikes.md`), so your save and reload is the main check that recitals, outfits and undo survive one. Also run one before you save, save, reload, and say "End <recital>".
 
 ## 7. Followers
 
@@ -62,7 +65,7 @@ In Tinvaak Dev the fixture's follower (Lydia) is there; in a real game, any foll
 
 Only if you want to. Enable `Tinvaak (dev)` in Ultra yourself; I never touch Ultra.
 
-- Quick casts and native casts under Requiem and Ordinator: compare the magicka cost and skill XP of a voice cast and a hand cast of the same spell (this is the half of S6 automation can't reach).
+- Quick casts and native casts under Requiem and Ordinator: compare the magicka cost and skill XP of a voice cast and a hand cast of the same spell (this is the half of S6 automation can't reach). On vanilla the costs matched, but out of combat a hand cast of Oakflesh gave no Alteration XP while a voice quick cast gave 311. **Your call:** keep quick-cast XP as it is (there's a switch on the Balance page), give it only in combat, or give none.
 - Ordinator's Vancian Magic, if you use it: voice quick casts are not counted (a known gap).
 - "Cast Heal Other on <SFF follower>".
 

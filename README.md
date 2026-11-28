@@ -60,6 +60,7 @@ Global settings, aliases and the shared recital/outfit library are stored in `Do
 ## Known gaps
 
 - Quick casts (the default in recitals) don't play a casting animation, and perks that only notice casts from the hands won't see them. Ordinator's Vancian Magic is one. Single `cast` commands use native casts with the game's own animation by default.
+- Quick casts award skill XP from the spell's base cost every time. A hand cast of some spells gives none in some situations (Oakflesh out of combat gave none in testing), so quick casts can level those skills faster. The Balance page has a switch to turn quick-cast XP off.
 - Poisons applied by voice get one dose. Perks that add doses apply when you poison from the inventory.
 - VR: the menu pages need SKSE Menu Framework, which doesn't run in the headset; VR uses defaults and `settings.json`, and HUD notes appear as game notifications.
 
