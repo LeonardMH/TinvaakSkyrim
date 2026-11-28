@@ -7,6 +7,7 @@
 
 #include "core/persist/persist.h"
 #include "plugin/controller.h"
+#include "plugin/player_update_hook.h"
 #include "plugin/util.h"
 
 namespace tvk::plugin {
@@ -126,13 +127,23 @@ RE::TESForm* Resolve(const std::string& spec)
     return nullptr;
 }
 
+// What the console's setplayerteammate does for us. Test mode calls the engine instead of the
+// console: console compiles from an SKSE task (a job thread) crashed in Engine Fixes' allocator.
+void MakeTeammate(RE::Actor* actor)
+{
+    auto* p = Player();
+    if (!actor || !p || actor->IsPlayerTeammate()) return;
+    actor->GetActorRuntimeData().boolBits.set(RE::Actor::BOOL_BITS::kPlayerTeammate);
+    ++p->GetInfoRuntimeData().teammateCount;
+}
+
 RE::ActorValue AvByName(const std::string& n)
 {
     static const std::map<std::string, RE::ActorValue> m = {
         { "Health", RE::ActorValue::kHealth }, { "Magicka", RE::ActorValue::kMagicka }, { "Stamina", RE::ActorValue::kStamina },
         { "Alteration", RE::ActorValue::kAlteration }, { "Conjuration", RE::ActorValue::kConjuration },
         { "Destruction", RE::ActorValue::kDestruction }, { "Illusion", RE::ActorValue::kIllusion },
-        { "Restoration", RE::ActorValue::kRestoration },
+        { "Restoration", RE::ActorValue::kRestoration }, { "ShoutRecoveryMult", RE::ActorValue::kShoutRecoveryMult },
     };
     auto it = m.find(n);
     return it == m.end() ? RE::ActorValue::kNone : it->second;
@@ -347,11 +358,10 @@ struct TestMode::Impl {
                 if (v.word) {
                     v.word->formFlags |= (RE::TESForm::RecordFlags::kKnown | RE::TESForm::RecordFlags::kUnlocked);
                     v.word->AddChange(1);
-                    if (full) {
-                        // The game's own way, in case the flags alone don't let the player shout.
-                        Console(std::format("player.teachword {:X}", v.word->GetFormID()));
-                        Console(std::format("player.unlockword {:X}", v.word->GetFormID()));
-                    }
+                    // The engine's own unlock as well. Not the console's TeachWord/UnlockWord:
+                    // a dozen console compiles in a row from an SKSE task crashed in Engine
+                    // Fixes' allocator.
+                    if (full) p->UnlockWord(v.word);
                 }
             }
         }
@@ -388,22 +398,28 @@ struct TestMode::Impl {
                 auto* ref = Resolve(refKey);
                 auto* follower = ref ? ref->As<RE::TESObjectREFR>() : nullptr;
                 if (follower) {
-                    Console("enable", follower);
-                    Console("moveto player", follower);
-                    Console("setplayerteammate 1", follower);
+                    follower->Enable(false);
+                    MakeTeammate(follower->As<RE::Actor>());
+                    // Moved from an SKSE task it crashed in Actor::MoveToHigh; move it on the
+                    // next player update, once it is enabled.
+                    RunOnPlayerUpdate([handle = follower->GetHandle()] {
+                        auto ref = handle.get();
+                        auto* player = Player();
+                        if (ref && player) ref->MoveTo(player);
+                    });
                 } else {
                     logs::warn("fixture: follower ref {} not found", refKey);
                 }
             } else if (auto npcName = fixture.value("follower", std::string{}); !npcName.empty()) {
                 if (auto* npc = Resolve("npc:" + npcName); npc && npc->As<RE::TESNPC>()) {
                     auto placed = p->PlaceObjectAtMe(npc->As<RE::TESBoundObject>(), true);
-                    if (placed) Console("setplayerteammate 1", placed.get());
+                    if (placed) MakeTeammate(placed->As<RE::Actor>());
                 } else {
                     logs::warn("fixture: follower {} not found", npcName);
                 }
             }
         } else if (auto* f = Follower()) {
-            Console("setplayerteammate 1", f);
+            MakeTeammate(f);
         }
     }
 
@@ -451,7 +467,21 @@ struct TestMode::Impl {
         if (e.contains("notActive")) {
             auto n = activeCount(e["notActive"].get<std::string>(), false);
             if (!n) return "cannot resolve " + e["notActive"].get<std::string>();
-            if (*n != 0) return std::format("{} still active ({})", e["notActive"].get<std::string>(), *n);
+            if (*n != 0) {
+                // Each instance as the game holds it, to tell a missed dispel from a revived effect.
+                std::string list;
+                auto* form = Resolve(e["notActive"].get<std::string>());
+                if (auto* target = p ? p->AsMagicTarget() : nullptr; target && form) {
+                    target->VisitActiveEffects([&](RE::ActiveEffect* ae) {
+                        if (ae && ae->spell == form) {
+                            list += std::format(" [id {} elapsed {:.1f}/{:.0f} flags {:08X}]", ae->usUniqueID, ae->elapsedSeconds, ae->duration,
+                                                static_cast<std::uint32_t>(ae->flags.underlying()));
+                        }
+                        return RE::BSContainer::ForEachResult::kContinue;
+                    });
+                }
+                return std::format("{} still active ({}){}", e["notActive"].get<std::string>(), *n, list);
+            }
         }
         const auto status = game.GetStatus();
         if (e.contains("magicka")) {
@@ -624,7 +654,9 @@ struct TestMode::Impl {
             const float want = shout->variations[words - 1].recoveryTime * p->AsActorValueOwner()->GetActorValue(RE::ActorValue::kShoutRecoveryMult);
             const float have = p->GetVoiceRecoveryTime();
             info += std::format("cooldown {:.2f}, {}-word recovery {:.2f}; ", have, words, want);
-            if (!(have > want - 1.0f && have <= want + 0.01f)) return std::format("cooldown {:.2f}, wanted about {:.2f}", have, want);
+            // The shout sequence settles for a second or two after the release; recovery times
+            // of one shout's word counts differ by 5 s or more.
+            if (!(have > want - 4.0f && have <= want + 0.01f)) return std::format("cooldown {:.2f}, wanted about {:.2f}", have, want);
         }
         if (e.contains("moved")) {
             const auto& m = e["moved"];
@@ -813,7 +845,8 @@ struct TestMode::Impl {
             if (auto* owner = Player() ? Player()->AsActorValueOwner() : nullptr) {
                 const float cur = owner->GetActorValue(av);
                 const float want = m.value("value", cur);
-                if (want < cur) owner->DamageActorValue(av, cur - want);
+                if (m.value("base", false)) owner->SetBaseActorValue(av, want);  // multipliers, rates
+                else if (want < cur) owner->DamageActorValue(av, cur - want);
                 else owner->RestoreActorValue(av, want - cur);
             }
             return true;
@@ -842,7 +875,10 @@ struct TestMode::Impl {
         }
         if (s.contains("saveGame")) {
             if (waitUntil == 0.0) {
-                if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Save(std::string(s["saveGame"].get<std::string>()).c_str());
+                // From an SKSE task the save crashed writing leveled lists; save on a player update.
+                RunOnPlayerUpdate([name = s["saveGame"].get<std::string>()] {
+                    if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Save(name.c_str());
+                });
                 waitUntil = now + 3.0;
             }
             if (now < waitUntil) return false;

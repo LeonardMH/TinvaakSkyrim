@@ -23,6 +23,9 @@ MODS = [
     "Apocalypse - Magic of Skyrim",
     "CrashLogger PDB",
     "CrashLogger",
+    # Ultra has it too. Without it the Creation Club start-up scripts' LeveledItem.AddForm
+    # corrupted leveled lists: crashes in Papyrus AddForm and in every save that wrote one.
+    "LeveledList Crash Fix",
     "SSE Engine Fixes (skse64 plugin) - TOML",
     "SKSE Menu Framework",
     "Address Library for SKSE Plugins",

@@ -1,5 +1,5 @@
 {
-  "description": "Recitals survive a save and reload. Not in 'all': a save started from test mode (an SKSE task, on a job thread) crashes in the game's save code once the Creation Club start-up scripts have added to leveled lists. Players save through the game itself; this is on Michael's checklist (item 6).",
+  "description": "Recitals survive a save and reload, and End <recital> still finds the effects after it. Not in 'all': saving from test mode crashes at times (in the save's leveled-list code from an SKSE task, in PlayerCharacter::WriteToSaveGame from the player update). Players save through the game itself; Michael's checklist item 6 covers it.",
   "skipInAll": true,
   "steps": [
     {

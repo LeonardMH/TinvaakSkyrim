@@ -1,15 +1,12 @@
 {
-  "description": "S3 calibration of the hold times for firing shouts by feeding the shout control (dev.shoutViaInput). Not in 'all': in S3 the shout handler accepted the fed events but never shouted, so shouts cast their word-count spell instead. Run by name when working on the input path.",
+  "description": "S3 calibration: which hold times of the fed shout control give two and three words. Failures here are information, not bugs. Not in 'all'; run by name after changing the hold times.",
   "steps": [
     {
-      "setting": {
-        "dev": {
-          "shoutViaInput": true
-        }
+      "setAV": {
+        "av": "ShoutRecoveryMult",
+        "value": 0.01,
+        "base": true
       }
-    },
-    {
-      "console": "player.setav shoutrecoverymult 0.01"
     },
     {
       "setting": {
@@ -183,13 +180,10 @@
       "label": "3 words at 1.8 s"
     },
     {
-      "console": "player.setav shoutrecoverymult 1"
-    },
-    {
-      "setting": {
-        "dev": {
-          "shoutViaInput": false
-        }
+      "setAV": {
+        "av": "ShoutRecoveryMult",
+        "value": 1.0,
+        "base": true
       }
     }
   ],
