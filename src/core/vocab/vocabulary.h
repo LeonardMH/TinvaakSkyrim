@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -37,6 +38,7 @@ enum class EntryKind : std::uint8_t {
 };
 
 [[nodiscard]] std::string_view ToString(EntryKind kind) noexcept;
+[[nodiscard]] std::optional<EntryKind> EntryKindFromString(std::string_view s) noexcept;
 
 struct VocabEntry {
     EntryKind kind = EntryKind::Spell;

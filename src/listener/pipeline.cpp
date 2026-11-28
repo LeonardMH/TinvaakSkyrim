@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: MIT
+#include "listener/pipeline.h"
+
+#include <cmath>
+
+#include "listener/util.h"
+
+namespace tvk::listener {
+
+namespace {
+constexpr double kTeachTimeoutMs = 25000.0;
+constexpr std::size_t kMinPttSamples = kSampleRate / 5;  // 200 ms
+constexpr std::size_t kMaxPttSamples = kSampleRate * 10;
+}  // namespace
+
+Pipeline::~Pipeline() { Stop(); }
+
+bool Pipeline::Start(const PipelineOptions& options, std::string* error)
+{
+    options_ = options;
+    sensitivity_ = options.sensitivity;
+    if (!vad_.Load(options.modelsDir / "silero_vad.onnx", options.sensitivity, options.minSilenceSec, error)) {
+        return false;
+    }
+    EngineConfig cfg;
+    cfg.modelDir = options.modelsDir / FromUtf8(options.modelId);
+    cfg.threads = options.threads;
+    if (!ReadModelConfig(cfg.modelDir, cfg.model, error)) {
+        return false;
+    }
+    engine_ = CreateEngine(cfg.model);
+    if (!engine_) {
+        if (error) *error = "unknown engine in " + PathUtf8(cfg.modelDir / "model.json");
+        return false;
+    }
+    const double t0 = NowMs();
+    if (!engine_->Load(cfg, error)) {
+        engine_.reset();
+        return false;
+    }
+    Info("model {} loaded in {:.0f} ms ({})", options.modelId, NowMs() - t0, engine_->Name());
+    if (options.openMicrophone) {
+        std::string micError;
+        if (!capture_.Start(options.device, &micError)) {
+            Warn("{}", micError);
+            emit_(ipc::Error{ "mic", micError });
+        }
+    }
+    running_ = true;
+    worker_ = std::thread([this] { Worker(); });
+    return true;
+}
+
+void Pipeline::Stop()
+{
+    if (running_.exchange(false)) {
+        cv_.notify_all();
+        if (worker_.joinable()) worker_.join();
+    }
+    capture_.Stop();
+}
+
+void Pipeline::SetVocabulary(std::uint32_t generation, const std::vector<std::string>& phrases)
+{
+    if (engine_) engine_->SetBias(phrases);
+    std::lock_guard lock(mutex_);
+    generation_ = generation;
+}
+
+void Pipeline::SetListening(bool pushToTalk, bool active, float sensitivity)
+{
+    std::lock_guard lock(mutex_);
+    pushToTalkMode_ = pushToTalk;
+    active_ = active;
+    if (std::abs(sensitivity - sensitivity_) > 0.001f) {
+        sensitivity_ = sensitivity;
+        sensitivityChanged_ = true;
+    }
+}
+
+void Pipeline::PushToTalk(bool down)
+{
+    std::lock_guard lock(mutex_);
+    if (pttDown_ && !down) pttReleased_ = true;
+    pttDown_ = down;
+}
+
+void Pipeline::InjectClip(const std::string& path)
+{
+    {
+        std::lock_guard lock(mutex_);
+        clips_.push_back(path);
+    }
+    cv_.notify_all();
+}
+
+void Pipeline::Teach(const std::string& key, int takes)
+{
+    std::lock_guard lock(mutex_);
+    teachKey_ = key;
+    teachLeft_ = std::max(1, takes);
+    teachDeadline_ = NowMs() + kTeachTimeoutMs;
+    teachTranscripts_.clear();
+}
+
+void Pipeline::SetDevice(const std::string& name)
+{
+    std::lock_guard lock(mutex_);
+    pendingDevice_ = name;
+    deviceChanged_ = true;
+}
+
+ipc::Devices Pipeline::GetDevices() const { return ipc::Devices{ AudioCapture::ListDevices(), capture_.DeviceName() }; }
+
+void Pipeline::EmitUtterance(const EngineResult& r, const char* source, double endMs)
+{
+    ipc::Utterance u;
+    {
+        std::lock_guard lock(mutex_);
+        u.generation = generation_;
+    }
+    for (const auto& h : r.nbest) u.hypotheses.push_back({ h.text, h.confidence });
+    u.audioSec = r.audioSec;
+    u.decodeMs = r.decodeMs;
+    u.latencyMs = static_cast<float>(NowMs() - endMs);
+    u.source = source;
+    Info("[{}] {:.2f}s audio, {:.0f} ms decode: {}", source, r.audioSec, r.decodeMs,
+         r.nbest.empty() ? std::string("(nothing)") : r.nbest.front().text);
+    emit_(u);
+}
+
+void Pipeline::HandleSegment(std::vector<float> pcm, const char* source, double endMs)
+{
+    if (!engine_ || pcm.empty()) return;
+    // Teach takes the next utterances, decoded without biasing, and returns their text.
+    {
+        std::unique_lock lock(mutex_);
+        if (teachLeft_ > 0) {
+            lock.unlock();
+            const auto r = engine_->DecodeUnbiased(pcm);
+            lock.lock();
+            if (!r.nbest.empty()) {
+                teachTranscripts_.push_back(r.nbest.front().text);
+                --teachLeft_;
+            }
+            if (teachLeft_ == 0) {
+                ipc::TeachResult result{ teachKey_, teachTranscripts_, true, "" };
+                teachKey_.clear();
+                lock.unlock();
+                emit_(result);
+            }
+            return;  // the audio is dropped here: nothing is written to disk
+        }
+    }
+    const auto r = engine_->Decode(pcm);
+    EmitUtterance(r, source, endMs);
+}
+
+void Pipeline::Worker()
+{
+    double lastLevel = NowMs();
+    while (running_) {
+        // Injected clips (tests): decoded like microphone audio, VAD-trimmed.
+        std::string clip;
+        bool ptt = false, active = true, released = false, down = false, devChange = false, sensChange = false;
+        float sens = 0.5f;
+        std::string device;
+        {
+            std::lock_guard lock(mutex_);
+            if (!clips_.empty()) {
+                clip = clips_.front();
+                clips_.pop_front();
+            }
+            ptt = pushToTalkMode_;
+            active = active_;
+            released = pttReleased_;
+            pttReleased_ = false;
+            down = pttDown_;
+            devChange = deviceChanged_;
+            deviceChanged_ = false;
+            device = pendingDevice_;
+            sensChange = sensitivityChanged_;
+            sensitivityChanged_ = false;
+            sens = sensitivity_;
+            if (teachLeft_ > 0 && NowMs() > teachDeadline_) {
+                emit_(ipc::TeachResult{ teachKey_, teachTranscripts_, false, "timed out" });
+                teachLeft_ = 0;
+                teachKey_.clear();
+            }
+        }
+        if (sensChange) vad_.SetSensitivity(sens);
+        if (devChange) {
+            std::string err;
+            capture_.Stop();
+            if (!capture_.Start(device, &err)) emit_(ipc::Error{ "mic", err });
+        }
+        if (!clip.empty()) {
+            std::string err;
+            auto pcm = ReadAudioFile(FromUtf8(clip), &err);
+            if (!pcm) {
+                emit_(ipc::Error{ "clip", err });
+            } else {
+                Vad trim;
+                std::vector<float> speech;
+                if (trim.Load(options_.modelsDir / "silero_vad.onnx", 0.5f, 0.25f, nullptr)) {
+                    std::vector<float> padded(static_cast<std::size_t>(kSampleRate) / 4, 0.0f);
+                    padded.insert(padded.end(), pcm->begin(), pcm->end());
+                    padded.insert(padded.end(), static_cast<std::size_t>(kSampleRate), 0.0f);
+                    trim.Accept(padded.data(), padded.size());
+                    trim.Flush();
+                    while (auto seg = trim.Pop()) speech.insert(speech.end(), seg->begin(), seg->end());
+                }
+                HandleSegment(speech.empty() ? std::move(*pcm) : std::move(speech), "clip", NowMs());
+            }
+            continue;
+        }
+
+        if (!capture_.Running()) {
+            std::unique_lock lock(mutex_);
+            cv_.wait_for(lock, std::chrono::milliseconds(100));
+            continue;
+        }
+        auto samples = capture_.Read(50);
+        if (samples.empty()) continue;
+
+        if (levelMeter_ && NowMs() - lastLevel >= 100.0) {
+            double e = 0.0;
+            for (float s : samples) e += static_cast<double>(s) * s;
+            const float rms = static_cast<float>(std::sqrt(e / static_cast<double>(samples.size())));
+            emit_(ipc::Level{ rms, vad_.SpeechActive() });
+            lastLevel = NowMs();
+        }
+
+        if (!active) {
+            // Menus, pause, mute: never listen.
+            vad_.Reset();
+            pttBuffer_.clear();
+            continue;
+        }
+        if (ptt) {
+            if (down) {
+                pttBuffer_.insert(pttBuffer_.end(), samples.begin(), samples.end());
+                if (pttBuffer_.size() > kMaxPttSamples) {
+                    pttBuffer_.erase(pttBuffer_.begin(), pttBuffer_.begin() + static_cast<std::ptrdiff_t>(pttBuffer_.size() - kMaxPttSamples));
+                }
+            }
+            if (released) {
+                if (pttBuffer_.size() >= kMinPttSamples) {
+                    HandleSegment(std::move(pttBuffer_), "ptt", NowMs());
+                }
+                pttBuffer_.clear();
+            }
+            continue;
+        }
+        vad_.Accept(samples.data(), samples.size());
+        while (auto seg = vad_.Pop()) {
+            // The segment ends once min-silence has passed; count latency from the last speech.
+            const double endMs = NowMs() - options_.minSilenceSec * 1000.0;
+            HandleSegment(std::move(*seg), "mic", endMs);
+        }
+    }
+}
+
+}  // namespace tvk::listener

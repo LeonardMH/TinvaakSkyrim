@@ -33,6 +33,16 @@ std::string_view ToString(EntryKind kind) noexcept
     return "unknown";
 }
 
+std::optional<EntryKind> EntryKindFromString(std::string_view s) noexcept
+{
+    for (std::size_t i = 0; i < static_cast<std::size_t>(EntryKind::Count); ++i) {
+        if (ToString(static_cast<EntryKind>(i)) == s) {
+            return static_cast<EntryKind>(i);
+        }
+    }
+    return std::nullopt;
+}
+
 bool SlotAccepts(SlotKind slot, EntryKind kind) noexcept
 {
     switch (slot) {
