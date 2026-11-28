@@ -1,0 +1,30 @@
+{
+  "description": "Recitals: record by voice, seal, run, undo precisely, survive save and reload.",
+  "steps": [
+    { "setting": { "singleCastMode": "quick" } },
+    { "say": "begin recital" },
+    { "say": "cast oakflesh" },
+    { "say": "cast candlelight" },
+    { "say": "seal recital as morning routine" },
+    { "expect": { "recitals": 1 } },
+    { "dispelAll": "spell:Oakflesh" },
+    { "dispelAll": "spell:Candlelight" },
+    { "say": "morning routine" },
+    { "waitIdle": 15 },
+    { "expect": { "active": "spell:Oakflesh" }, "within": 3 },
+    { "expect": { "active": "spell:Candlelight" } },
+    { "say": "cast stoneflesh" },
+    { "say": "end morning routine" },
+    { "expect": { "notActive": "spell:Oakflesh" }, "within": 2, "label": "end <recital> removed what it applied" },
+    { "expect": { "active": "spell:Stoneflesh" }, "label": "and nothing else" },
+    { "say": "morning routine" },
+    { "waitIdle": 15 },
+    { "saveGame": "TinvaakRecitalTest" },
+    { "loadGame": "TinvaakRecitalTest" },
+    { "expect": { "recitals": 1 }, "label": "the recital survived save and reload" },
+    { "expect": { "active": "spell:Oakflesh" } },
+    { "say": "end morning routine" },
+    { "expect": { "notActive": "spell:Oakflesh" }, "within": 2, "label": "undo still precise after reload" },
+    { "say": "halt", "result": "fail" }
+  ]
+}

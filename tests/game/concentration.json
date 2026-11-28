@@ -1,0 +1,23 @@
+{
+  "description": "S4 concentration: hold and release, and stopping when magicka runs out.",
+  "steps": [
+    { "weapons": "drawn" },
+    { "say": "hold flames right" },
+    { "wait": 1.5 },
+    { "snapshot": "c1" },
+    { "wait": 1.5 },
+    { "expect": { "magickaSpent": { "since": "c1", "gt": 5 } }, "label": "flames drains magicka while held" },
+    { "say": "release" },
+    { "wait": 1.0 },
+    { "snapshot": "c2" },
+    { "wait": 1.5 },
+    { "expect": { "magickaSpent": { "since": "c2", "lt": 3 } }, "label": "release stops the drain" },
+    { "say": "release", "result": "fail" },
+    { "setAV": { "av": "Magicka", "value": 25 } },
+    { "say": "hold flames both" },
+    { "wait": 6 },
+    { "say": "release", "result": "fail", "hud": "Nothing to release", "label": "stopped by itself when magicka ran out" },
+    { "setAV": { "av": "Magicka", "value": 400 } },
+    { "say": "hold oakflesh", "result": "fail", "hud": "not a concentration spell" }
+  ]
+}

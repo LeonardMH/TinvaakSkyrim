@@ -233,6 +233,7 @@ void Controller::OnMenu(std::string_view menu, bool opening)
 
 void Controller::OnPlayerSpellCast(RE::FormID spellId)
 {
+    TestMode::Get().OnSpellCast(spellId);
     auto* form = RE::TESForm::LookupByID(spellId);
     if (!form) return;
     executor_->OnPlayerCast(ToRef(form), NameOf(form));
