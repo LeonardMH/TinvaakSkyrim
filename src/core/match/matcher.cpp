@@ -17,10 +17,14 @@ namespace {
 constexpr std::size_t kMaxTokens = 12;
 constexpr std::size_t kMaxWordSpan = 3;
 constexpr double kWordMin = 0.62;  // a command word must at least sound like itself
+constexpr double kLeadWordMin = 0.5;  // the first word, before a name (see PatternSearch::Step)
+constexpr double kLeadWordSlack = 0.15;  // ...and within this of the closest command word
+constexpr double kSplitWordMin = 0.7;  // "casinferno": the part that sounds like the command word
 constexpr double kSlotMin = 0.45;
 constexpr std::size_t kSlotTopK = 3;
 constexpr std::size_t kMaxParses = 400;
 constexpr double kFillerPenalty = 0.03;
+constexpr double kRepairPenalty = 0.03;  // a doubled word collapsed, or a run-together word split
 
 // Words the recognizer adds at the edges of an utterance (from breath or noise), or that
 // people add. Never words that change a command ("an" can be a misheard "un-").
@@ -79,6 +83,25 @@ public:
             best = std::max(best, match::PhraseSimilarity(heard, it->second));
         }
         words_cache_.emplace(key, best);
+        return best;
+    }
+
+    // The best score any command word that can start a command gets on tokens [b, e). A weak
+    // first word only counts for the command word it is closest to: "a quick" for equip, but
+    // "unequiped" not for equip, nor "equip" for unequip.
+    double BestLeadScore(std::size_t b, std::size_t e)
+    {
+        const auto key = (b << 8) | e;
+        if (auto it = lead_cache_.find(key); it != lead_cache_.end()) {
+            return it->second;
+        }
+        double best = 0.0;
+        for (const auto& p : Patterns()) {
+            if (!p.elements.empty() && p.elements.front().type == Element::Type::Word) {
+                best = std::max(best, WordScore(p.elements.front().word, b, e));
+            }
+        }
+        lead_cache_.emplace(key, best);
         return best;
     }
 
@@ -158,6 +181,7 @@ private:
     const CommandWords& words_;
     std::size_t maxSlotWords_;
     std::unordered_map<std::size_t, double> words_cache_;
+    std::unordered_map<std::size_t, double> lead_cache_;
     std::unordered_map<std::size_t, std::vector<SlotHit>> slot_cache_;
     std::unordered_map<std::string, match::Phrase> formPhrases_;
 };
@@ -176,7 +200,9 @@ public:
                   const Vocabulary& vocab, std::vector<Candidate>& out, std::size_t hypothesis, float confidence) :
         pattern_(pattern), tokens_(tokens), scorer_(scorer), vocab_(vocab), out_(out), hypothesis_(hypothesis),
         confidence_(confidence)
-    {}
+    {
+        hasSlot_ = std::ranges::any_of(pattern_.elements, [](const Element& e) { return e.type == Element::Type::Slot; });
+    }
 
     void Run()
     {
@@ -215,10 +241,19 @@ private:
             return;
         }
         switch (el.type) {
-        case Element::Type::Word:
+        case Element::Type::Word: {
+            // The recognizer mangles the first word of an utterance most ("equip" as "a quick" or
+            // "to quit"). Before a name, a weaker first command word is enough: the name must
+            // still match, and its kind still decides which command words apply.
+            // The first word also has to be about as close to this command word as to any other:
+            // a clear "equip" is never read as "unequip", nor "unequiped" as "equip". Commands that
+            // undo things ("end") never take a weak first word.
+            const bool lead = elem == 0 && pos == 0 && hasSlot_;
+            const bool weakAllowed = lead && !IsStrictCommand(pattern_.kind);
             for (std::size_t len = 1; len <= kMaxWordSpan && pos + len <= n; ++len) {
                 const double s = scorer_.WordScore(el.word, pos, pos + len);
-                if (s >= kWordMin) {
+                const bool closest = !lead || s >= scorer_.BestLeadScore(pos, pos + len) - kLeadWordSlack;
+                if (closest && (s >= kWordMin || (weakAllowed && s >= kLeadWordMin))) {
                     Partial next = acc;
                     next.weighted += s * static_cast<double>(len);
                     next.weight += static_cast<double>(len);
@@ -229,6 +264,7 @@ private:
                 }
             }
             break;
+        }
         case Element::Type::Hand:
             for (std::size_t len = 1; len <= 2 && pos + len <= n; ++len) {
                 for (Word w : { Word::Left, Word::Right, Word::Both }) {
@@ -285,6 +321,7 @@ private:
     std::vector<Candidate>& out_;
     std::size_t hypothesis_;
     float confidence_;
+    bool hasSlot_ = false;
 };
 
 std::string TitleCase(std::string s)
@@ -352,38 +389,84 @@ std::string Command::Identity() const
                        hand ? ToString(*hand) : "", freeText);
 }
 
+// Recognizer slips at the start of an utterance: a doubled word ("drink drink resist magic"), or
+// the command word run into the next ("casinferno"). Returns the tokens as heard plus repaired
+// versions, each with its penalty.
+std::vector<std::pair<std::vector<std::string>, double>> TokenVariants(const std::vector<std::string>& tokens,
+                                                                       const CommandWords& words)
+{
+    std::vector<std::pair<std::vector<std::string>, double>> out{ { tokens, 0.0 } };
+    std::vector<std::string> collapsed;
+    for (const auto& t : tokens) {
+        if (collapsed.empty() || collapsed.back() != t) collapsed.push_back(t);
+    }
+    const double collapsePenalty = collapsed.size() != tokens.size() ? kRepairPenalty : 0.0;
+    if (collapsePenalty > 0.0) out.push_back({ collapsed, collapsePenalty });
+
+    const auto& first = collapsed.front();
+    if (first.size() >= 6) {
+        double best = 0.0;
+        std::size_t at = 0;
+        for (std::size_t k = 3; k + 3 <= first.size(); ++k) {
+            const auto left = match::MakePhrase(first.substr(0, k));
+            for (const auto& form : words.AllForms()) {
+                if (form.find(' ') != std::string::npos) continue;
+                const double s = match::PhraseSimilarity(left, match::MakePhrase(form));
+                if (s > best) {
+                    best = s;
+                    at = k;
+                }
+            }
+        }
+        if (best >= kSplitWordMin) {
+            std::vector<std::string> split{ first.substr(0, at), first.substr(at) };
+            split.insert(split.end(), collapsed.begin() + 1, collapsed.end());
+            out.push_back({ std::move(split), collapsePenalty + kRepairPenalty });
+        }
+    }
+    return out;
+}
+
 std::vector<Candidate> ParseAll(const std::vector<Hypothesis>& hypotheses, const Vocabulary& vocab,
                                 const CommandWords& words, bool onlyResume)
 {
+    // How clearly the audio was heard. The biased decode's own confidence is unreliable (it was
+    // 0.09 for an exact transcript), so every hypothesis gets the best of them.
+    float confidence = 0.0f;
+    for (const auto& h : hypotheses) confidence = std::max(confidence, h.confidence);
+
     std::vector<Candidate> all;
     for (std::size_t h = 0; h < hypotheses.size(); ++h) {
-        auto tokens = text::SplitWords(text::Normalize(hypotheses[h].text));
-        if (tokens.empty()) {
+        auto heard = text::SplitWords(text::Normalize(hypotheses[h].text));
+        if (heard.empty()) {
             continue;
         }
-        if (tokens.size() > kMaxTokens) {
-            tokens.resize(kMaxTokens);
+        if (heard.size() > kMaxTokens) {
+            heard.resize(kMaxTokens);
         }
-        // Variants with up to two leading and one trailing filler word removed.
-        std::size_t lead = 0;
-        while (lead < 2 && lead + 1 < tokens.size() && IsLeadingFiller(tokens[lead])) ++lead;
-        const bool trail = tokens.size() > lead + 1 && IsTrailingFiller(tokens.back());
-        for (std::size_t skip = 0; skip <= lead; ++skip) {
-            for (int dropTail = 0; dropTail <= (trail ? 1 : 0); ++dropTail) {
-                std::vector<std::string> variant(tokens.begin() + static_cast<std::ptrdiff_t>(skip),
-                                                 tokens.end() - dropTail);
-                const double penalty = kFillerPenalty * static_cast<double>(skip + static_cast<std::size_t>(dropTail));
-                SpanScorer scorer(variant, vocab, words);
-                for (const auto& pattern : Patterns()) {
-                    if (onlyResume && pattern.kind != CommandKind::Resume) {
-                        continue;
-                    }
-                    std::vector<Candidate> found;
-                    PatternSearch(pattern, variant, scorer, vocab, found, h, hypotheses[h].confidence).Run();
-                    for (auto& c : found) {
-                        c.score -= penalty;
-                        if (penalty > 0.0) c.exact = false;
-                        all.push_back(std::move(c));
+        for (const auto& [tokens, repair] : TokenVariants(heard, words)) {
+            // Variants with up to two leading and one trailing filler word removed.
+            std::size_t lead = 0;
+            while (lead < 2 && lead + 1 < tokens.size() && IsLeadingFiller(tokens[lead])) ++lead;
+            const bool trail = tokens.size() > lead + 1 && IsTrailingFiller(tokens.back());
+            for (std::size_t skip = 0; skip <= lead; ++skip) {
+                for (int dropTail = 0; dropTail <= (trail ? 1 : 0); ++dropTail) {
+                    std::vector<std::string> variant(tokens.begin() + static_cast<std::ptrdiff_t>(skip),
+                                                     tokens.end() - dropTail);
+                    const double penalty =
+                        repair + kFillerPenalty * static_cast<double>(skip + static_cast<std::size_t>(dropTail));
+                    SpanScorer scorer(variant, vocab, words);
+                    for (const auto& pattern : Patterns()) {
+                        if (onlyResume && pattern.kind != CommandKind::Resume) {
+                            continue;
+                        }
+                        std::vector<Candidate> found;
+                        PatternSearch(pattern, variant, scorer, vocab, found, h, confidence).Run();
+                        for (auto& c : found) {
+                            c.score -= penalty;
+                            if (penalty > 0.0) c.exact = false;
+                            all.push_back(std::move(c));
+                        }
                     }
                 }
             }
@@ -399,12 +482,16 @@ std::vector<Candidate> ParseAll(const std::vector<Hypothesis>& hypotheses, const
         }
         return a.hypothesis < b.hypothesis;
     });
-    // Keep the best parse of each distinct command.
+    // Keep the best parse of each distinct command; it counts as exact if any hypothesis heard
+    // it exactly.
     std::vector<Candidate> distinct;
-    std::map<std::string, bool> seen;
+    std::map<std::string, std::size_t> seen;
     for (auto& c : all) {
-        if (seen.emplace(c.command.Identity(), true).second) {
+        auto [it, inserted] = seen.emplace(c.command.Identity(), distinct.size());
+        if (inserted) {
             distinct.push_back(std::move(c));
+        } else if (c.exact) {
+            distinct[it->second].exact = true;
         }
     }
     return distinct;
@@ -418,6 +505,15 @@ MatchResult Match(const std::vector<Hypothesis>& hypotheses, const Vocabulary& v
     if (candidates.empty()) {
         result.reason = settings.onlyResume ? "paused" : "no match";
         return result;
+    }
+    // A strict reading (end, cast on a follower) that can't reach its own stricter bar is never
+    // accepted, so it must not stand in the way of a plain reading either ("wand of fire room"
+    // heard as "end fury").
+    const double baseThreshold = settings.acceptThreshold - (settings.pushToTalk ? settings.pushToTalkRelief : 0.0);
+    if (std::ranges::any_of(candidates, [](const Candidate& c) { return !IsStrictCommand(c.command.kind); })) {
+        std::erase_if(candidates, [&](const Candidate& c) {
+            return IsStrictCommand(c.command.kind) && c.score < baseThreshold + settings.strictBonus;
+        });
     }
     const auto& best = candidates.front();
     // Runner-up: the best different command, ignoring exact ties on the same spoken form

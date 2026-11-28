@@ -111,6 +111,58 @@ TEST_CASE("matcher: leading words of a name after a command word; on self by def
     CHECK_FALSE(M(v, "iron").accepted);
 }
 
+TEST_CASE("matcher: recognizer slips from Michael's voice test")
+{
+    Vocabulary v;
+    v.Add(E(EntryKind::Spell, "Draining Shroud", 0x901));
+    v.Add(E(EntryKind::Spell, "Ice Armor", 0x902));
+    v.Add(E(EntryKind::Spell, "Inferno", 0x903));
+    v.Add(E(EntryKind::Spell, "Fury", 0x904));
+    v.Add(E(EntryKind::Power, "Fire Weapon", 0x905));
+    v.Add(E(EntryKind::Weapon, "Wand of Fire Rune", 0x906));
+    v.Add(E(EntryKind::Armor, "Moon Monk's Mask", 0x907));
+    v.Add(E(EntryKind::Armor, "Ring of Major Health", 0x908));
+    v.Add(E(EntryKind::Effect, "Resist Magic", 0x909));
+    v.Add(E(EntryKind::Effect, "Restore Magicka", 0x90A));
+    v.Add(E(EntryKind::Poison, "Poison of Damage Magicka (Remarkable)", 0x90B));
+    v.Add(E(EntryKind::Poison, "Poison of Damage Magicka Regeneration (Good)", 0x90C));
+    v.Finalize({}, {});
+
+    // A mangled first word still counts as the command word it is closest to.
+    auto r = M(v, "a quick draining shroud right");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Draining Shroud");
+    CHECK(r.command->hand == Hand::Right);
+    CHECK(Target(M(v, "with a quick ice armor left")) == "Ice Armor");
+    // ...but never as an opposite: a clear "equip" isn't "unequip", nor "unequiped" "equip".
+    r = M(v, "equip moon monks mask");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipItem);
+    r = M(v, "unequiped ring of major health");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::UnequipItem);
+
+    // A command word run into the name, and a doubled word.
+    r = M(v, "casinferno");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastSpell);
+    CHECK(Target(r) == "Inferno");
+    r = M(v, "drink drink resist magic");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Resist Magic");
+
+    // A strict reading ("end fury") that can't reach its own bar doesn't block a plain one.
+    r = M(v, "wand of fire room");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Wand of Fire Rune");
+
+    // An exact transcript wins even when the decoder rated it low and another hypothesis higher.
+    r = Match({ { "apply poison of damage magicka right", 0.09f }, { "apply poison of damage magic a right", 0.86f } }, v,
+              CommandWords{}, MatchSettings{});
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Poison of Damage Magicka (Remarkable)");
+}
+
 TEST_CASE("matcher: stays fast with a full modded vocabulary")
 {
     // About the size of Michael's LoreRim character (505 entries), most with two or three words.
