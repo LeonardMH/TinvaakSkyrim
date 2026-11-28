@@ -27,6 +27,17 @@ build\windows\x64\releasedbg\TinvaakListener.exe --models models --harness recor
 
 **Pass:** at least 95% correct and at most 1 false trigger. Tell me when it's done; I read the results in `recordings\personal\results\`. The phrase list and the recordings stay on your PC; `recordings\` is git-ignored.
 
+**Then let Tinvaak learn from it** (game closed): `python tools\learn_aliases.py` adds the recognizer's version of every name or shout it missed to `aliases.json`, where Teach's forms go. It skips single common words ("brown" for Raan); Teach those in game if you want them.
+
+**Shouts only** (about 8 minutes, every word count of every shout you know, three takes each), then learn from it:
+
+```powershell
+python tools\make_voice_test.py --only shouts --takes 3
+build\windows\x64\releasedbg\TinvaakListener.exe --models models --record recordings\shouts-prompts.json recordings\shouts
+build\windows\x64\releasedbg\TinvaakListener.exe --models models --harness recordings\shouts\manifest.json
+python tools\learn_aliases.py --results recordings\shouts\results\manifest.json
+```
+
 ## 2. Thirty minutes of open-mic play (Tinvaak Dev)
 
 Play normally with voice: equip, cast, shout, drink, wear outfits, run a recital. Talk, have music or a video call on, let game audio play.
