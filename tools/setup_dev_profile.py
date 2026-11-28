@@ -37,7 +37,11 @@ PLUGINS = ["Apocalypse - Magic of Skyrim.esp"]
 
 INI_EDITS = {
     "skyrimprefs.ini": {
-        "Display": {"bFull Screen": "0", "bBorderless": "0", "iSize W": "1280", "iSize H": "720"},
+        # Vsync on: uncapped, the main menu redrew so fast that Engine Fixes' data-loaded parallax
+        # patch often hit the render code mid-write and crashed the game (spike S8). Ultra caps
+        # through Display Tweaks, which this profile doesn't have.
+        "Display": {"bFull Screen": "0", "bBorderless": "0", "iSize W": "1280", "iSize H": "720",
+                    "iVSyncPresentInterval": "1"},
         "General": {"bAlwaysActive": "1"},
         # Tutorial pop-ups pause the game (a fresh test character gets many).
         "Interface": {"bShowTutorials": "0"},

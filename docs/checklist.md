@@ -4,7 +4,7 @@ Automation covered what it can see: unit tests, the recognition harness on synth
 
 **Setup**
 
-- Known issue: in Tinvaak Dev the game sometimes closes about 5 s after launch, before the main menu (about 1 launch in 20). It's a race in Engine Fixes' parallax fix, not Tinvaak, and it happens with Tinvaak removed (spike S8). Launch again. The automated runs turn that one fix off.
+- Known issue: in Tinvaak Dev the game used to close about 5 s after launch, before the main menu (about 1 launch in 17). It's a race in Engine Fixes' parallax fix, not Tinvaak, and it happens with Tinvaak removed (spike S8). Tinvaak Dev now has vsync on, which should make it as rare as it is in Ultra. If it still happens, launch again and tell me: it means vsync isn't enough.
 
 - Run Skyrim through MO2 with the **Tinvaak Dev** profile. The SKSE Menu Framework key in this profile is **F1**; Tinvaak is a section there.
 - Close MO2 before asking me to run the automated tests again (the runner refuses to start while it is open).

@@ -8,10 +8,11 @@
    MO2's "LoreRim" (SKSE) executable with the Tinvaak Dev profile.
 5. Waits for TinvaakTestReport.json; the plugin quits the game when done. After a timeout it
    kills only the SkyrimSE.exe it started. MO2 is only ended when it failed to start the game
-   (it then waits forever behind a lock window).
+   (it then waits forever behind a lock window). A crash before the main menu (Engine Fixes'
+   startup race, spike S8) is added to out/startup-log.jsonl and the game is launched once more.
 6. Restores everything from step 3, removes testrun.json, prints the report.
 
-Usage: python tools/run_game_tests.py [--suite smoke,spells,...|all] [--timeout 900]
+Usage: python tools/run_game_tests.py [--suite smoke,spells,...|all] [--timeout 900] [--no-parallax-fix]
 
 Each run starts a new game in the fixture cell and grants the kit in tests/game/fixture.json;
 the scripts share that session and test mode resets state between them.
@@ -24,6 +25,7 @@ import csv
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -44,11 +46,18 @@ OUT = ROOT / "out"
 # Engine Fixes writes its BSLightingShader parallax patch into live render code at data-loaded
 # time, while the main menu is rendering. Now and then the game then crashed in
 # BSLightingShader::SetupGeometry (SkyrimSE.exe+0x14ddb9d on 1.6.1170), with or without Tinvaak
-# (spike S8). Test runs turn that one fix off through Engine Fixes' own override file, written into
-# the dev mod folder for the run only, so the folder stays clean for manual play.
+# (spike S8). It was about 1 launch in 17 with the main menu uncapped; the Dev profile now has
+# vsync on, as Ultra does through Display Tweaks. Runs keep the fix, log every launch's startup to
+# STARTUP_LOG so the rate can be watched, and launch once more after a startup crash.
+# --no-parallax-fix turns the fix off through Engine Fixes' own override file, written into the dev
+# mod folder for the run only.
 EF_CUSTOM = DEV_MOD / "SKSE" / "Plugins" / "EngineFixesCustom.toml"
 EF_CUSTOM_TEXT = "# Written by Tinvaak's test tools for one run (spike S8); removed afterwards.\n" \
                  "[Fixes]\nbBSLightingShaderParallaxBug = false\n"
+ENGINE_FIXES_LOG = SKSE_DIR / "EngineFixes.log"
+PREFS = INSTANCE / "profiles" / PROFILE / "skyrimprefs.ini"
+STARTUP_LOG = OUT / "startup-log.jsonl"
+STARTUP_CRASH = "crash before main menu"
 
 
 def engine_fixes_override_on() -> bool:
@@ -58,6 +67,77 @@ def engine_fixes_override_on() -> bool:
     EF_CUSTOM.parent.mkdir(parents=True, exist_ok=True)
     EF_CUSTOM.write_text(EF_CUSTOM_TEXT, encoding="utf-8")
     return True
+
+
+def engine_fixes_log(since: float) -> str:
+    """Engine Fixes' log, if it was written since `since` (it rewrites it at each launch)."""
+    try:
+        if ENGINE_FIXES_LOG.stat().st_mtime < since:
+            return ""
+        return ENGINE_FIXES_LOG.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def reached_main_menu(since: float) -> bool:
+    """Engine Fixes logs this line on the data-loaded message, after its late patches."""
+    return "time to main menu" in engine_fixes_log(since)
+
+
+def crash_events(since: datetime) -> list[str]:
+    """Faulting module and offset of SkyrimSE.exe crashes in the Windows event log since `since`."""
+    ps = (
+        "Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'; "
+        f"StartTime=[datetime]'{since.strftime('%Y-%m-%dT%H:%M:%S')}'}} -ErrorAction SilentlyContinue | "
+        "Where-Object { $_.Message -match 'SkyrimSE.exe' } | ForEach-Object { $_.Message }"
+    )
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True)
+    out = []
+    for msg in r.stdout.split("Faulting application name:")[1:]:
+        mod = re.search(r"Faulting module name: ([^,\r\n]+)", msg)
+        off = re.search(r"Fault offset: (0x[0-9a-fA-F]+)", msg)
+        code = re.search(r"Exception code: (0x[0-9a-fA-F]+)", msg)
+        out.append(f"{mod.group(1) if mod else '?'}+{off.group(1) if off else '?'} ({code.group(1) if code else '?'})")
+    return out
+
+
+def dev_vsync() -> str | None:
+    """iVSyncPresentInterval in the Tinvaak Dev profile's skyrimprefs.ini."""
+    try:
+        m = re.search(r"(?m)^iVSyncPresentInterval\s*=\s*(\S+)", PREFS.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def log_startup(tool: str, started: datetime, outcome: str, events: list[str], tinvaak: bool = True) -> None:
+    """Appends one launch to STARTUP_LOG (git-ignored, kept across runs)."""
+    record = {"time": started.isoformat(timespec="seconds"), "tool": tool, "outcome": outcome,
+              "vsync": dev_vsync(), "parallaxFix": not EF_CUSTOM.exists(), "tinvaak": tinvaak, "events": events}
+    STARTUP_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with STARTUP_LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record) + "\n")
+
+
+def startup_summary() -> list[str]:
+    """Launches and startup crashes in STARTUP_LOG, one line per setup."""
+    if not STARTUP_LOG.exists():
+        return []
+    counts: dict[tuple, list[int]] = {}
+    for line in STARTUP_LOG.read_text(encoding="utf-8").splitlines():
+        try:
+            r = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if r.get("outcome") not in ("main menu", STARTUP_CRASH):
+            continue  # the launch itself failed; says nothing about the race
+        key = (r.get("vsync"), r.get("parallaxFix"), r.get("tinvaak", True))
+        n = counts.setdefault(key, [0, 0])
+        n[0] += 1
+        n[1] += r["outcome"] == STARTUP_CRASH
+    return [f"vsync {v}, parallax fix {'on' if pf else 'off'}{'' if t else ', no Tinvaak'}: "
+            f"{c} of {n} launches crashed before the main menu"
+            for (v, pf, t), (n, c) in sorted(counts.items(), key=lambda kv: str(kv[0]))]
 
 
 def job_forbids_breakaway() -> bool:
@@ -173,6 +253,69 @@ def restore_overwrite(src: Path, backup: Path, manifest: dict[str, tuple[int, in
     return notes
 
 
+def launch_once(timeout: float, n_scripts: int) -> tuple[str, dict | None]:
+    """Launches the game through MO2 once and waits for it to finish.
+
+    Returns how the startup went ("main menu", STARTUP_CRASH, "hung before main menu" or
+    "no game") and the last test report read.
+    """
+    started = time.time()
+    mo2 = subprocess.Popen([str(INSTANCE / "ModOrganizer.exe"), "-p", PROFILE, f"moshortcut://:{EXECUTABLE}"], cwd=str(INSTANCE))
+    game_pid = None
+    report = None
+    last_report_mtime = 0.0
+    menu = False
+    exited = False
+    while time.time() - started < timeout:
+        time.sleep(2)
+        if game_pid is None:
+            pids = running("SkyrimSE.exe")
+            if pids:
+                game_pid = pids[0]
+                print(f"game started (pid {game_pid}) after {time.time() - started:.0f} s")
+            elif spawn_failed(started - 1):
+                print("MO2 could not start skse64_loader.exe (see logs/mo_interface.log); ending MO2")
+                subprocess.run(["taskkill", "/PID", str(mo2.pid), "/F"], capture_output=True)
+                break
+            elif mo2.poll() is not None and not running("ModOrganizer.exe") and time.time() - started > 20:
+                print("MO2 exited and no game is running: the game failed to start or closed at once")
+                break
+        else:
+            menu = menu or reached_main_menu(started)
+            if not running("SkyrimSE.exe"):
+                exited = True
+                print(f"game exited after {time.time() - started:.0f} s")
+                break
+        if REPORT.exists() and REPORT.stat().st_mtime > last_report_mtime:
+            last_report_mtime = REPORT.stat().st_mtime
+            try:
+                report = json.loads(REPORT.read_text(encoding="utf-8"))
+                done = len(report.get("scripts", []))
+                print(f"  report: {done}/{n_scripts} scripts, {report.get('passed')} passed, {report.get('failed')} failed")
+            except json.JSONDecodeError:
+                pass
+    else:
+        print(f"timed out after {timeout} s")
+    if game_pid and running("SkyrimSE.exe"):
+        time.sleep(20)
+        if running("SkyrimSE.exe"):
+            print(f"game still running; ending pid {game_pid}")
+            subprocess.run(["taskkill", "/PID", str(game_pid), "/F"], capture_output=True)
+    # MO2 syncs RootBuilder files and exits on its own after the game; it may crash on exit.
+    for _ in range(45):
+        if mo2.poll() is not None and not running("ModOrganizer.exe"):
+            break
+        time.sleep(2)
+    else:
+        print("WARNING: MO2 is still running; it was left alone")
+
+    if game_pid is None:
+        return "no game", report
+    if menu or reached_main_menu(started):
+        return "main menu", report
+    return (STARTUP_CRASH if exited else "hung before main menu"), report
+
+
 def main() -> int:
     sys.stdout.reconfigure(line_buffering=True)
     ap = argparse.ArgumentParser()
@@ -180,8 +323,8 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--model", default=os.environ.get("TINVAAK_MODEL", "sherpa-onnx-zipformer-small-en-2023-06-26"))
     ap.add_argument("--no-deploy", action="store_true")
-    ap.add_argument("--engine-fixes-as-is", action="store_true",
-                    help="leave Engine Fixes' parallax patch on (see EF_CUSTOM)")
+    ap.add_argument("--no-parallax-fix", action="store_true",
+                    help="turn Engine Fixes' parallax patch off for this run (see EF_CUSTOM)")
     args = ap.parse_args()
 
     for image in ("ModOrganizer.exe", "SkyrimSE.exe", "skse64_loader.exe"):
@@ -244,54 +387,25 @@ def main() -> int:
         REPORT.unlink()
 
     print(f"launching Skyrim via MO2 ({PROFILE}): {len(scripts)} script(s)")
-    ef_override = False if args.engine_fixes_as_is else engine_fixes_override_on()
+    ef_override = engine_fixes_override_on() if args.no_parallax_fix else False
     if ef_override:
-        print("  Engine Fixes' parallax patch is off for this run (it can crash the game at startup; spike S8)")
-    started = time.time()
-    mo2 = subprocess.Popen([str(INSTANCE / "ModOrganizer.exe"), "-p", PROFILE, f"moshortcut://:{EXECUTABLE}"], cwd=str(INSTANCE))
-    game_pid = None
+        print("  Engine Fixes' parallax patch is off for this run")
+    elif EF_CUSTOM.exists():
+        print(f"  note: {EF_CUSTOM} is already there, and Engine Fixes reads it")
     report = None
-    last_report_mtime = 0.0
     try:
-        while time.time() - started < args.timeout:
-            time.sleep(2)
-            if game_pid is None:
-                pids = running("SkyrimSE.exe")
-                if pids:
-                    game_pid = pids[0]
-                    print(f"game started (pid {game_pid}) after {time.time() - started:.0f} s")
-                elif spawn_failed(started - 1):
-                    print("MO2 could not start skse64_loader.exe (see logs/mo_interface.log); ending MO2")
-                    subprocess.run(["taskkill", "/PID", str(mo2.pid), "/F"], capture_output=True)
-                    break
-                elif mo2.poll() is not None and not running("ModOrganizer.exe") and time.time() - started > 20:
-                    print("MO2 exited and no game is running: the game failed to start or closed at once")
-                    break
-            elif not running("SkyrimSE.exe"):
-                print(f"game exited after {time.time() - started:.0f} s")
+        for attempt in (1, 2):
+            started = datetime.now()
+            outcome, report = launch_once(args.timeout, len(scripts))
+            events = []
+            if outcome == STARTUP_CRASH:
+                time.sleep(3)  # Windows writes the Application Error event a moment after the exit
+                events = crash_events(started)
+            log_startup("run_game_tests", started, outcome, events)
+            if outcome != STARTUP_CRASH or attempt == 2:
                 break
-            if REPORT.exists() and REPORT.stat().st_mtime > last_report_mtime:
-                last_report_mtime = REPORT.stat().st_mtime
-                try:
-                    report = json.loads(REPORT.read_text(encoding="utf-8"))
-                    done = len(report.get("scripts", []))
-                    print(f"  report: {done}/{len(scripts)} scripts, {report.get('passed')} passed, {report.get('failed')} failed")
-                except json.JSONDecodeError:
-                    pass
-        else:
-            print(f"timed out after {args.timeout} s")
-        if game_pid and running("SkyrimSE.exe"):
-            time.sleep(20)
-            if running("SkyrimSE.exe"):
-                print(f"game still running; ending pid {game_pid}")
-                subprocess.run(["taskkill", "/PID", str(game_pid), "/F"], capture_output=True)
-        # MO2 syncs RootBuilder files and exits on its own after the game; it may crash on exit.
-        for _ in range(45):
-            if mo2.poll() is not None and not running("ModOrganizer.exe"):
-                break
-            time.sleep(2)
-        else:
-            print("WARNING: MO2 is still running; it was left alone")
+            print(f"the game crashed before the main menu ({'; '.join(events) or 'no event logged'}); "
+                  "launching once more (spike S8)")
     finally:
         (USER_DIR / "testrun.json").unlink(missing_ok=True)
         if ef_override:
@@ -312,6 +426,8 @@ def main() -> int:
     for log in ("Tinvaak.log", "TinvaakListener.log"):
         if (SKSE_DIR / log).exists():
             shutil.copy2(SKSE_DIR / log, run_dir / log)
+    for line in startup_summary():
+        print(f"startup log: {line}")
     if not report:
         print(f"no report; logs copied to {run_dir}")
         return 3

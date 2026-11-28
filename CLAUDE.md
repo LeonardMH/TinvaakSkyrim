@@ -12,7 +12,7 @@ Tinvaak is a Skyrim SE/AE (and VR-ready) SKSE plugin for voice control of spells
 - Test layers:
   - Unit: `build\windows\x64\releasedbg\tinvaak_tests.exe`.
   - Recognition: `TinvaakListener --harness tests\harness\synthetic.json` (render the clips first with `tools\synth_clips.ps1`).
-  - Startup: `python tools\launch_stress.py --count 25` launches to the main menu again and again and counts startup crashes (`--no-tinvaak`, `--no-parallax-fix`, `--vsync N`; spike S8).
+  - Startup: `python tools\launch_stress.py --count 25` launches to the main menu again and again and counts startup crashes (`--no-tinvaak`, `--no-parallax-fix`, `--vsync N`; spike S8). It and the in-game runner add every launch's startup to `out\startup-log.jsonl` and print a tally per setup.
   - In game: `python tools\run_game_tests.py --suite all` through Tinvaak Dev. Run it from a normal PowerShell or cmd window: MO2 can't start the game from a shell whose job object forbids breakaway, and the runner refuses to start in one.
 
 ## Layout

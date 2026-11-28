@@ -31,39 +31,8 @@ from datetime import datetime
 
 import run_game_tests as rg
 
-ENGINE_FIXES_LOG = rg.SKSE_DIR / "EngineFixes.log"
-PREFS = rg.INSTANCE / "profiles" / rg.PROFILE / "skyrimprefs.ini"
+PREFS = rg.PREFS
 DLL = rg.DEV_MOD / "SKSE" / "Plugins" / "Tinvaak.dll"
-
-
-def engine_fixes_log(since: float) -> str:
-    try:
-        if ENGINE_FIXES_LOG.stat().st_mtime < since:
-            return ""
-        return ENGINE_FIXES_LOG.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
-
-
-def reached_main_menu(since: float) -> bool:
-    return "time to main menu" in engine_fixes_log(since)
-
-
-def crash_events(since: datetime) -> list[str]:
-    """Faulting module and offset of SkyrimSE.exe crashes logged since `since`."""
-    ps = (
-        "Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'; "
-        f"StartTime=[datetime]'{since.strftime('%Y-%m-%dT%H:%M:%S')}'}} -ErrorAction SilentlyContinue | "
-        "Where-Object { $_.Message -match 'SkyrimSE.exe' } | ForEach-Object { $_.Message }"
-    )
-    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True)
-    out = []
-    for msg in r.stdout.split("Faulting application name:")[1:]:
-        mod = re.search(r"Faulting module name: ([^,\r\n]+)", msg)
-        off = re.search(r"Fault offset: (0x[0-9a-fA-F]+)", msg)
-        code = re.search(r"Exception code: (0x[0-9a-fA-F]+)", msg)
-        out.append(f"{mod.group(1) if mod else '?'}+{off.group(1) if off else '?'} ({code.group(1) if code else '?'})")
-    return out
 
 
 def set_vsync(value: str | None) -> str | None:
@@ -76,6 +45,15 @@ def set_vsync(value: str | None) -> str | None:
         new = re.sub(r"(?m)^\[Display\]\s*$", f"[Display]\niVSyncPresentInterval={value}", text, count=1)
     PREFS.write_text(new, encoding="utf-8")
     return text
+
+
+def startup_outcome(r: dict) -> str:
+    """This tool's launch outcome in the startup log's terms (run_game_tests.STARTUP_LOG)."""
+    if r["outcome"] == rg.STARTUP_CRASH:
+        return rg.STARTUP_CRASH
+    if "mainMenuSec" in r:
+        return "main menu"
+    return "no game" if "gameStartSec" not in r else "hung before main menu"
 
 
 def launch_once(alive: float, timeout: float) -> dict:
@@ -101,10 +79,10 @@ def launch_once(alive: float, timeout: float) -> dict:
         if not rg.running("SkyrimSE.exe"):
             result["outcome"] = "crash after main menu" if menu_at else "crash before main menu"
             break
-        if menu_at is None and reached_main_menu(started):
+        if menu_at is None and rg.reached_main_menu(started):
             menu_at = time.time()
             result["mainMenuSec"] = round(menu_at - started, 1)
-            result["parallaxPatched"] = "parallax bug fix" in engine_fixes_log(started)
+            result["parallaxPatched"] = "parallax bug fix" in rg.engine_fixes_log(started)
         if menu_at and time.time() - menu_at >= alive:
             result["outcome"] = "ok"
             break
@@ -118,7 +96,7 @@ def launch_once(alive: float, timeout: float) -> dict:
         result["note"] = "MO2 still running"
     if result["outcome"].startswith("crash"):
         time.sleep(3)  # Windows writes the Application Error event a moment after the exit
-        result["events"] = crash_events(started_dt)
+        result["events"] = rg.crash_events(started_dt)
     return result
 
 
@@ -178,6 +156,8 @@ def main() -> int:
         for i in range(1, args.count + 1):
             r = launch_once(args.alive, args.timeout)
             results.append(r)
+            rg.log_startup("launch_stress", datetime.fromisoformat(r["start"]), startup_outcome(r),
+                           r.get("events", []), tinvaak=not args.no_tinvaak)
             ev = "; ".join(r.get("events", []))
             patched = {True: ", parallax patched", False: ", parallax not patched"}.get(r.get("parallaxPatched"), "")
             print(f"#{i:2} {r['outcome']:22} game {r.get('gameStartSec', '-')} s, data loaded {r.get('mainMenuSec', '-')} s"
