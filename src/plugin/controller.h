@@ -143,6 +143,7 @@ private:
     double levelMeterUntil_ = 0.0;
     bool levelMeterOn_ = false;
     bool ledgerNeedsIds_ = false;
+    double loadedAt_ = 0.0;  // game clock at the last load, for matching the ledger's saved effects
     std::vector<std::string> devices_;
     Binding* capture_ = nullptr;
 

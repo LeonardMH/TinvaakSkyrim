@@ -201,6 +201,7 @@ void Controller::OnGameLoaded()
     gameLoaded_ = true;
     game_.CancelSequences();
     ledgerNeedsIds_ = true;
+    loadedAt_ = game_.Now();
     MarkVocabularyDirty();
     UpdateListening(true);
     TestMode::Get().OnGameLoaded();
@@ -432,22 +433,32 @@ void Controller::UpdateListening(bool force)
 
 void Controller::ReidentifyLedger()
 {
-    // After a load, tokens are unknown; match each saved instance to the live effect with the
-    // same source and elapsed time (the save restores elapsed time exactly).
-    ledgerNeedsIds_ = false;
+    // After a load, tokens are unknown. Match each saved instance to the live effect from the
+    // same source whose elapsed time is the saved one plus the game time since the load. The
+    // loaded effects can appear a few ticks after the load message, so keep trying for a while.
+    constexpr double kGiveUpSec = 10.0;
+    const double sinceLoad = game_.Now() - loadedAt_;
+    bool missing = false;
     for (auto& [id, run] : data_.ledger.MutableRuns()) {
         for (auto& entry : run.entries) {
             if (entry.instances.empty()) continue;
             const auto live = game_.GetEffectsFrom(entry.source);
             for (auto& inst : entry.instances) {
+                if (inst.token != 0) continue;
                 for (const auto& l : live) {
-                    if (std::abs(l.elapsed - inst.elapsed) < 0.75f) {
+                    if (std::abs(l.elapsed - (inst.elapsed + static_cast<float>(sinceLoad))) < 1.0f) {
                         inst.token = l.token;
+                        inst.elapsed = l.elapsed;
                         break;
                     }
                 }
+                if (inst.token == 0) missing = true;
             }
         }
+    }
+    if (!missing || sinceLoad > kGiveUpSec) {
+        ledgerNeedsIds_ = false;
+        if (missing) logs::warn("undo ledger: some effects were not found after the load");
     }
 }
 
