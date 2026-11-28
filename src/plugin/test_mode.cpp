@@ -55,7 +55,7 @@ void DumpNames(const std::filesystem::path& file)
             const auto name = NameOf(f);
             const auto ref = ToRef(f);
             if (!name.empty() && ref.Valid() && (IEquals(ref.plugin, "Skyrim.esm") || ref.plugin.starts_with("Apocalypse"))) {
-                list.push_back(name + "@" + ref.plugin);
+                list.push_back(name + " = " + ref.Key());
             }
         }
     };
@@ -67,6 +67,7 @@ void DumpNames(const std::filesystem::path& file)
     add("alchemy", dh->GetFormArray<RE::AlchemyItem>());
     add("scroll", dh->GetFormArray<RE::ScrollItem>());
     add("light", dh->GetFormArray<RE::TESObjectLIGH>());
+    add("word", dh->GetFormArray<RE::TESWordOfPower>());
     persist::WriteFileAtomic(file, out.dump(1));
 }
 
@@ -193,12 +194,13 @@ struct Snapshot {
     float followerHealth = 0.0f;
     std::map<RE::FormID, int> counts;
     std::map<RE::ActorValue, float> xp;
+    RE::NiPoint3 position;
 };
 
 }  // namespace
 
 struct TestMode::Impl {
-    enum class Phase { WaitMenu, MenuDelay, Coc, WaitPlayer, Grant, Saving, Loading, Settle, Running, Done };
+    enum class Phase { WaitMenu, MenuDelay, Coc, WaitPlayer, Grant, Settle, Running, Done };
 
     json run;
     json fixture;
@@ -206,7 +208,6 @@ struct TestMode::Impl {
     std::vector<ScriptRecord> results;
     Phase phase = Phase::WaitMenu;
     double phaseAt = 0.0;
-    bool fixtureBuilt = false;
     bool loadedSignal = false;
     std::size_t script = 0;
     json steps;
@@ -267,7 +268,6 @@ struct TestMode::Impl {
             { "runtime", ver.string() },
             { "listener", c.Listener().StatusText() },
             { "listenerRestarts", c.Listener().Restarts() },
-            { "fixtureBuilt", fixtureBuilt },
             { "seconds", SteadySeconds() - started },
             { "scripts", scriptsJ },
             { "recognitionLog", c.Log().Export() },
@@ -286,6 +286,31 @@ struct TestMode::Impl {
     }
 
     // ---------------------------------------------------------------- fixture
+
+    // What reloading a fixture save used to undo. There is no fixture save: a save started from
+    // an SKSE task runs on a job thread, and in a new game with the Creation Club content (whose
+    // start-up scripts add to leveled lists) it crashed writing those lists, in every run after
+    // the first few. Plugin data, effects, hands, cooldowns and actor values are reset instead.
+    void ResetBetweenScripts()
+    {
+        auto& c = Controller::Get();
+        auto& game = c.Game();
+        if (game.IsConcentrating()) game.StopConcentration();
+        c.OnRevert();      // recitals, outfits and the undo ledger, as a reload would
+        c.OnGameLoaded();  // cancels input sequences, rebuilds the vocabulary
+        for (const auto& s : fixture.value("spells", json::array())) {
+            const auto spec = s.get<std::string>();
+            if (auto* form = Resolve(spec.find(':') == std::string::npos ? "spell:" + spec : spec)) game.DispelAllFrom(ToRef(form));
+        }
+        game.ClearHands();
+        if (auto* p = Player()) {
+            p->DrawWeaponMagicHands(false);
+            auto* proc = p->GetActorRuntimeData().currentProcess;
+            if (proc && proc->high) proc->high->voiceRecoveryTime = 0.0f;
+        }
+        Grant(false);  // actor values, words of power, the follower
+        logs::info("TEST MODE: reset for the next script");
+    }
 
     void Grant(bool full)
     {
@@ -309,11 +334,24 @@ struct TestMode::Impl {
                 logs::warn("fixture: shout {} not found", name.dump());
                 continue;
             }
-            if (full) p->AddShout(shout);
+            if (full) {
+                const auto* before = BaseSpellList(p);
+                const bool added = p->AddShout(shout);
+                const auto* list = BaseSpellList(p);
+                const bool has = list && list->shouts &&
+                                 std::find(list->shouts, list->shouts + list->numShouts, shout) != list->shouts + list->numShouts;
+                logs::info("fixture: AddShout({}) returned {}; base list {} before, {} shouts after, has it: {}", NameOf(shout), added,
+                           before ? "present" : "absent", list ? list->numShouts : 0u, has);
+            }
             for (auto& v : shout->variations) {
                 if (v.word) {
                     v.word->formFlags |= (RE::TESForm::RecordFlags::kKnown | RE::TESForm::RecordFlags::kUnlocked);
                     v.word->AddChange(1);
+                    if (full) {
+                        // The game's own way, in case the flags alone don't let the player shout.
+                        Console(std::format("player.teachword {:X}", v.word->GetFormID()));
+                        Console(std::format("player.unlockword {:X}", v.word->GetFormID()));
+                    }
                 }
             }
         }
@@ -493,7 +531,29 @@ struct TestMode::Impl {
             const auto ref = ToRef(form);
             const auto worn = game.GetWorn();
             const bool is = std::ranges::any_of(worn, [&](const OutfitPiece& w) { return w.form == ref; });
-            if (is != want) return std::format("{} {}", NameOf(form), want ? "not worn" : "still worn");
+            if (is != want) {
+                std::string why;
+                if (form->Is(RE::FormType::Ammo)) {
+                    // What the game reports, to tell a failed equip from a failed read.
+                    auto* cur = p->GetCurrentAmmo();
+                    why = std::format(" (current ammo: {} {}; wanted {}", cur ? NameOf(cur) : std::string("none"), cur ? ToRef(cur).Key() : std::string(), ref.Key());
+                    auto inv = p->GetInventory([&](RE::TESBoundObject& o) { return &o == form; });
+                    for (auto& [obj, data] : inv) {
+                        why += std::format("; carried {}", data.first);
+                        if (data.second && data.second->extraLists) {
+                            for (auto* xl : *data.second->extraLists) {
+                                if (!xl) continue;
+                                why += std::format(", list count {} worn {} wornLeft {}", xl->GetCount(), xl->HasType(RE::ExtraDataType::kWorn),
+                                                   xl->HasType(RE::ExtraDataType::kWornLeft));
+                            }
+                        } else {
+                            why += ", no extra lists";
+                        }
+                    }
+                    why += ")";
+                }
+                return std::format("{} {}{}", NameOf(form), want ? "not worn" : "still worn", why);
+            }
             return std::nullopt;
         };
         if (auto r = wornCheck("worn", true)) return r;
@@ -553,6 +613,27 @@ struct TestMode::Impl {
                 return std::format("no {}-word cast of {} (casts: {})", words, NameOf(shout), seen);
             }
         }
+        if (e.contains("shoutCooldownFor")) {
+            // The voice cooldown a shout of N words starts: that variation's recovery time times
+            // the player's shout recovery multiplier, minus what has run down since.
+            const auto& m = e["shoutCooldownFor"];
+            auto* form = Resolve(m.value("shout", std::string{}));
+            auto* shout = form ? form->As<RE::TESShout>() : nullptr;
+            const int words = m.value("words", 1);
+            if (!shout || words < 1 || words > 3 || !p || !p->AsActorValueOwner()) return "cannot resolve shout";
+            const float want = shout->variations[words - 1].recoveryTime * p->AsActorValueOwner()->GetActorValue(RE::ActorValue::kShoutRecoveryMult);
+            const float have = p->GetVoiceRecoveryTime();
+            info += std::format("cooldown {:.2f}, {}-word recovery {:.2f}; ", have, words, want);
+            if (!(have > want - 1.0f && have <= want + 0.01f)) return std::format("cooldown {:.2f}, wanted about {:.2f}", have, want);
+        }
+        if (e.contains("moved")) {
+            const auto& m = e["moved"];
+            const auto it = snapshots.find(m.value("since", std::string{}));
+            if (it == snapshots.end() || !p) return "no snapshot";
+            const float d = p->GetPosition().GetDistance(it->second.position);
+            info += std::format("moved {:.0f}; ", d);
+            if (!(d > m.value("gt", 0.0f))) return std::format("moved {:.0f}, not > {}", d, m["gt"].dump());
+        }
         if (e.contains("followerHealed")) {
             const auto& m = e["followerHealed"];
             const auto it = snapshots.find(m.value("since", std::string{}));
@@ -590,6 +671,7 @@ struct TestMode::Impl {
         if (auto* f = Follower(); f && f->AsActorValueOwner()) s.followerHealth = f->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
         if (auto* p = Player()) {
             for (auto& [obj, n] : p->GetInventoryCounts()) s.counts[obj->GetFormID()] = n;
+            s.position = p->GetPosition();
         }
         for (auto av : { RE::ActorValue::kAlteration, RE::ActorValue::kConjuration, RE::ActorValue::kDestruction,
                          RE::ActorValue::kIllusion, RE::ActorValue::kRestoration }) {
@@ -745,6 +827,11 @@ struct TestMode::Impl {
             casts.clear();
             return true;
         }
+        if (s.contains("clearCooldown")) {
+            auto* proc = Player() ? Player()->GetActorRuntimeData().currentProcess : nullptr;
+            if (proc && proc->high) proc->high->voiceRecoveryTime = 0.0f;
+            return true;
+        }
         if (s.contains("dispelAll")) {
             if (auto* form = Resolve(s["dispelAll"].get<std::string>())) game.DispelAllFrom(ToRef(form));
             return true;
@@ -755,7 +842,7 @@ struct TestMode::Impl {
         }
         if (s.contains("saveGame")) {
             if (waitUntil == 0.0) {
-                if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Save(s["saveGame"].get<std::string>().c_str());
+                if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Save(std::string(s["saveGame"].get<std::string>()).c_str());
                 waitUntil = now + 3.0;
             }
             if (now < waitUntil) return false;
@@ -767,7 +854,7 @@ struct TestMode::Impl {
                 loadIssued = true;
                 loadSettling = false;
                 loadedSignal = false;
-                if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Load(s["loadGame"].get<std::string>().c_str());
+                if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Load(std::string(s["loadGame"].get<std::string>()).c_str());
                 return false;
             }
             if (!loadSettling && loadedSignal && Player() && Player()->Is3DLoaded()) {
@@ -879,14 +966,10 @@ void TestMode::Tick()
     case P::WaitMenu: break;
     case P::MenuDelay:
         if (m.InPhase() < 4.0) break;
-        if (m.run.value("buildFixture", true)) {
-            Console("coc " + m.fixture.value("cell", std::string("QASmoke")));
-            m.Go(P::WaitPlayer);
-        } else {
-            m.loadedSignal = false;
-            if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Load(m.run.value("fixtureSave", std::string("TinvaakFixture")).c_str());
-            m.Go(P::Loading);
-        }
+        // Every run starts a new game and grants the kit; scripts share that session and are
+        // reset in between (see ResetBetweenScripts for why there is no fixture save).
+        Console("coc " + m.fixture.value("cell", std::string("QASmoke")));
+        m.Go(P::WaitPlayer);
         break;
     case P::WaitPlayer:
         if (p && p->Is3DLoaded() && p->GetParentCell() && m.InPhase() > 2.0) {
@@ -897,21 +980,7 @@ void TestMode::Tick()
     case P::Grant:
         if (m.InPhase() < kSettleSec) break;
         m.Grant(true);
-        m.fixtureBuilt = true;
-        m.Go(P::Saving);
-        break;
-    case P::Saving:
-        if (m.InPhase() < 2.0) break;
-        if (m.InPhase() < 2.1) {
-            if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Save(m.run.value("fixtureSave", std::string("TinvaakFixture")).c_str());
-        }
-        if (m.InPhase() > 5.0) m.Go(P::Settle);
-        break;
-    case P::Loading:
-        if (m.loadedSignal && p && p->Is3DLoaded() && m.InPhase() > 1.0) {
-            m.Go(P::Settle);
-            m.Grant(false);
-        }
+        m.Go(P::Settle);
         break;
     case P::Settle:
         if (m.InPhase() < kSettleSec) break;
@@ -950,7 +1019,8 @@ void TestMode::Tick()
                 for (int i = 0; i < 3; ++i) {
                     auto* w = shout->variations[i].word;
                     const std::uint32_t flags = w ? w->GetFormFlags() : 0u;
-                    logs::info("shout {} word {}: '{}' flags {:08X}", NameOf(shout), i + 1, w ? NameOf(w) : std::string("(none)"), flags);
+                    logs::info("shout {} word {}: '{}' ({}) flags {:08X}", NameOf(shout), i + 1, w ? NameOf(w) : std::string("(none)"),
+                               w ? Vocabulary::DecodeDragonScript(NameOf(w)) : std::string(), flags);
                 }
             }
         }
@@ -966,10 +1036,8 @@ void TestMode::Tick()
                 m.Quit();
                 break;
             }
-            // Fresh fixture for the next script.
-            m.loadedSignal = false;
-            if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Load(m.run.value("fixtureSave", std::string("TinvaakFixture")).c_str());
-            m.Go(P::Loading);
+            m.ResetBetweenScripts();
+            m.Go(P::Settle);
             break;
         }
         try {

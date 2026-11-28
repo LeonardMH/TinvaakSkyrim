@@ -1,0 +1,62 @@
+{
+  "description": "Recitals survive a save and reload. Not in 'all': a save started from test mode (an SKSE task, on a job thread) crashes in the game's save code once the Creation Club start-up scripts have added to leveled lists. Players save through the game itself; this is on Michael's checklist (item 6).",
+  "skipInAll": true,
+  "steps": [
+    {
+      "setting": {
+        "singleCastMode": "quick"
+      }
+    },
+    {
+      "setAV": {
+        "av": "Magicka",
+        "value": 400
+      }
+    },
+    {
+      "say": "begin recital"
+    },
+    {
+      "say": "cast oakflesh"
+    },
+    {
+      "say": "seal recital as morning routine"
+    },
+    {
+      "dispelAll": "spell:Oakflesh"
+    },
+    {
+      "say": "morning routine"
+    },
+    {
+      "waitIdle": 15
+    },
+    {
+      "saveGame": "TinvaakRecitalTest"
+    },
+    {
+      "loadGame": "TinvaakRecitalTest"
+    },
+    {
+      "expect": {
+        "recitals": 1
+      },
+      "label": "the recital survived save and reload"
+    },
+    {
+      "expect": {
+        "active": "spell:Oakflesh"
+      }
+    },
+    {
+      "say": "end morning routine"
+    },
+    {
+      "expect": {
+        "notActive": "spell:Oakflesh"
+      },
+      "within": 2,
+      "label": "undo still precise after reload"
+    }
+  ]
+}

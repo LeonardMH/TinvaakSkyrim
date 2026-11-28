@@ -1,29 +1,85 @@
 {
-  "description": "S3 shouts: 1, 2 and 3 words through the game's own shout control; equip by name.",
+  "description": "S3 shouts: 1, 2 and 3 words by Dovahzul, the cooldown, a shout with a visible effect, and equip by name. Shouts cast their word-count spell (see S3); test mode can't see that cast as a game event, so the word count is checked through the recovery time it starts.",
   "steps": [
-    { "console": "player.setav shoutrecoverymult 0.02" },
-    { "clearCasts": true },
-    { "say": "fus" },
-    { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 1 } }, "within": 3, "label": "one word" },
-    { "wait": 2 },
-    { "clearCasts": true },
-    { "say": "fus ro" },
-    { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 2 } }, "within": 3, "label": "two words" },
-    { "wait": 2 },
-    { "clearCasts": true },
-    { "say": "fus ro dah" },
-    { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 3 } }, "within": 3, "label": "three words" },
-    { "wait": 2 },
-    { "say": "wuld nah kest" },
-    { "waitIdle": 10 },
-    { "say": "unrelenting force" },
-    { "expect": { "voice": "shout:Unrelenting Force" }, "label": "shout name equips without firing" },
-    { "console": "player.setav shoutrecoverymult 1" },
-    { "say": "fus" },
-    { "waitIdle": 10 },
-    { "say": "fus", "result": "fail", "hud": "Your voice is recovering" }
+    {
+      "console": "player.setav shoutrecoverymult 1"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "say": "fus"
+    },
+    {
+      "expect": {
+        "shoutCooldownFor": {
+          "shout": "shout:Unrelenting Force",
+          "words": 1
+        }
+      },
+      "label": "one word"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "expect": {
+        "shoutCooldownFor": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "label": "two words"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "expect": {
+        "shoutCooldownFor": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "label": "three words"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "say": "wuld nah kest"
+    },
+    {
+      "expect": {
+        "shoutCooldown": {
+          "gt": 20
+        }
+      },
+      "label": "Whirlwind Sprint goes off (its dash comes from the shout animation, which the spell cast doesn't play; see S3)"
+    },
+    {
+      "say": "fus",
+      "result": "fail",
+      "hud": "Your voice is recovering",
+      "label": "the cooldown blocks the next shout"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "say": "unrelenting force"
+    },
+    {
+      "expect": {
+        "voice": "shout:Unrelenting Force"
+      },
+      "label": "shout name equips without firing"
+    }
   ]
 }

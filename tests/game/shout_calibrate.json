@@ -1,19 +1,197 @@
 {
-  "description": "S3 calibration: which hold times give two and three words. Failures here are information, not bugs.",
+  "description": "S3 calibration of the hold times for firing shouts by feeding the shout control (dev.shoutViaInput). Not in 'all': in S3 the shout handler accepted the fed events but never shouted, so shouts cast their word-count spell instead. Run by name when working on the input path.",
   "steps": [
-    { "console": "player.setav shoutrecoverymult 0.01" },
-    { "setting": { "dev": { "shoutHold2Sec": 0.35 } } }, { "clearCasts": true }, { "say": "fus ro" }, { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 2 } }, "within": 2, "label": "2 words at 0.35 s" }, { "wait": 2 },
-    { "setting": { "dev": { "shoutHold2Sec": 0.55 } } }, { "clearCasts": true }, { "say": "fus ro" }, { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 2 } }, "within": 2, "label": "2 words at 0.55 s" }, { "wait": 2 },
-    { "setting": { "dev": { "shoutHold2Sec": 0.8 } } }, { "clearCasts": true }, { "say": "fus ro" }, { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 2 } }, "within": 2, "label": "2 words at 0.8 s" }, { "wait": 2 },
-    { "setting": { "dev": { "shoutHold3Sec": 0.9 } } }, { "clearCasts": true }, { "say": "fus ro dah" }, { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 3 } }, "within": 2, "label": "3 words at 0.9 s" }, { "wait": 2 },
-    { "setting": { "dev": { "shoutHold3Sec": 1.25 } } }, { "clearCasts": true }, { "say": "fus ro dah" }, { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 3 } }, "within": 2, "label": "3 words at 1.25 s" }, { "wait": 2 },
-    { "setting": { "dev": { "shoutHold3Sec": 1.8 } } }, { "clearCasts": true }, { "say": "fus ro dah" }, { "waitIdle": 10 },
-    { "expect": { "shoutCast": { "shout": "shout:Unrelenting Force", "words": 3 } }, "within": 2, "label": "3 words at 1.8 s" },
-    { "console": "player.setav shoutrecoverymult 1" }
-  ]
+    {
+      "setting": {
+        "dev": {
+          "shoutViaInput": true
+        }
+      }
+    },
+    {
+      "console": "player.setav shoutrecoverymult 0.01"
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold2Sec": 0.35
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "within": 2,
+      "label": "2 words at 0.35 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold2Sec": 0.55
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "within": 2,
+      "label": "2 words at 0.55 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold2Sec": 0.8
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "within": 2,
+      "label": "2 words at 0.8 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold3Sec": 0.9
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "within": 2,
+      "label": "3 words at 0.9 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold3Sec": 1.25
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "within": 2,
+      "label": "3 words at 1.25 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold3Sec": 1.8
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "within": 2,
+      "label": "3 words at 1.8 s"
+    },
+    {
+      "console": "player.setav shoutrecoverymult 1"
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutViaInput": false
+        }
+      }
+    }
+  ],
+  "skipInAll": true
 }

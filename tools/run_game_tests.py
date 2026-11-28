@@ -11,7 +11,10 @@
    (it then waits forever behind a lock window).
 6. Restores everything from step 3, removes testrun.json, prints the report.
 
-Usage: python tools/run_game_tests.py [--suite smoke,spells,...|all] [--rebuild-fixture] [--timeout 900]
+Usage: python tools/run_game_tests.py [--suite smoke,spells,...|all] [--timeout 900]
+
+Each run starts a new game in the fixture cell and grants the kit in tests/game/fixture.json;
+the scripts share that session and test mode resets state between them.
 """
 
 from __future__ import annotations
@@ -36,7 +39,6 @@ DEV_MOD = INSTANCE / "mods" / "Tinvaak (dev)"
 SKSE_DIR = Path(os.environ["USERPROFILE"]) / "Documents" / "My Games" / "Skyrim Special Edition" / "SKSE"
 USER_DIR = SKSE_DIR / "Tinvaak"
 REPORT = SKSE_DIR / "TinvaakTestReport.json"
-FIXTURE_SAVE = "TinvaakFixture"
 OUT = ROOT / "out"
 
 
@@ -157,7 +159,6 @@ def main() -> int:
     sys.stdout.reconfigure(line_buffering=True)
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", default="all")
-    ap.add_argument("--rebuild-fixture", action="store_true")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--model", default=os.environ.get("TINVAAK_MODEL", "sherpa-onnx-zipformer-small-en-2023-06-26"))
     ap.add_argument("--no-deploy", action="store_true")
@@ -175,7 +176,11 @@ def main() -> int:
     games = ROOT / "tests" / "game"
     available = sorted(p for p in games.glob("*.json") if p.name != "fixture.json")
     if args.suite == "all":
-        scripts = available
+        # Scripts marked "skipInAll" run only when named (see their description for why).
+        scripts = [p for p in available if not json.loads(p.read_text(encoding="utf-8")).get("skipInAll", False)]
+        skipped = [p.stem for p in available if p not in scripts]
+        if skipped:
+            print(f"not in 'all' (run by name): {', '.join(skipped)}")
     else:
         wanted = args.suite.split(",")
         scripts = [games / f"{w}.json" for w in wanted]
@@ -207,12 +212,9 @@ def main() -> int:
                 shutil.copy2(f, user_backup / f.name)
                 kept.append(f.name)
 
-    fixture_exists = (INSTANCE / "profiles" / PROFILE / "saves" / f"{FIXTURE_SAVE}.ess").exists()
     testrun = {
         "scripts": [str(s) for s in scripts],
         "fixture": str(games / "fixture.json"),
-        "fixtureSave": FIXTURE_SAVE,
-        "buildFixture": args.rebuild_fixture or not fixture_exists,
         "clipRoot": str(ROOT / "tests" / "harness"),
         "report": str(REPORT),
         "quit": True,
@@ -221,7 +223,7 @@ def main() -> int:
     if REPORT.exists():
         REPORT.unlink()
 
-    print(f"launching Skyrim via MO2 ({PROFILE}): {len(scripts)} script(s), fixture {'build' if testrun['buildFixture'] else 'load'}")
+    print(f"launching Skyrim via MO2 ({PROFILE}): {len(scripts)} script(s)")
     started = time.time()
     mo2 = subprocess.Popen([str(INSTANCE / "ModOrganizer.exe"), "-p", PROFILE, f"moshortcut://:{EXECUTABLE}"], cwd=str(INSTANCE))
     game_pid = None

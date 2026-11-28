@@ -20,7 +20,7 @@
   ],
   "shouts": [
     "Skyrim.esm|0x013E07",
-    "Skyrim.esm|0x02F7BB"
+    "Skyrim.esm|0x02F7BA"
   ],
   "items": [
     {
@@ -41,7 +41,7 @@
       "count": 1
     },
     {
-      "item": "ammo:Iron Arrow",
+      "item": "Skyrim.esm|0x01397D",
       "count": 50
     },
     {
