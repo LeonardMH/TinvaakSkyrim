@@ -133,11 +133,11 @@ void __stdcall Render()
         }
         DrawIndicator(draw, w, h, hud.indicator, label, dot);
     }
-    if (hud.line.show) {
-        const auto state = c.Hud();
+    const auto state = c.Hud();
+    if (hud.line.show || state.sticky) {  // Teach prompts show even with the result line off
         const double age = SteadySeconds() - state.shownAt;
-        if (!state.line.empty() && age < hud.fadeSec + 0.5) {
-            const float alpha = age < hud.fadeSec ? 1.0f : static_cast<float>(1.0 - (age - hud.fadeSec) / 0.5);
+        if (!state.line.empty() && (state.sticky || age < hud.fadeSec + 0.5)) {
+            const float alpha = state.sticky || age < hud.fadeSec ? 1.0f : static_cast<float>(1.0 - (age - hud.fadeSec) / 0.5);
             DrawLine(draw, w, h, hud.line, state.line, state.ok, alpha);
         } else if (preview) {
             DrawLine(draw, w, h, hud.line, kSampleLine, true, 1.0f);

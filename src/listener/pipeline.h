@@ -86,6 +86,7 @@ private:
     // Teach
     std::string teachKey_;
     int teachLeft_ = 0;
+    int teachTakes_ = 0;
     double teachDeadline_ = 0.0;
     std::vector<std::string> teachTranscripts_;
 };

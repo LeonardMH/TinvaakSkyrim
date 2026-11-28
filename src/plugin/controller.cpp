@@ -6,6 +6,7 @@
 #include <windows.h>
 
 #include "core/model/keys.h"
+#include "core/vocab/alias_rules.h"
 #include "core/text/normalize.h"
 #include "plugin/hud.h"
 #include "plugin/player_update_hook.h"
@@ -112,25 +113,9 @@ void Controller::OnPluginLoad()
             micLevel_ = l->rms;
             speechActive_ = l->speech;
         } else if (const auto* t = std::get_if<ipc::TeachResult>(&m)) {
-            auto result = *t;
-            RunOnGameThread([this, result] {
-                if (!result.ok || result.transcripts.empty()) {
-                    ShowHud("Teach: " + (result.error.empty() ? std::string("nothing heard") : result.error), false);
-                    return;
-                }
-                auto& list = aliases_[result.key];
-                int added = 0;
-                for (const auto& tr : result.transcripts) {
-                    auto n = text::Normalize(tr);
-                    if (!n.empty() && std::ranges::find(list, n) == list.end()) {
-                        list.push_back(n);
-                        ++added;
-                    }
-                }
-                SaveAliases();
-                MarkVocabularyDirty();
-                ShowHud(std::format("Learned {} pronunciation{}", added, added == 1 ? "" : "s"), true);
-            });
+            RunOnGameThread([this, result = *t] { OnTeachResult(result); });
+        } else if (const auto* tt = std::get_if<ipc::TeachTake>(&m)) {
+            RunOnGameThread([this, take = *tt] { OnTeachTake(take); });
         } else if (const auto* d = std::get_if<ipc::Devices>(&m)) {
             auto names = d->names;
             RunOnGameThread([this, names] { devices_ = names; });
@@ -568,18 +553,19 @@ void Controller::ReidentifyLedger()
 
 // ---------------------------------------------------------------- UI helpers
 
-void Controller::ShowHud(const std::string& text, bool ok)
+void Controller::ShowHud(const std::string& text, bool ok, bool sticky)
 {
     if (text.empty()) return;
     {
         std::lock_guard lock(hudMutex_);
         hud_.line = text;
         hud_.ok = ok;
+        hud_.sticky = sticky;
         hud_.shownAt = SteadySeconds();
     }
     logs::info("HUD: {}", text);
     // Without the overlay this is a game notification; "Result line" off turns those off too.
-    if (settings_.hud.line.show) Hud::Show(text, ok);
+    if (settings_.hud.line.show || sticky) Hud::Show(text, ok);
 }
 
 HudState Controller::Hud() const
@@ -598,13 +584,160 @@ void Controller::RequestLevelMeter()
 
 void Controller::RequestDevices() { supervisor_.Send(ipc::ListDevices{}); }
 
+// ---------------------------------------------------------------- Teach
+
+namespace {
+
+std::string TitleCase(std::string_view normalized)
+{
+    std::string out(normalized);
+    bool start = true;
+    for (auto& ch : out) {
+        if (start && ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
+        start = ch == ' ';
+    }
+    return out;
+}
+
+}  // namespace
+
 void Controller::StartTeach(const std::string& key)
 {
-    if (supervisor_.Send(ipc::TeachStart{ key, 3 })) {
-        ShowHud("Teach: say it three times", true);
-    } else {
-        ShowHud("Teach needs the listener running", false);
+    auto snap = Vocab();
+    const auto* e = snap ? snap->vocab->Find(key) : nullptr;
+    if (!e) return;
+    TeachSession s;
+    s.label = e->display;
+    const auto say = e->kind == EntryKind::Dovahzul && !e->extraForms.empty() ? TitleCase(e->extraForms.front()) : e->display;
+    s.steps.push_back({ key, say });
+    std::lock_guard lock(teachMutex_);
+    teach_ = std::move(s);
+    SendTeachStep();
+}
+
+void Controller::StartShoutTeach(const std::string& shoutKey)
+{
+    auto snap = Vocab();
+    if (!snap) return;
+    TeachSession s;
+    std::vector<const VocabEntry*> words;
+    for (const auto& e : snap->vocab->Entries()) {
+        if (e.kind == EntryKind::Dovahzul && e.key.starts_with(shoutKey + "#") && !e.extraForms.empty()) words.push_back(&e);
+        if (e.key == shoutKey) s.label = e.display;
     }
+    std::ranges::sort(words, [](const VocabEntry* a, const VocabEntry* b) { return a->words < b->words; });
+    for (const auto* w : words) s.steps.push_back({ w->key, TitleCase(w->extraForms.front()) });
+    if (s.steps.empty()) {
+        ShowHud("Teach: no words of " + s.label + " unlocked yet", false);
+        return;
+    }
+    std::lock_guard lock(teachMutex_);
+    teach_ = std::move(s);
+    SendTeachStep();
+}
+
+void Controller::SendTeachStep()
+{
+    const auto& step = teach_->steps[teach_->index];
+    if (!supervisor_.Send(ipc::TeachStart{ step.key, teach_->takes })) {
+        teach_.reset();
+        ShowHud("Teach needs the listener running", false);
+        return;
+    }
+    const auto part = teach_->steps.size() > 1 ? std::format(" (part {} of {})", teach_->index + 1, teach_->steps.size()) : "";
+    ShowHud(std::format("Teach: say \"{}\" {} times{}", step.say, teach_->takes, part), true, true);
+}
+
+void Controller::CancelTeach()
+{
+    std::lock_guard lock(teachMutex_);
+    if (!teach_) return;
+    teach_.reset();
+    supervisor_.Send(ipc::TeachStart{ "", 0 });
+    ShowHud("Teach cancelled", true);
+}
+
+bool Controller::Teaching() const
+{
+    std::lock_guard lock(teachMutex_);
+    return teach_.has_value();
+}
+
+void Controller::OnTeachTake(const ipc::TeachTake& t)
+{
+    std::lock_guard lock(teachMutex_);
+    if (!teach_ || teach_->steps[teach_->index].key != t.key) return;
+    const auto& say = teach_->steps[teach_->index].say;
+    if (t.take < t.of) {
+        ShowHud(std::format("Heard \"{}\" ({} of {}). Again: \"{}\"", text::Normalize(t.text), t.take, t.of, say), true, true);
+    } else {
+        ShowHud(std::format("Heard \"{}\" ({} of {})", text::Normalize(t.text), t.take, t.of), true, true);
+    }
+}
+
+void Controller::OnTeachResult(const ipc::TeachResult& r)
+{
+    std::lock_guard lock(teachMutex_);
+    if (!teach_ || teach_->steps[teach_->index].key != r.key) return;
+    if (!r.ok) {
+        ShowHud("Teach stopped: " + (r.error.empty() ? std::string("nothing heard") : r.error), false);
+        teach_.reset();
+        return;
+    }
+    teach_->learned += LearnAliases(r.key, r.transcripts, teach_->skipped);
+    if (++teach_->index < teach_->steps.size()) {
+        SendTeachStep();
+        return;
+    }
+    std::string summary = std::format("Learned {} way{} to say {}", teach_->learned, teach_->learned == 1 ? "" : "s", teach_->label);
+    if (!teach_->skipped.empty()) summary += std::format("; skipped {} ({})", teach_->skipped.size(), teach_->skipped.front());
+    logs::info("teach {}: {}", teach_->label, summary);
+    ShowHud(summary, teach_->learned > 0);
+    teach_.reset();
+}
+
+int Controller::LearnAliases(const std::string& key, const std::vector<std::string>& heard, std::vector<std::string>& skipped)
+{
+    auto snap = Vocab();
+    if (!snap) return 0;
+    int added = 0;
+    {
+        auto& list = aliases_[key];
+        const auto* entry = snap->vocab->Find(key);
+        for (const auto& text : heard) {
+            const auto alias = AliasText(text, snap->words);
+            if (alias.empty() || std::ranges::find(list, alias) != list.end()) continue;
+            if (entry && std::ranges::find(entry->spoken, alias) != entry->spoken.end()) continue;  // already says it
+            if (auto problem = AliasProblem(text, key, *snap->vocab, snap->words); !problem.empty()) {
+                skipped.push_back(problem);
+                logs::info("not learned for {}: {}", key, problem);
+                continue;
+            }
+            list.push_back(alias);
+            ++added;
+            logs::info("learned \"{}\" for {}", alias, key);
+        }
+        if (list.empty()) aliases_.erase(key);
+    }
+    if (added > 0) {
+        SaveAliases();
+        MarkVocabularyDirty();
+    }
+    return added;
+}
+
+std::string Controller::LearnFromHeard(const std::string& key, const std::vector<std::string>& heard)
+{
+    auto snap = Vocab();
+    const auto* e = snap ? snap->vocab->Find(key) : nullptr;
+    const std::string name = e ? e->display : key;
+    std::vector<std::string> skipped;
+    const int added = LearnAliases(key, heard, skipped);
+    std::string summary = added > 0 ? std::format("Learned {} way{} to say {}", added, added == 1 ? "" : "s", name)
+                                    : "Nothing new learned for " + name;
+    if (!skipped.empty()) summary += " (" + skipped.front() + ")";
+    ShowHud(summary, added > 0);
+    return summary;
 }
 
 void Controller::SettingsChanged()

@@ -765,6 +765,64 @@ struct TestMode::Impl {
             Record(s, ok, msg);
             return true;
         }
+        if (s.contains("teach")) {
+            // Starts a Teach on the named entry (not a shout's words); the next clips are its takes.
+            const auto name = s["teach"].get<std::string>();
+            auto snap = c.Vocab();
+            std::string key;
+            if (snap) {
+                for (const auto& e : snap->vocab->Entries()) {
+                    if (e.display == name && e.kind != EntryKind::Dovahzul) {
+                        key = e.key;
+                        break;
+                    }
+                }
+            }
+            if (key.empty()) {
+                Record(s, false, "vocabulary has no " + name);
+                return true;
+            }
+            c.StartTeach(key);
+            Record(s, c.Teaching(), c.Teaching() ? "teaching " + name : "Teach did not start");
+            return true;
+        }
+        if (s.contains("teachShout")) {
+            const auto name = s["teachShout"].get<std::string>();
+            std::string key;
+            if (auto snap = c.Vocab()) {
+                for (const auto& e : snap->vocab->Entries()) {
+                    if (e.display == name && e.kind == EntryKind::Shout) {
+                        key = e.key;
+                        break;
+                    }
+                }
+            }
+            if (key.empty()) {
+                Record(s, false, "vocabulary has no shout " + name);
+                return true;
+            }
+            c.StartShoutTeach(key);
+            const auto hud = c.Hud().line;
+            const auto want = s.value("hudHas", std::string{});
+            Record(s, c.Teaching() && hud.find(want) != std::string::npos, "HUD: " + hud);
+            return true;
+        }
+        if (s.contains("cancelTeach")) {
+            c.CancelTeach();
+            Record(s, !c.Teaching(), c.Teaching() ? "still teaching" : "cancelled");
+            return true;
+        }
+        if (s.contains("waitTeach")) {
+            if (!c.Teaching()) {
+                Record(s, true, std::format("done; HUD: {}", c.Hud().line));
+                return true;
+            }
+            if (inStep > s["waitTeach"].get<double>()) {
+                Record(s, false, "still teaching");
+                return true;
+            }
+            return false;
+        }
         if (s.contains("clip")) {
             if (inStep == 0.0 || waitUntil == 0.0) {
                 lastCommand.reset();

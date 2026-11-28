@@ -280,6 +280,13 @@ void __stdcall VocabularyPage()
     }
     const auto& v = *snap->vocab;
     I::Text("%zu %s, %zu %s", v.Entries().size(), T("entries"), v.BiasPhrases().size(), T("spoken forms"));
+    if (c.Teaching()) {
+        I::TextColored(I::ImVec4{ 0.45f, 0.8f, 0.55f, 1.0f }, "%s", T("Teaching: say what the screen shows (the menu can stay open)."));
+        I::SameLine();
+        if (I::Button(T("Cancel teach"))) c.CancelTeach();
+    } else {
+        I::TextDisabled("%s", T("Teach: say a name a few times; how the recognizer writes it becomes another way to say it."));
+    }
     if (!v.Clashes().empty() && I::CollapsingHeader(std::format("{} ({})###clashes", T("Name clashes"), v.Clashes().size()).c_str())) {
         for (const auto& clash : v.Clashes()) {
             std::string who;
@@ -318,7 +325,12 @@ void __stdcall VocabularyPage()
                 c.MarkVocabularyDirty();
             }
             I::SameLine();
-            if (I::Button(T("Teach"))) c.StartTeach(e.key);
+            if (e.kind == EntryKind::Shout) {
+                if (I::Button(T("Teach shout"))) c.StartShoutTeach(e.key);
+                Help(T("Walks through each word count of this shout, three takes each."));
+            } else if (I::Button(T("Teach"))) {
+                c.StartTeach(e.key);
+            }
             I::TableSetColumnIndex(4);
             bool listen = true;
             if (I::Checkbox("##listen", &listen) && !listen) {
@@ -732,9 +744,43 @@ void __stdcall BalancePage()
 
 int g_logFilter = 0;
 
+std::string g_meantFilter;
+std::string g_lastLearned;
+
+// "Meant…": pick the name that was said; what was heard becomes another way to say it.
+void MeantPicker(Controller& c, const LogEntry& e)
+{
+    auto snap = c.Vocab();
+    if (!snap) {
+        I::Text("%s", T("Load a game first."));
+        return;
+    }
+    I::TextWrapped("%s", T("Which name did you say? What was heard becomes another way to say it."));
+    InputString(T("Filter"), g_meantFilter);
+    const auto filter = text::Normalize(g_meantFilter);
+    if (I::BeginChild("names", I::ImVec2{ I::GetFontSize() * 24.0f, I::GetFontSize() * 14.0f })) {
+        int shown = 0;
+        for (const auto& v : snap->vocab->Entries()) {
+            const auto name = v.kind == EntryKind::Dovahzul && !v.extraForms.empty()
+                                  ? v.extraForms.front() + " (" + v.display + ")"
+                                  : v.display;
+            if (!filter.empty() && text::Normalize(name).find(filter) == std::string::npos) continue;
+            if (++shown > 80) break;
+            if (I::Selectable(std::format("{}  [{}]##{}", name, ToString(v.kind), v.key).c_str())) {
+                std::vector<std::string> heard;
+                for (const auto& h : e.heard) heard.push_back(h.text);
+                g_lastLearned = c.LearnFromHeard(v.key, heard);
+                I::CloseCurrentPopup();
+            }
+        }
+    }
+    I::EndChild();
+}
+
 void __stdcall LogPage()
 {
     auto& c = Controller::Get();
+    if (!g_lastLearned.empty()) I::TextWrapped("%s", g_lastLearned.c_str());
     I::RadioButton(T("All"), &g_logFilter, 0);
     I::SameLine();
     I::RadioButton(T("Accepted"), &g_logFilter, 1);
@@ -777,6 +823,16 @@ void __stdcall LogPage()
             I::TextWrapped("%s", e.result.c_str());
             I::TableSetColumnIndex(5);
             if (I::Button(T("Copy"))) I::SetClipboardText(RecognitionLog::Format(e).c_str());
+            I::SameLine();
+            if (I::Button(T("Meant..."))) {
+                g_meantFilter.clear();
+                I::OpenPopup("meant");
+            }
+            Help(T("Wrong or missed? Pick what you said, and Tinvaak learns how it heard you."));
+            if (I::BeginPopup("meant")) {
+                MeantPicker(c, e);
+                I::EndPopup();
+            }
             I::PopID();
         }
         I::EndTable();

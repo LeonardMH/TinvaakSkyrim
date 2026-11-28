@@ -74,10 +74,17 @@ struct Shutdown {
 struct InjectClip {
     std::string path;
 };
-// Plugin -> listener: record a pronunciation several times (the Teach button).
+// Plugin -> listener: record a pronunciation several times (the Teach button). takes 0 cancels.
 struct TeachStart {
     std::string key;
     int takes = 3;
+};
+// Listener -> plugin: one take of a Teach heard (1-based), for on-screen feedback.
+struct TeachTake {
+    std::string key;
+    int take = 1;
+    int of = 3;
+    std::string text;
 };
 struct TeachResult {
     std::string key;
@@ -101,7 +108,8 @@ struct MicStatus {
 };
 
 using Message = std::variant<Hello, SetVocabulary, SetListening, PushToTalk, Utterance, Level, SetLevelMeter, Heartbeat,
-                             Error, Shutdown, InjectClip, TeachStart, TeachResult, ListDevices, Devices, SetDevice, MicStatus>;
+                             Error, Shutdown, InjectClip, TeachStart, TeachResult, ListDevices, Devices, SetDevice, MicStatus,
+                             TeachTake>;
 
 [[nodiscard]] std::string_view TypeName(const Message& m);
 [[nodiscard]] std::string ToJson(const Message& m);

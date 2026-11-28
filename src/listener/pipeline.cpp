@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 #include "listener/util.h"
 
@@ -99,8 +100,15 @@ void Pipeline::InjectClip(const std::string& path)
 void Pipeline::Teach(const std::string& key, int takes)
 {
     std::lock_guard lock(mutex_);
+    if (takes <= 0) {  // cancelled: the utterances are commands again
+        teachLeft_ = 0;
+        teachKey_.clear();
+        teachTranscripts_.clear();
+        return;
+    }
     teachKey_ = key;
-    teachLeft_ = std::max(1, takes);
+    teachLeft_ = takes;
+    teachTakes_ = teachLeft_;
     teachDeadline_ = NowMs() + kTeachTimeoutMs;
     teachTranscripts_.clear();
 }
@@ -134,23 +142,33 @@ void Pipeline::EmitUtterance(const EngineResult& r, const char* source, double e
 void Pipeline::HandleSegment(std::vector<float> pcm, const char* source, double endMs)
 {
     if (!engine_ || pcm.empty()) return;
-    // Teach takes the next utterances, decoded without biasing, and returns their text.
+    // Teach takes the next utterances and returns what the recognizer wrote for them, both the
+    // biased and the plain decode (play matches both), with each take reported as it comes.
     {
         std::unique_lock lock(mutex_);
         if (teachLeft_ > 0) {
             lock.unlock();
-            const auto r = engine_->DecodeUnbiased(pcm);
+            const auto r = engine_->Decode(pcm);
             lock.lock();
+            if (teachLeft_ == 0) return;  // timed out meanwhile
+            std::optional<ipc::TeachTake> take;
             if (!r.nbest.empty()) {
-                teachTranscripts_.push_back(r.nbest.front().text);
+                for (const auto& h : r.nbest) {
+                    if (!h.text.empty() && std::ranges::find(teachTranscripts_, h.text) == teachTranscripts_.end()) {
+                        teachTranscripts_.push_back(h.text);
+                    }
+                }
                 --teachLeft_;
+                take = ipc::TeachTake{ teachKey_, teachTakes_ - teachLeft_, teachTakes_, r.nbest.front().text };
             }
+            std::optional<ipc::TeachResult> done;
             if (teachLeft_ == 0) {
-                ipc::TeachResult result{ teachKey_, teachTranscripts_, true, "" };
+                done = ipc::TeachResult{ teachKey_, teachTranscripts_, true, "" };
                 teachKey_.clear();
-                lock.unlock();
-                emit_(result);
             }
+            lock.unlock();
+            if (take) emit_(*take);
+            if (done) emit_(*done);
             return;  // the audio is dropped here: nothing is written to disk
         }
     }
@@ -196,6 +214,7 @@ void Pipeline::Worker()
         // Injected clips (tests): decoded like microphone audio, VAD-trimmed.
         std::string clip;
         bool ptt = false, active = true, released = false, down = false, devChange = false, sensChange = false;
+        bool teaching = false;
         float sens = 0.5f;
         std::string device;
         {
@@ -206,6 +225,7 @@ void Pipeline::Worker()
             }
             ptt = pushToTalkMode_;
             active = active_;
+            teaching = teachLeft_ > 0;
             released = pttReleased_;
             pttReleased_ = false;
             down = pttDown_;
@@ -265,13 +285,13 @@ void Pipeline::Worker()
             lastLevel = NowMs();
         }
 
-        if (!active) {
-            // Menus, pause, mute: never listen.
+        if (!active && !teaching) {
+            // Menus, pause, mute: never listen (Teach still does, from the menu that started it).
             vad_.Reset();
             pttBuffer_.clear();
             continue;
         }
-        if (ptt) {
+        if (ptt && !teaching) {
             if (down) {
                 pttBuffer_.insert(pttBuffer_.end(), samples.begin(), samples.end());
                 if (pttBuffer_.size() > kMaxPttSamples) {

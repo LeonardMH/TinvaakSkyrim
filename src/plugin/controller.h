@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 
@@ -36,7 +37,22 @@ struct VocabSnapshot {
 struct HudState {
     std::string line;
     bool ok = true;
+    bool sticky = false;  // stays until replaced (Teach prompts)
     double shownAt = -1e9;
+};
+
+// A Teach in progress: one name, or every word count of a shout, a few takes each.
+struct TeachSession {
+    struct Step {
+        std::string key;
+        std::string say;  // what to say, as shown on screen
+    };
+    std::string label;
+    std::vector<Step> steps;
+    std::size_t index = 0;
+    int takes = 3;
+    int learned = 0;
+    std::vector<std::string> skipped;  // why, for the summary
 };
 
 class Controller {
@@ -91,12 +107,19 @@ public:
     // Why the microphone gives no sound ("muted in Windows or on the headset"), or empty.
     [[nodiscard]] std::string MicProblem() const;
 
-    void ShowHud(const std::string& text, bool ok = true);
+    void ShowHud(const std::string& text, bool ok = true, bool sticky = false);
     void RebuildVocabulary();       // game thread
     void MarkVocabularyDirty() { vocabDirty_ = true; }
     void RequestLevelMeter();       // the General page is showing
     void RequestDevices();
+    // Teach: say the name a few takes running; what the recognizer writes becomes aliases
+    // (minus everyday words and the like, see AliasProblem). Works with the menu open.
     void StartTeach(const std::string& key);
+    void StartShoutTeach(const std::string& shoutKey);  // every word count of that shout
+    void CancelTeach();
+    [[nodiscard]] bool Teaching() const;
+    // "Meant…" on the Log page: what was heard becomes aliases of `key`. Returns a summary.
+    std::string LearnFromHeard(const std::string& key, const std::vector<std::string>& heard);
     // Key binding from the menu. Keys come through SKSE Menu Framework's input callback, because
     // the game's own input events don't arrive while its menu is open.
     void BeginCaptureBinding(Binding* target) { capture_ = target; }
@@ -147,6 +170,15 @@ private:
 
     mutable std::mutex micMutex_;
     std::string micProblem_;
+
+    mutable std::mutex teachMutex_;
+    std::optional<TeachSession> teach_;
+    void SendTeachStep();  // teachMutex_ held
+    void OnTeachTake(const ipc::TeachTake& t);
+    void OnTeachResult(const ipc::TeachResult& r);
+    // Adds the safe ones of `heard` as aliases of `key`; returns how many were new, and why
+    // others were skipped. Saves and rebuilds the vocabulary when any were added.
+    int LearnAliases(const std::string& key, const std::vector<std::string>& heard, std::vector<std::string>& skipped);
 
     mutable std::mutex hudMutex_;
     HudState hud_;

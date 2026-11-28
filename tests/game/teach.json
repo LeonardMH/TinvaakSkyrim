@@ -1,0 +1,17 @@
+{
+  "description": "Teach: three takes of a phrase, through the listener's real audio path, become a way to say a name, and then work.",
+  "steps": [
+    { "waitListener": 60 },
+    { "teach": "Oakflesh", "label": "start teaching Oakflesh" },
+    { "clip": "synthetic/mark+0/0485.wav", "expectKind": "none", "within": 4, "label": "take 1 goes to Teach, no command" },
+    { "clip": "synthetic/mark+0/0485.wav", "expectKind": "none", "within": 4, "label": "take 2" },
+    { "clip": "synthetic/mark+0/0485.wav", "expectKind": "none", "within": 4, "label": "take 3" },
+    { "waitTeach": 10, "label": "Teach finishes" },
+    { "wait": 1.5 },
+    { "clip": "synthetic/mark+0/0485.wav", "expectKind": "equipSpell", "label": "the taught phrase now equips Oakflesh" },
+    { "teachShout": "Unrelenting Force", "hudHas": "\"Fus\" 3 times (part 1 of 3)", "label": "a shout's Teach walks its word counts" },
+    { "clip": "synthetic/mark+0/0485.wav", "expectKind": "none", "within": 4, "label": "its first take goes to Teach" },
+    { "cancelTeach": true, "label": "cancel" },
+    { "clip": "synthetic/zira-desk+0/0077.wav", "expectKind": "castSpell", "label": "after cancelling, speech is commands again" }
+  ]
+}
