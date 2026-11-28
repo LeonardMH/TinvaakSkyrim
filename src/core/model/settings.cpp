@@ -116,7 +116,12 @@ void to_json(nlohmann::json& j, const Settings& s)
         { "excluded", s.excluded },
         { "modelId", s.modelId },
         { "inferenceThreads", s.inferenceThreads },
-        { "dev", { { "testMode", s.dev.testMode }, { "testScript", s.dev.testScript }, { "testSave", s.dev.testSave } } },
+        { "dev",
+          { { "testMode", s.dev.testMode },
+            { "testScript", s.dev.testScript },
+            { "testSave", s.dev.testSave },
+            { "shoutHold2Sec", s.dev.shoutHold2Sec },
+            { "shoutHold3Sec", s.dev.shoutHold3Sec } } },
     };
 }
 
@@ -174,6 +179,8 @@ void from_json(const nlohmann::json& in, Settings& s)
         Get(*it, "testMode", s.dev.testMode);
         Get(*it, "testScript", s.dev.testScript);
         Get(*it, "testSave", s.dev.testSave);
+        Get(*it, "shoutHold2Sec", s.dev.shoutHold2Sec);
+        Get(*it, "shoutHold3Sec", s.dev.shoutHold3Sec);
     }
     // Clamp what a hand-edited file could break.
     s.vadSensitivity = std::clamp(s.vadSensitivity, 0.0f, 1.0f);

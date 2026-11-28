@@ -16,6 +16,11 @@ class GameAdapter final : public IGameAdapter {
 public:
     // Advances the clock and runs in-engine input sequences. ~30 Hz, game thread.
     void Tick(double realDeltaSec);
+    void SetShoutHolds(float twoWords, float threeWords)
+    {
+        hold2_ = twoWords;
+        hold3_ = threeWords;
+    }
     // Called with HUD text from Notify().
     std::function<void(const std::string&)> onNotify;
 
@@ -92,6 +97,8 @@ private:
     std::optional<Sequence> sequence_;
     bool concentrating_ = false;
     Hand concentrationHand_ = Hand::Right;
+    float hold2_ = 0.55f;
+    float hold3_ = 1.25f;
 };
 
 }  // namespace tvk::plugin

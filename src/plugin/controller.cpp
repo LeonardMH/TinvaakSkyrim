@@ -357,6 +357,7 @@ double Controller::LastUtteranceAgo() const { return SteadySeconds() - lastUtter
 
 void Controller::Tick()
 {
+    game_.SetShoutHolds(settings_.dev.shoutHold2Sec, settings_.dev.shoutHold3Sec);
     const auto now = std::chrono::steady_clock::now();
     const double dt = std::chrono::duration<double>(now - lastTick_).count();
     lastTick_ = now;

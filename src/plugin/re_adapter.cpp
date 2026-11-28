@@ -325,7 +325,7 @@ ActionResult GameAdapter::FireShout(const FormRef& ref, int words)
     s.form = ref;
     s.words = std::clamp(words, 1, 3);
     // Tap for one word; hold longer for more. The game counts the words while the button is held.
-    s.hold = s.words == 1 ? 0.05f : (s.words == 2 ? 0.55f : 1.25f);
+    s.hold = s.words == 1 ? 0.05f : (s.words == 2 ? hold2_ : hold3_);
     s.before = GetHands();
     sequence_ = s;
     Advance(Sequence::Stage::Start);

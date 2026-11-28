@@ -66,6 +66,9 @@ struct DevSettings {
     bool testMode = false;
     std::string testScript;   // tests/game/<name>.json
     std::string testSave;     // save name to load (empty: build the fixture)
+    // How long the shout control is held for two and three words (spike S3 calibrates these).
+    float shoutHold2Sec = 0.55f;
+    float shoutHold3Sec = 1.25f;
 };
 
 // Every setting, independent of any UI, so the ImGui pages and a future VR front end edit the same model.
