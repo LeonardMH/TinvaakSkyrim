@@ -53,13 +53,21 @@ Route RouteFor(Control c)
 
 InputFeed::~InputFeed()
 {
+    std::lock_guard lock(mutex_);
     for (auto& p : presses_) {
         if (p.event) RE::free(p.event);
     }
 }
 
-bool InputFeed::Holding(Control c) const noexcept
+bool InputFeed::Active() const
 {
+    std::lock_guard lock(mutex_);
+    return !presses_.empty();
+}
+
+bool InputFeed::Holding(Control c) const
+{
+    std::lock_guard lock(mutex_);
     for (const auto& p : presses_) {
         if (p.control == c && !p.releaseNow) return true;
     }
@@ -68,7 +76,10 @@ bool InputFeed::Holding(Control c) const noexcept
 
 void InputFeed::Press(Control c, float holdSec)
 {
-    Release(c);
+    std::lock_guard lock(mutex_);
+    for (auto& old : presses_) {
+        if (old.control == c) old.releaseNow = true;
+    }
     PressState p;
     p.control = c;
     p.hold = holdSec;
@@ -77,6 +88,7 @@ void InputFeed::Press(Control c, float holdSec)
 
 void InputFeed::Release(Control c)
 {
+    std::lock_guard lock(mutex_);
     for (auto& p : presses_) {
         if (p.control == c) p.releaseNow = true;
     }
@@ -84,6 +96,7 @@ void InputFeed::Release(Control c)
 
 void InputFeed::ReleaseAll()
 {
+    std::lock_guard lock(mutex_);
     for (auto& p : presses_) p.releaseNow = true;
 }
 
@@ -121,6 +134,7 @@ bool InputFeed::Send(PressState& p, float value, float heldSecs)
 
 void InputFeed::Tick(float dt)
 {
+    std::lock_guard lock(mutex_);
     for (auto& p : presses_) {
         if (!p.down) {
             Send(p, 1.0f, 0.0f);  // button down

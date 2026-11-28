@@ -154,7 +154,7 @@ void GameAdapter::Tick(double realDeltaSec)
         clock_ += dt;
     }
     if (!paused) {
-        feed_.Tick(dt);
+        if (!PlayerUpdateHookInstalled()) feed_.Tick(dt);  // with the hook, the player update sends them
         RunSequence();
     }
     // Concentration ends when magicka runs out, when the player is knocked about, or when the
@@ -353,9 +353,10 @@ ActionResult GameAdapter::FireShout(const FormRef& ref, int words)
     if (sequence_) return ActionResult::Fail("Busy");
     auto* shout = LookupAs<RE::TESShout>(ref);
     if (!shout) return ActionResult::Fail("Shout not found");
-    if (!shoutViaInput_) {
-        // Spike S3: the shout handler accepts fed button events but never starts the shout, so
-        // cast the word-count spell from the voice and start the recovery the way the game does.
+    if (!shoutViaInput_ || !PlayerUpdateHookInstalled()) {
+        // Fallback (spike S3): fed from SKSE tasks the shout handler never shouts, so without the
+        // player update hook cast the word-count spell from the voice and start the recovery the
+        // way the game does. No animation, and shouts that move the player (Whirlwind Sprint) don't.
         auto* p = Player();
         const int n = std::clamp(words, 1, 3) - 1;
         auto* spell = shout->variations[n].spell;
@@ -478,8 +479,10 @@ void GameAdapter::RunSequence()
         }
         break;
     case Sequence::Stage::WaitDrawn:
-        // Hands come up with the draw animation; give the equip a moment either way.
-        if ((drawn && inStage > 0.15) || inStage > 2.5) Advance(Sequence::Stage::Press);
+        // Hands come up with the draw animation. The state says drawn before the hands can cast:
+        // a press in that gap is ignored (fed from the player update it lands there), so a draw
+        // from sheathed gets half a second; readied hands only need the equip to land.
+        if ((drawn && inStage > (s.wasDrawn ? 0.15 : 0.5)) || inStage > 2.5) Advance(Sequence::Stage::Press);
         break;
     case Sequence::Stage::Press:
         if (inStage < 0.05) break;  // let the equip land first

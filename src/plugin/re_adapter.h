@@ -9,6 +9,7 @@
 
 #include "core/exec/game_adapter.h"
 #include "plugin/input_feed.h"
+#include "plugin/player_update_hook.h"
 
 namespace tvk::plugin {
 
@@ -16,6 +17,8 @@ class GameAdapter final : public IGameAdapter {
 public:
     // Advances the clock and runs in-engine input sequences. ~30 Hz, game thread.
     void Tick(double realDeltaSec);
+    // Sends the input feed's button events. From the PlayerCharacter::Update hook.
+    void OnPlayerUpdate(float delta) { feed_.Tick(std::clamp(delta, 0.0f, 0.25f)); }
     void SetShoutHolds(float twoWords, float threeWords)
     {
         hold2_ = twoWords;

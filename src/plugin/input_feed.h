@@ -3,6 +3,7 @@
 // No OS keypresses: rebinding, gamepads and VR controllers don't matter.
 #pragma once
 
+#include <mutex>
 #include <vector>
 
 namespace tvk::plugin {
@@ -17,10 +18,11 @@ public:
     void Press(Control c, float holdSec);
     void Release(Control c);
     void ReleaseAll();
-    // Sends this frame's events. Game thread.
+    // Sends this frame's events. Called from the player update hook (or, without it, the
+    // plugin's tick); Press and Release come from SKSE tasks, so the presses are locked.
     void Tick(float dt);
-    [[nodiscard]] bool Active() const noexcept { return !presses_.empty(); }
-    [[nodiscard]] bool Holding(Control c) const noexcept;
+    [[nodiscard]] bool Active() const;
+    [[nodiscard]] bool Holding(Control c) const;
 
 private:
     struct PressState {
@@ -35,6 +37,7 @@ private:
     };
     static bool Send(PressState& p, float value, float heldSecs);
 
+    mutable std::mutex mutex_;
     std::vector<PressState> presses_;
 };
 

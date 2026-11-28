@@ -4,6 +4,7 @@
 #include "core/persist/persist.h"
 #include "plugin/controller.h"
 #include "plugin/events.h"
+#include "plugin/player_update_hook.h"
 
 namespace {
 
@@ -68,6 +69,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
     logs::info("Tinvaak 0.1.0 on Skyrim {}.{}.{}{}", ver.major(), ver.minor(), ver.patch(), REL::Module::IsVR() ? " VR" : "");
     try {
         tvk::plugin::Controller::Get().OnPluginLoad();
+        tvk::plugin::InstallPlayerUpdateHook([](float delta) { tvk::plugin::Controller::Get().Game().OnPlayerUpdate(delta); });
         if (auto* messaging = SKSE::GetMessagingInterface(); !messaging || !messaging->RegisterListener(OnMessage)) {
             logs::error("could not register for SKSE messages");
             return false;
