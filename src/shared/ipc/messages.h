@@ -93,8 +93,8 @@ struct Devices {
 struct SetDevice {
     std::string name;  // empty: system default
 };
-// Listener -> plugin: the microphone sends only digital silence (muted in Windows or on the
-// headset), or sends sound again (ok).
+// Listener -> plugin: Windows reports the microphone muted (a muted microphone sends only
+// digital silence), or no longer muted (ok).
 struct MicStatus {
     bool ok = true;
     std::string text;

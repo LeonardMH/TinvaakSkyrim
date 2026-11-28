@@ -310,7 +310,12 @@ int RunMicCheck(const Args& a)
         return 1;
     }
     if (zeros == total) {
-        std::printf("RESULT: only digital silence. The microphone is muted, or Windows is blocking it.\n");
+        if (windowsMute.value_or(false)) {
+            std::printf("RESULT: only digital silence: Windows has this microphone muted.\n");
+        } else {
+            std::printf("RESULT: only digital silence. The headset may be muted, or its noise gate closed; "
+                        "say something during the check.\n");
+        }
         return 1;
     }
     std::printf("RESULT: audio arrives (%zu samples, loudest peak %.3f, %d speech segment%s).\n", total, loudest, segments,

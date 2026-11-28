@@ -12,7 +12,7 @@ namespace {
 constexpr double kTeachTimeoutMs = 25000.0;
 constexpr std::size_t kMinPttSamples = kSampleRate / 5;  // 200 ms
 constexpr std::size_t kMaxPttSamples = kSampleRate * 10;
-constexpr std::size_t kSilentReportSamples = kSampleRate * 2;  // 2 s of exact zeros
+constexpr std::size_t kMuteCheckSamples = kSampleRate * 2;  // ask Windows after 2 s of exact zeros
 }  // namespace
 
 Pipeline::~Pipeline() { Stop(); }
@@ -160,26 +160,33 @@ void Pipeline::HandleSegment(std::vector<float> pcm, const char* source, double 
 
 void Pipeline::CheckForSilence(const std::vector<float>& samples)
 {
-    // A muted microphone, in Windows or on the headset, still delivers samples, all exactly zero.
-    // Real input is never exactly zero for long, even in a quiet room.
+    // A muted microphone, in Windows or with a headset's mute button (which headsets like the
+    // G733 mirror into Windows), still delivers samples, all exactly zero. Exact zeros alone prove
+    // nothing: a headset's noise gate sends them whenever the room is quiet. So during a stretch of
+    // zeros, ask Windows every 2 s, and report only its mute switch.
     const bool silent = std::all_of(samples.begin(), samples.end(), [](float x) { return x == 0.0f; });
     if (!silent) {
         silentSamples_ = 0;
-        if (micSilent_) {
-            micSilent_ = false;
-            Info("microphone: sound again");
+        if (micMuted_) {
+            micMuted_ = false;
+            Info("microphone: unmuted");
             emit_(ipc::MicStatus{ true, "" });
         }
         return;
     }
     silentSamples_ += samples.size();
-    if (micSilent_ || silentSamples_ < kSilentReportSamples) return;
-    micSilent_ = true;
-    const auto windowsMute = capture_.MutedInWindows();
-    const std::string text = windowsMute.value_or(false) ? "muted in Windows or on the headset"
-                                                         : "sends only silence (muted on the headset?)";
-    Warn("microphone {} ({})", text, capture_.DeviceName());
-    emit_(ipc::MicStatus{ false, text });
+    if (silentSamples_ < kMuteCheckSamples) return;
+    silentSamples_ = 0;
+    const bool muted = capture_.MutedInWindows().value_or(false);
+    if (muted == micMuted_) return;
+    micMuted_ = muted;
+    if (muted) {
+        Warn("microphone muted in Windows or on the headset ({})", capture_.DeviceName());
+        emit_(ipc::MicStatus{ false, "muted in Windows or on the headset" });
+    } else {
+        Info("microphone: unmuted");
+        emit_(ipc::MicStatus{ true, "" });
+    }
 }
 
 void Pipeline::Worker()
