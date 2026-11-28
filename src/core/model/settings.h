@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+
+#include <cstdint>
+#include <map>
+#include <set>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include <nlohmann/json_fwd.hpp>
+
+#include "core/grammar/command_words.h"
+#include "core/model/form_ref.h"
+#include "core/model/recital.h"
+
+namespace tvk {
+
+enum class ListenMode : std::uint8_t { OpenMic, PushToTalk };
+enum class EquipStyle : std::uint8_t { Vanilla, AlwaysRight, AlwaysLeft };
+enum class PotionPolicy : std::uint8_t { Strongest, Weakest, SmallestThatCovers };
+enum class InputDevice : std::uint8_t { None, Keyboard, Mouse, Gamepad, VrLeft, VrRight };
+
+[[nodiscard]] std::string_view ToString(ListenMode v) noexcept;
+[[nodiscard]] std::string_view ToString(EquipStyle v) noexcept;
+[[nodiscard]] std::string_view ToString(PotionPolicy v) noexcept;
+[[nodiscard]] std::string_view ToString(InputDevice v) noexcept;
+
+// A key, mouse button, gamepad button or VR controller button. Unbound by default.
+struct Binding {
+    InputDevice device = InputDevice::None;
+    std::uint32_t code = 0;
+
+    [[nodiscard]] bool Bound() const noexcept { return device != InputDevice::None; }
+    friend bool operator==(const Binding&, const Binding&) = default;
+};
+
+struct BalanceSettings {
+    float voiceCostMult = 1.0f;
+    float recitalCostMult = 1.0f;
+    float cooldownSec = 0.0f;
+    bool quickCastXp = true;
+};
+
+struct LoreUnlockSettings {
+    bool enabled = false;
+    bool wordOfPower = true;          // unlocked once any Word of Power is learned
+    std::vector<FormRef> books;       // or once one of these books is read
+};
+
+struct FollowerSettings {
+    float range = 4000.0f;
+    bool allowHostile = false;
+    std::map<std::string, std::vector<std::string>> nicknames;  // follower key -> nicknames
+};
+
+struct HudSettings {
+    bool showLine = true;
+    bool showIndicator = true;
+    float x = 0.97f;   // fraction of screen width (right edge anchor)
+    float y = 0.06f;   // fraction of screen height
+    float fadeSec = 2.0f;
+};
+
+struct DevSettings {
+    bool testMode = false;
+    std::string testScript;   // tests/game/<name>.json
+    std::string testSave;     // save name to load (empty: build the fixture)
+};
+
+// Every setting, independent of any UI, so the ImGui pages and a future VR front end edit the same model.
+struct Settings {
+    static constexpr int kSchema = 1;
+
+    bool voiceEnabled = true;
+    ListenMode mode = ListenMode::OpenMic;
+    Binding pushToTalk;
+    Binding mute;
+    std::string micDevice;          // empty: system default
+    float vadSensitivity = 0.5f;    // 0..1, higher hears quieter speech
+    float acceptThreshold = 0.74f;
+    float margin = 0.06f;
+    EquipStyle equipStyle = EquipStyle::Vanilla;
+    CastMode singleCastMode = CastMode::Native;
+    CastMode recitalCastMode = CastMode::Quick;
+    PotionPolicy potionPolicy = PotionPolicy::SmallestThatCovers;
+    CommandWords words;
+    BalanceSettings balance;
+    LoreUnlockSettings lore;
+    FollowerSettings followers;
+    HudSettings hud;
+    std::set<std::string> excluded;  // vocabulary keys not listened for
+    std::string modelId = "sherpa-onnx-zipformer-small-en-2023-06-26";
+    int inferenceThreads = 2;
+    DevSettings dev;
+};
+
+void to_json(nlohmann::json& j, const Binding& b);
+void from_json(const nlohmann::json& j, Binding& b);
+void to_json(nlohmann::json& j, const Settings& s);
+// Lenient: missing or bad fields keep their defaults; older schemas are migrated.
+void from_json(const nlohmann::json& j, Settings& s);
+
+// Migrates a settings document to the current schema in place. Returns the schema it started at.
+int MigrateSettings(nlohmann::json& j);
+
+}  // namespace tvk
