@@ -241,9 +241,12 @@ void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>
                 add(DovahzulSoundAlike(text::Normalize(f)));
             }
         }
+        e.aliasForms.clear();
         if (auto it = aliases.find(e.key); it != aliases.end()) {
             for (const auto& a : it->second) {
-                add(text::Normalize(a));
+                auto form = text::Normalize(a);
+                if (!form.empty() && std::ranges::find(e.spoken, form) == e.spoken.end()) e.aliasForms.push_back(form);
+                add(std::move(form));
             }
         }
         for (const auto& s : e.spoken) {
@@ -325,10 +328,14 @@ const VocabEntry* Vocabulary::Find(std::string_view key) const
 
 std::vector<std::string> Vocabulary::BiasPhrases() const
 {
+    // Taught and learned aliases are how the recognizer misheard a name ("gaul tour" for Yol
+    // Toor). They help matching, but as hints they steer the recognizer toward those mishearings
+    // and pull other phrases off course, so they stay out.
     std::vector<std::string> out;
     std::set<std::string> seen;
     for (const auto& e : entries_) {
         for (const auto& s : e.spoken) {
+            if (std::ranges::find(e.aliasForms, s) != e.aliasForms.end()) continue;
             if (seen.insert(s).second) {
                 out.push_back(s);
             }

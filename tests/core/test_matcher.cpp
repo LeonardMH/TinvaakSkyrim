@@ -39,6 +39,9 @@ TEST_CASE("vocabulary: short forms, aliases, exclusions, clashes, bias phrases")
     auto bias = v.BiasPhrases();
     CHECK(std::ranges::find(bias, "fus ro dah") != bias.end());
     CHECK(std::ranges::find(bias, "steel sword") != bias.end());
+    // Aliases are matched but never handed to the recognizer as hints.
+    CHECK(std::ranges::find(bias, "fire orb") == bias.end());
+    CHECK(M(v, "cast fire orb").accepted);
 
     // Same name on two kinds one phrase could reach is reported as a clash.
     Vocabulary c;

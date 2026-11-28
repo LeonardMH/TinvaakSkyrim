@@ -66,6 +66,7 @@ struct VocabEntry {
     std::vector<std::string> spoken;              // all normalized spoken forms
     std::vector<match::Phrase> phrases;           // prepared forms, parallel to spoken
     std::vector<PartialForm> partials;            // leading words of the display name
+    std::vector<std::string> aliasForms;          // the spoken forms that came from aliases (not recognizer hints)
 };
 
 // A spoken form shared by entries of different kinds (resolved by clash order) or of the same kind.
