@@ -91,6 +91,21 @@ struct Copy {
     int count = 0;
 };
 
+// Equip and unequip at once rather than queued. A queued change keeps the ExtraDataList pointer
+// until an AI job processes it, and by then an earlier change can have merged or freed that list
+// (it crashed in Actor::AddWornItem). Immediate changes also apply in the order they are made.
+void Equip(RE::ActorEquipManager* eq, RE::Actor* actor, RE::TESBoundObject* obj, RE::ExtraDataList* extra, std::uint32_t count,
+           const RE::BGSEquipSlot* slot, bool sounds = true)
+{
+    eq->EquipObject(actor, obj, extra, count, slot, false, false, sounds, false);
+}
+
+void Unequip(RE::ActorEquipManager* eq, RE::Actor* actor, RE::TESBoundObject* obj, RE::ExtraDataList* extra, std::uint32_t count,
+             const RE::BGSEquipSlot* slot, bool sounds = true)
+{
+    eq->UnequipObject(actor, obj, extra, count, slot, false, false, sounds, false, nullptr);
+}
+
 Copy FindCopy(RE::TESBoundObject* object, const std::string& fingerprint, std::optional<bool> wornLeft = std::nullopt)
 {
     Copy best;
@@ -277,14 +292,14 @@ ActionResult GameAdapter::RestoreHands(const HandsSnapshot& h)
         if (ToRef(now) == ref) return;
         if (!ref.Valid()) {
             if (now && now->Is(RE::FormType::Spell)) p->DeselectSpell(now->As<RE::SpellItem>());
-            else if (auto* obj = now ? now->As<RE::TESBoundObject>() : nullptr) eq->UnequipObject(p, obj, nullptr, 1, HandSlot(hand));
+            else if (auto* obj = now ? now->As<RE::TESBoundObject>() : nullptr) Unequip(eq, p, obj, nullptr, 1, HandSlot(hand));
             return;
         }
         if (isSpell) {
             if (auto* s = LookupAs<RE::SpellItem>(ref)) eq->EquipSpell(p, s, HandSlot(hand));
         } else if (auto* obj = LookupAs<RE::TESBoundObject>(ref)) {
             const auto copy = FindCopy(obj, hand == Hand::Left ? h.leftFingerprint : h.rightFingerprint, hand == Hand::Left);
-            if (copy.count > 0) eq->EquipObject(p, obj, copy.extra, 1, HandSlot(hand));
+            if (copy.count > 0) Equip(eq, p, obj, copy.extra, 1, HandSlot(hand));
         }
     };
     restore(h.right, h.rightIsSpell, Hand::Right);
@@ -576,7 +591,7 @@ ActionResult GameAdapter::EquipItem(const FormRef& item, Hand hand, const std::s
     }
     // Ammo equips as a stack.
     const int count = obj->Is(RE::FormType::Ammo) ? std::max(copy.count, 1) : 1;
-    eq->EquipObject(p, obj, copy.extra, count, slot, true, false, true, false);
+    Equip(eq, p, obj, copy.extra, count, slot);
     return ActionResult::Ok();
 }
 
@@ -587,7 +602,7 @@ ActionResult GameAdapter::UnequipItem(const FormRef& item)
     auto* obj = LookupAs<RE::TESBoundObject>(item);
     if (!p || !eq || !obj) return ActionResult::Fail("Item not found");
     auto copy = FindCopy(obj, {});
-    eq->UnequipObject(p, obj, copy.extra, 1, nullptr, true, false, true, false, nullptr);
+    Unequip(eq, p, obj, copy.extra, 1, nullptr);
     return ActionResult::Ok();
 }
 
@@ -602,7 +617,7 @@ ActionResult GameAdapter::EquipTorch()
     });
     for (auto& [obj, data] : inv) {
         if (data.first > 0) {
-            eq->EquipObject(p, obj, nullptr, 1, LeftHandSlot());
+            Equip(eq, p, obj, nullptr, 1, LeftHandSlot());
             return ActionResult::Ok();
         }
     }
@@ -621,7 +636,7 @@ ActionResult GameAdapter::ClearHands()
             p->DeselectSpell(spell);
         } else if (auto* obj = form->As<RE::TESBoundObject>()) {
             auto copy = FindCopy(obj, {}, left);
-            eq->UnequipObject(p, obj, copy.extra, 1, left ? LeftHandSlot() : RightHandSlot());
+            Unequip(eq, p, obj, copy.extra, 1, left ? LeftHandSlot() : RightHandSlot());
         }
     }
     return ActionResult::Ok();
@@ -647,7 +662,7 @@ ActionResult GameAdapter::Consume(const FormRef& ref)
     if (!p || !eq || !item) return ActionResult::Fail("Not found");
     if (ItemCount(ref) <= 0) return ActionResult::Fail("No " + NameOf(item));
     // Equipping an alchemy item consumes it, the way the game does from the inventory.
-    eq->EquipObject(p, item, nullptr, 1, nullptr, false, false, true, false);
+    Equip(eq, p, item, nullptr, 1, nullptr);
     return ActionResult::Ok();
 }
 
@@ -857,7 +872,7 @@ ActionResult GameAdapter::EquipPiece(const OutfitPiece& piece)
     const RE::BGSEquipSlot* slot = nullptr;
     if (piece.kind == PieceKind::RightHand && !obj->Is(RE::FormType::Armor)) slot = RightHandSlot();
     if (piece.kind == PieceKind::LeftHand && !obj->Is(RE::FormType::Armor)) slot = LeftHandSlot();
-    eq->EquipObject(p, obj, copy.extra, 1, slot, true, false, true, false);
+    Equip(eq, p, obj, copy.extra, 1, slot);
     return ActionResult::Ok();
 }
 
@@ -871,7 +886,7 @@ ActionResult GameAdapter::UnequipArmorSlots(std::uint32_t mask)
         auto* obj = LookupAs<RE::TESBoundObject>(w.form);
         if (!obj) continue;
         auto copy = FindCopy(obj, w.fingerprint);
-        eq->UnequipObject(p, obj, copy.extra, 1, nullptr, true, false, false, false, nullptr);
+        Unequip(eq, p, obj, copy.extra, 1, nullptr, false);
     }
     return ActionResult::Ok();
 }
