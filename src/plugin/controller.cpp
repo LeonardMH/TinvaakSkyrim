@@ -1,0 +1,562 @@
+// SPDX-License-Identifier: MIT
+#include "pch.h"
+
+#include "plugin/controller.h"
+
+#include <windows.h>
+
+#include "core/text/normalize.h"
+#include "plugin/hud.h"
+#include "plugin/test_mode.h"
+#include "plugin/ui.h"
+#include "plugin/util.h"
+#include "plugin/vocab_builder.h"
+
+namespace tvk::plugin {
+
+namespace {
+
+constexpr double kSignatureCheckSec = 5.0;
+constexpr std::string_view kRefreshMenus[] = { "MagicMenu", "InventoryMenu", "Book Menu", "StatsMenu", "FavoritesMenu",
+                                               "ContainerMenu", "BarterMenu", "GiftMenu", "Crafting Menu" };
+
+std::filesystem::path RealPluginHome()
+{
+    // Resolve our own DLL to its real path, so the listener and models are found even if the
+    // child process doesn't see MO2's virtual file system.
+    HMODULE self = nullptr;
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       reinterpret_cast<LPCWSTR>(&RealPluginHome), &self);
+    wchar_t buf[MAX_PATH * 2]{};
+    GetModuleFileNameW(self, buf, static_cast<DWORD>(std::size(buf)));
+    std::filesystem::path dll(buf);
+    HANDLE f = CreateFileW(dll.c_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                           FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f != INVALID_HANDLE_VALUE) {
+        wchar_t real[MAX_PATH * 2]{};
+        const DWORD n = GetFinalPathNameByHandleW(f, real, static_cast<DWORD>(std::size(real)), FILE_NAME_NORMALIZED);
+        CloseHandle(f);
+        if (n > 0 && n < std::size(real)) {
+            std::wstring s(real, n);
+            if (s.starts_with(L"\\\\?\\UNC\\")) s = L"\\\\" + s.substr(8);
+            else if (s.starts_with(L"\\\\?\\")) s = s.substr(4);
+            dll = s;
+        }
+    }
+    return dll.parent_path() / "Tinvaak";
+}
+
+std::int64_t UnixMs()
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+}  // namespace
+
+double SteadySeconds()
+{
+    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+Controller& Controller::Get()
+{
+    static Controller c;
+    return c;
+}
+
+// ---------------------------------------------------------------- lifecycle
+
+void Controller::OnPluginLoad()
+{
+    if (auto dir = SKSE::log::log_directory()) {
+        paths_.skseLogDir = *dir;
+    }
+    paths_.userDir = paths_.skseLogDir / "Tinvaak";
+    paths_.pluginHome = RealPluginHome();
+    logs::info("user data: {}", paths_.userDir.string());
+    logs::info("plugin home: {}", paths_.pluginHome.string());
+    LoadFiles();
+    executor_ = std::make_unique<Executor>(game_, settings_, data_);
+    executor_->onNote = [this](const std::string& note) { ShowHud(note, true); };
+    game_.onNotify = [this](const std::string& text) { ShowHud(text, true); };
+    supervisor_.onMessage = [this](const ipc::Message& m) {
+        if (const auto* u = std::get_if<ipc::Utterance>(&m)) {
+            HandleUtterance(*u);
+        } else if (const auto* l = std::get_if<ipc::Level>(&m)) {
+            micLevel_ = l->rms;
+            speechActive_ = l->speech;
+        } else if (const auto* t = std::get_if<ipc::TeachResult>(&m)) {
+            auto result = *t;
+            RunOnGameThread([this, result] {
+                if (!result.ok || result.transcripts.empty()) {
+                    ShowHud("Teach: " + (result.error.empty() ? std::string("nothing heard") : result.error), false);
+                    return;
+                }
+                auto& list = aliases_[result.key];
+                int added = 0;
+                for (const auto& tr : result.transcripts) {
+                    auto n = text::Normalize(tr);
+                    if (!n.empty() && std::ranges::find(list, n) == list.end()) {
+                        list.push_back(n);
+                        ++added;
+                    }
+                }
+                SaveAliases();
+                MarkVocabularyDirty();
+                ShowHud(std::format("Learned {} pronunciation{}", added, added == 1 ? "" : "s"), true);
+            });
+        } else if (const auto* d = std::get_if<ipc::Devices>(&m)) {
+            auto names = d->names;
+            RunOnGameThread([this, names] { devices_ = names; });
+        } else if (const auto* e = std::get_if<ipc::Error>(&m)) {
+            logs::warn("listener error [{}]: {}", e->code, e->text);
+            auto text = e->text;
+            auto code = e->code;
+            RunOnGameThread([this, code, text] {
+                if (code == "mic") ShowHud("Microphone: " + text, false);
+            });
+        }
+    };
+    supervisor_.onReady = [this] {
+        // Runs on the supervisor thread: hand the current state to the new listener.
+        if (auto snap = Vocab()) {
+            auto phrases = snap->vocab->BiasPhrases();
+            for (auto& w : snap->words.AllForms()) phrases.push_back(w);
+            supervisor_.Send(ipc::SetVocabulary{ snap->vocab->generation, phrases });
+        }
+        RunOnGameThread([this] { UpdateListening(true); });
+    };
+}
+
+void Controller::LoadFiles()
+{
+    std::string err;
+    if (auto j = persist::ReadJsonFile(paths_.userDir / "settings.json", &err)) {
+        settings_ = j->get<Settings>();
+    } else {
+        logs::info("no settings.json yet; using defaults");
+        persist::WriteFileAtomic(paths_.userDir / "settings.json", nlohmann::json(settings_).dump(2));
+    }
+    if (auto j = persist::ReadJsonFile(paths_.userDir / "aliases.json")) {
+        aliases_ = persist::AliasesFromJson(*j);
+    }
+    if (auto j = persist::ReadJsonFile(paths_.userDir / "library.json")) {
+        library_ = j->get<persist::Library>();
+    }
+}
+
+void Controller::OnDataLoaded()
+{
+    Ui::Register();
+    Hud::Register();
+    StartListener();
+    StartTimer();
+}
+
+void Controller::StartListener()
+{
+    if (!settings_.voiceEnabled) {
+        logs::info("voice disabled in settings");
+        return;
+    }
+    ListenerConfig cfg;
+    cfg.exe = paths_.pluginHome / "TinvaakListener.exe";
+    cfg.modelsDir = paths_.pluginHome / "models";
+    cfg.logDir = paths_.skseLogDir;
+    cfg.modelId = settings_.modelId;
+    cfg.threads = settings_.inferenceThreads;
+    cfg.device = settings_.micDevice;
+    supervisor_.Start(cfg);
+}
+
+void Controller::RestartListener()
+{
+    if (supervisor_.GetState() == Supervisor::State::Stopped) {
+        StartListener();
+    } else {
+        supervisor_.Restart();
+    }
+}
+
+void Controller::StartTimer()
+{
+    if (timerRunning_.exchange(true)) return;
+    lastTick_ = std::chrono::steady_clock::now();
+    timer_ = std::thread([this] {
+        while (timerRunning_) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(33));
+            if (!tickQueued_.exchange(true)) {
+                RunOnGameThread([this] {
+                    Tick();
+                    tickQueued_ = false;
+                });
+            }
+        }
+    });
+    timer_.detach();
+}
+
+void Controller::OnGameLoaded()
+{
+    gameLoaded_ = true;
+    game_.CancelSequences();
+    ledgerNeedsIds_ = true;
+    MarkVocabularyDirty();
+    UpdateListening(true);
+    TestMode::Get().OnGameLoaded();
+}
+
+void Controller::OnNewGame()
+{
+    data_.Clear();
+    OnGameLoaded();
+}
+
+void Controller::OnRevert()
+{
+    data_.Clear();
+    executor_->Recorder().Cancel();
+    gameLoaded_ = false;
+}
+
+void Controller::OnMenu(std::string_view menu, bool opening)
+{
+    if (!opening && std::ranges::find(kRefreshMenus, menu) != std::end(kRefreshMenus)) {
+        MarkVocabularyDirty();
+    }
+    if (menu == RE::MainMenu::MENU_NAME && opening) {
+        gameLoaded_ = false;
+        TestMode::Get().OnMainMenu();
+    }
+    UpdateListening();
+}
+
+void Controller::OnPlayerSpellCast(RE::FormID spellId)
+{
+    auto* form = RE::TESForm::LookupByID(spellId);
+    if (!form) return;
+    executor_->OnPlayerCast(ToRef(form), NameOf(form));
+}
+
+void Controller::OnPlayerEquip(RE::FormID objectId, bool equipped)
+{
+    if (!equipped) return;
+    auto* form = RE::TESForm::LookupByID(objectId);
+    if (auto* alch = form ? form->As<RE::AlchemyItem>() : nullptr; alch && !alch->IsPoison()) {
+        executor_->OnPlayerConsumed(ToRef(alch), NameOf(alch));
+    }
+}
+
+void Controller::OnPlayerContainerChanged() { MarkVocabularyDirty(); }
+
+void Controller::OnButton(RE::INPUT_DEVICE device, std::uint32_t code, bool down)
+{
+    InputDevice d = InputDevice::None;
+    switch (static_cast<int>(device)) {
+    case RE::INPUT_DEVICE::kKeyboard: d = InputDevice::Keyboard; break;
+    case RE::INPUT_DEVICE::kMouse: d = InputDevice::Mouse; break;
+    case RE::INPUT_DEVICE::kGamepad: d = InputDevice::Gamepad; break;
+    default:
+        if (REL::Module::IsVR()) {
+            // VR controllers: odd = primary (right), even = secondary (left) in the VR enum.
+            const int v = static_cast<int>(device);
+            if (v >= 3 && v <= 8) d = (v % 2 == 1) ? InputDevice::VrRight : InputDevice::VrLeft;
+        }
+        break;
+    }
+    if (d == InputDevice::None) return;
+    if (capture_) {
+        if (down) {
+            *capture_ = Binding{ d, code };
+            capture_ = nullptr;
+            SettingsChanged();
+        }
+        return;
+    }
+    const Binding b{ d, code };
+    if (settings_.mute.Bound() && b == settings_.mute && down) {
+        muted_ = !muted_;
+        ShowHud(muted_ ? "Muted" : "Listening", true);
+        UpdateListening();
+    }
+    if (settings_.mode == ListenMode::PushToTalk && settings_.pushToTalk.Bound() && b == settings_.pushToTalk) {
+        if (pttHeld_ != down) {
+            pttHeld_ = down;
+            supervisor_.Send(ipc::PushToTalk{ down });
+        }
+    }
+}
+
+// ---------------------------------------------------------------- recognition
+
+std::shared_ptr<const VocabSnapshot> Controller::Vocab() const
+{
+    std::lock_guard lock(vocabMutex_);
+    return vocab_;
+}
+
+void Controller::HandleUtterance(const ipc::Utterance& u)
+{
+    lastUtteranceAt_ = SteadySeconds();
+    auto snap = Vocab();
+    if (!snap) return;
+    std::vector<Hypothesis> hyps;
+    for (const auto& h : u.hypotheses) hyps.push_back({ h.text, h.confidence });
+    if (hyps.empty()) return;
+    auto ms = snap->match;
+    ms.pushToTalk = u.source == "ptt";
+    ms.onlyResume = paused_;
+    const auto result = Match(hyps, *snap->vocab, snap->words, ms);
+    const auto key = UnixMs();
+    log_.Add(MakeLogEntry(key, hyps, result, u.latencyMs, u.source));
+    if (result.accepted) {
+        ExecuteOnGameThread(*result.command, key);
+    } else if (u.source == "ptt" || (!result.top.empty() && result.score > ms.acceptThreshold - 0.12)) {
+        // Near misses get a short note; plain chatter stays silent.
+        RunOnGameThread([this] { ShowHud("Didn't catch that", false); });
+    }
+}
+
+void Controller::ExecuteOnGameThread(Command command, std::int64_t logKey)
+{
+    RunOnGameThread([this, command = std::move(command), logKey] {
+        const auto r = executor_->Execute(command);
+        paused_ = executor_->ListeningPaused();
+        if (!r.hud.empty()) ShowHud(r.hud, r.ok);
+        log_.SetResult(logKey, (r.ok ? "ok: " : "failed: ") + r.hud);
+        if (r.vocabularyChanged) MarkVocabularyDirty();
+        TestMode::Get().OnCommandResult(command, r);
+    });
+}
+
+ExecResult Controller::InjectText(const std::string& text, const std::string& source)
+{
+    auto snap = Vocab();
+    if (!snap) return { false, "No vocabulary yet", false };
+    auto ms = snap->match;
+    ms.onlyResume = paused_;
+    const std::vector<Hypothesis> hyps{ { text, 1.0f } };
+    const auto result = Match(hyps, *snap->vocab, snap->words, ms);
+    const auto key = UnixMs();
+    log_.Add(MakeLogEntry(key, hyps, result, 0.0, source));
+    if (!result.accepted) {
+        return { false, "rejected: " + result.reason, false };
+    }
+    const auto r = executor_->Execute(*result.command);
+    paused_ = executor_->ListeningPaused();
+    if (!r.hud.empty()) ShowHud(r.hud, r.ok);
+    log_.SetResult(key, (r.ok ? "ok: " : "failed: ") + r.hud);
+    if (r.vocabularyChanged) MarkVocabularyDirty();
+    return r;
+}
+
+double Controller::LastUtteranceAgo() const { return SteadySeconds() - lastUtteranceAt_.load(); }
+
+// ---------------------------------------------------------------- tick
+
+void Controller::Tick()
+{
+    const auto now = std::chrono::steady_clock::now();
+    const double dt = std::chrono::duration<double>(now - lastTick_).count();
+    lastTick_ = now;
+    game_.Tick(dt);
+    if (gameLoaded_ && Player()) {
+        if (ledgerNeedsIds_) ReidentifyLedger();
+        executor_->Tick();
+        const double t = game_.Now();
+        if (vocabDirty_ || t - lastSignatureCheck_ > kSignatureCheckSec) {
+            lastSignatureCheck_ = t;
+            const auto sig = VocabularySignature(game_, settings_, data_, aliases_);
+            if (vocabDirty_ || sig != vocabSignature_) {
+                vocabSignature_ = sig;
+                vocabDirty_ = false;
+                RebuildVocabulary();
+            }
+        }
+    }
+    if (levelMeterOn_ && SteadySeconds() > levelMeterUntil_) {
+        levelMeterOn_ = false;
+        supervisor_.Send(ipc::SetLevelMeter{ false });
+    }
+    UpdateListening();
+    TestMode::Get().Tick();
+}
+
+void Controller::RebuildVocabulary()
+{
+    const double t0 = SteadySeconds();
+    auto vocab = BuildVocabulary(game_, settings_, data_, aliases_, ++generation_);
+    auto snap = std::make_shared<VocabSnapshot>();
+    snap->words = settings_.words;
+    snap->match.acceptThreshold = settings_.acceptThreshold;
+    snap->match.margin = settings_.margin;
+    snap->vocab = vocab;
+    auto phrases = vocab->BiasPhrases();
+    for (auto& w : settings_.words.AllForms()) phrases.push_back(w);
+    {
+        std::lock_guard lock(vocabMutex_);
+        vocab_ = snap;
+    }
+    supervisor_.Send(ipc::SetVocabulary{ generation_, phrases });
+    logs::info("vocabulary {}: {} entries, {} phrases, {} clashes ({:.1f} ms)", generation_, vocab->Entries().size(),
+               phrases.size(), vocab->Clashes().size(), (SteadySeconds() - t0) * 1000.0);
+}
+
+void Controller::UpdateListening(bool force)
+{
+    bool active = settings_.voiceEnabled && gameLoaded_ && !muted_;
+    if (active) {
+        if (auto* ui = RE::UI::GetSingleton()) {
+            // Never listen in menus, the console, dialogue, or while the game is paused.
+            active = !ui->GameIsPaused() && !ui->IsMenuOpen(RE::Console::MENU_NAME) &&
+                     !ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME) && !ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME) &&
+                     !ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
+        }
+        if (auto* p = Player(); !p || p->IsDead()) active = false;
+    }
+    const bool ptt = settings_.mode == ListenMode::PushToTalk;
+    listeningActive_ = active;
+    if (!force && sentListening_ && active == lastActive_ && ptt == lastPtt_ && settings_.vadSensitivity == lastSensitivity_) {
+        return;
+    }
+    if (supervisor_.Send(ipc::SetListening{ ptt, active, settings_.vadSensitivity })) {
+        sentListening_ = true;
+        lastActive_ = active;
+        lastPtt_ = ptt;
+        lastSensitivity_ = settings_.vadSensitivity;
+    }
+}
+
+void Controller::ReidentifyLedger()
+{
+    // After a load, tokens are unknown; match each saved instance to the live effect with the
+    // same source and elapsed time (the save restores elapsed time exactly).
+    ledgerNeedsIds_ = false;
+    for (auto& [id, run] : data_.ledger.MutableRuns()) {
+        for (auto& entry : run.entries) {
+            if (entry.instances.empty()) continue;
+            const auto live = game_.GetEffectsFrom(entry.source);
+            for (auto& inst : entry.instances) {
+                for (const auto& l : live) {
+                    if (std::abs(l.elapsed - inst.elapsed) < 0.75f) {
+                        inst.token = l.token;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- UI helpers
+
+void Controller::ShowHud(const std::string& text, bool ok)
+{
+    if (text.empty()) return;
+    {
+        std::lock_guard lock(hudMutex_);
+        hud_.line = text;
+        hud_.ok = ok;
+        hud_.shownAt = SteadySeconds();
+    }
+    logs::info("HUD: {}", text);
+    Hud::Show(text, ok);
+}
+
+HudState Controller::Hud() const
+{
+    std::lock_guard lock(hudMutex_);
+    return hud_;
+}
+
+void Controller::RequestLevelMeter()
+{
+    levelMeterUntil_ = SteadySeconds() + 1.0;
+    if (!levelMeterOn_) {
+        levelMeterOn_ = supervisor_.Send(ipc::SetLevelMeter{ true });
+    }
+}
+
+void Controller::RequestDevices() { supervisor_.Send(ipc::ListDevices{}); }
+
+void Controller::StartTeach(const std::string& key)
+{
+    if (supervisor_.Send(ipc::TeachStart{ key, 3 })) {
+        ShowHud("Teach: say it three times", true);
+    } else {
+        ShowHud("Teach needs the listener running", false);
+    }
+}
+
+void Controller::SettingsChanged()
+{
+    persist::WriteFileAtomic(paths_.userDir / "settings.json", nlohmann::json(settings_).dump(2));
+    MarkVocabularyDirty();
+    UpdateListening(true);
+}
+
+void Controller::SaveAliases() { persist::WriteFileAtomic(paths_.userDir / "aliases.json", persist::AliasesToJson(aliases_).dump(2)); }
+
+void Controller::SaveLibrary() { persist::WriteFileAtomic(paths_.userDir / "library.json", nlohmann::json(library_).dump(2)); }
+
+void Controller::ExportLog()
+{
+    const auto file = paths_.userDir / "recognition-log.txt";
+    persist::WriteFileAtomic(file, log_.Export());
+    ShowHud("Log exported to " + file.string(), true);
+}
+
+// ---------------------------------------------------------------- co-save
+
+void Controller::Save(SKSE::SerializationInterface* intfc)
+{
+    // Refresh elapsed times so instances can be found again after the load.
+    for (auto& [id, run] : data_.ledger.MutableRuns()) {
+        for (auto& entry : run.entries) {
+            const auto live = game_.GetEffectsFrom(entry.source);
+            std::vector<EffectInstance> still;
+            for (const auto& inst : entry.instances) {
+                for (const auto& l : live) {
+                    if (inst.token != 0 && l.token == inst.token) {
+                        still.push_back(l);
+                        break;
+                    }
+                }
+            }
+            entry.instances = std::move(still);
+        }
+    }
+    const auto character = persist::EncodeCharacter(data_);
+    const auto ledger = persist::EncodeLedger(data_);
+    if (!intfc->WriteRecord(persist::kRecordCharacter, persist::kCharacterVersion, character.data(),
+                            static_cast<std::uint32_t>(character.size()))) {
+        logs::error("co-save: could not write TVKR");
+    }
+    if (!intfc->WriteRecord(persist::kRecordLedger, persist::kLedgerVersion, ledger.data(), static_cast<std::uint32_t>(ledger.size()))) {
+        logs::error("co-save: could not write TVKL");
+    }
+}
+
+void Controller::Load(SKSE::SerializationInterface* intfc)
+{
+    data_.Clear();
+    std::uint32_t type = 0, version = 0, length = 0;
+    while (intfc->GetNextRecordInfo(type, version, length)) {
+        std::string buf(length, '\0');
+        if (length > 0 && intfc->ReadRecordData(buf.data(), length) != length) {
+            logs::error("co-save: short record");
+            continue;
+        }
+        std::string err;
+        if (type == persist::kRecordCharacter) {
+            if (!persist::DecodeCharacter(buf, version, data_, &err)) logs::error("co-save TVKR: {}", err);
+        } else if (type == persist::kRecordLedger) {
+            if (!persist::DecodeLedger(buf, version, data_, &err)) logs::error("co-save TVKL: {}", err);
+        }
+    }
+    logs::info("co-save: {} recitals, {} outfits, {} undo runs", data_.recitals.size(), data_.outfits.size(),
+               data_.ledger.Runs().size());
+    MarkVocabularyDirty();
+}
+
+}  // namespace tvk::plugin
