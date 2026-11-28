@@ -351,7 +351,24 @@ void GameAdapter::Advance(Sequence::Stage next)
 ActionResult GameAdapter::FireShout(const FormRef& ref, int words)
 {
     if (sequence_) return ActionResult::Fail("Busy");
-    if (!LookupAs<RE::TESShout>(ref)) return ActionResult::Fail("Shout not found");
+    auto* shout = LookupAs<RE::TESShout>(ref);
+    if (!shout) return ActionResult::Fail("Shout not found");
+    if (!shoutViaInput_) {
+        // Spike S3: the shout handler accepts fed button events but never starts the shout, so
+        // cast the word-count spell from the voice and start the recovery the way the game does.
+        auto* p = Player();
+        const int n = std::clamp(words, 1, 3) - 1;
+        auto* spell = shout->variations[n].spell;
+        auto* caster = p ? p->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant) : nullptr;
+        auto* owner = p ? p->AsActorValueOwner() : nullptr;
+        if (!spell || !caster || !owner) return ActionResult::Fail("Shout not available");
+        caster->CastSpellImmediate(spell, false, nullptr, 1.0f, false, 0.0f, p);
+        auto* proc = p->GetActorRuntimeData().currentProcess;
+        if (proc && proc->high) {
+            proc->high->voiceRecoveryTime = shout->variations[n].recoveryTime * owner->GetActorValue(RE::ActorValue::kShoutRecoveryMult);
+        }
+        return ActionResult::Ok();
+    }
     Sequence s{ Sequence::Kind::Shout };
     s.form = ref;
     s.words = std::clamp(words, 1, 3);
@@ -478,7 +495,15 @@ void GameAdapter::RunSequence()
         Advance(Sequence::Stage::WaitRelease);
         break;
     case Sequence::Stage::WaitRelease:
-        if (!feed_.Active()) Advance(Sequence::Stage::Settle);
+        if (!feed_.Active()) {
+            if (s.kind == Sequence::Kind::Shout || s.kind == Sequence::Kind::Power) {
+                bool shouting = false;
+                p->GetGraphVariableBool("IsShouting", shouting);
+                logs::info("shout sequence: released after {:.2f} s; IsShouting {}, voice cooldown {:.2f}, voice slot {}", s.hold, shouting,
+                           p->GetVoiceRecoveryTime(), NameOf(p->GetActorRuntimeData().selectedPower));
+            }
+            Advance(Sequence::Stage::Settle);
+        }
         break;
     case Sequence::Stage::Settle: {
         // Let the release animation and the spell leave the hand before putting things back.

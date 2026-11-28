@@ -21,6 +21,7 @@ public:
         hold2_ = twoWords;
         hold3_ = threeWords;
     }
+    void SetShoutViaInput(bool on) { shoutViaInput_ = on; }
     // Called with HUD text from Notify().
     std::function<void(const std::string&)> onNotify;
 
@@ -101,6 +102,7 @@ private:
     float concentrationCost_ = 0.0f;  // per second
     float hold2_ = 0.55f;
     float hold3_ = 1.25f;
+    bool shoutViaInput_ = false;
 };
 
 }  // namespace tvk::plugin

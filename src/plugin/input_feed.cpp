@@ -102,8 +102,18 @@ bool InputFeed::Send(PressState& p, float value, float heldSecs)
         p.event->GetRuntimeData().value = value;
         p.event->GetRuntimeData().heldDownSecs = heldSecs;
     }
-    if (!route.handler->IsInputEventHandlingEnabled() || !route.handler->CanProcess(p.event)) {
+    const bool enabled = route.handler->IsInputEventHandlingEnabled();
+    if (!enabled || !route.handler->CanProcess(p.event)) {
+        if (!p.loggedRefusal) {
+            logs::info("input feed: control {} refused ({}; key {:#x}, value {})", static_cast<int>(p.control),
+                       enabled ? "CanProcess false" : "handling disabled", route.idCode, value);
+            p.loggedRefusal = true;
+        }
         return false;
+    }
+    if (!p.loggedAccepted) {
+        logs::info("input feed: control {} accepted (key {:#x}, value {})", static_cast<int>(p.control), route.idCode, value);
+        p.loggedAccepted = true;
     }
     route.handler->ProcessButton(p.event, &pc->data);
     return true;

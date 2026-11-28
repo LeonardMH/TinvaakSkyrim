@@ -29,6 +29,8 @@ private:
         float held = 0.0f;
         bool down = false;
         bool releaseNow = false;
+        bool loggedRefusal = false;
+        bool loggedAccepted = false;
         RE::ButtonEvent* event = nullptr;
     };
     static bool Send(PressState& p, float value, float heldSecs);

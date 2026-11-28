@@ -121,7 +121,8 @@ void to_json(nlohmann::json& j, const Settings& s)
             { "testScript", s.dev.testScript },
             { "testSave", s.dev.testSave },
             { "shoutHold2Sec", s.dev.shoutHold2Sec },
-            { "shoutHold3Sec", s.dev.shoutHold3Sec } } },
+            { "shoutHold3Sec", s.dev.shoutHold3Sec },
+            { "shoutViaInput", s.dev.shoutViaInput } } },
     };
 }
 
@@ -181,6 +182,7 @@ void from_json(const nlohmann::json& in, Settings& s)
         Get(*it, "testSave", s.dev.testSave);
         Get(*it, "shoutHold2Sec", s.dev.shoutHold2Sec);
         Get(*it, "shoutHold3Sec", s.dev.shoutHold3Sec);
+        Get(*it, "shoutViaInput", s.dev.shoutViaInput);
     }
     // Clamp what a hand-edited file could break.
     s.vadSensitivity = std::clamp(s.vadSensitivity, 0.0f, 1.0f);

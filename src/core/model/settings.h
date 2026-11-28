@@ -69,6 +69,9 @@ struct DevSettings {
     // How long the shout control is held for two and three words (spike S3 calibrates these).
     float shoutHold2Sec = 0.55f;
     float shoutHold3Sec = 1.25f;
+    // Fire shouts by feeding the shout control (with the animation) instead of casting the
+    // word-count spell. Off: in S3 the shout handler took the fed events but never shouted.
+    bool shoutViaInput = false;
 };
 
 // Every setting, independent of any UI, so the ImGui pages and a future VR front end edit the same model.
