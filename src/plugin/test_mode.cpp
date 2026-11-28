@@ -86,7 +86,17 @@ RE::TESForm* Resolve(const std::string& spec)
         plugin = name.substr(at + 1);
         name = name.substr(0, at);
     }
-    if (type == "spell") return FindByName<RE::SpellItem>(name, plugin);
+    if (type == "spell") {
+        // Several spells share a name (NPC variants); the player's is the one a spell tome teaches.
+        if (auto* dh = RE::TESDataHandler::GetSingleton()) {
+            for (auto* book : dh->GetFormArray<RE::TESObjectBOOK>()) {
+                if (!book || !book->TeachesSpell()) continue;
+                auto* spell = book->GetSpell();
+                if (spell && NameOf(spell) == name && (plugin.empty() || IEquals(ToRef(spell).plugin, plugin))) return spell;
+            }
+        }
+        return FindByName<RE::SpellItem>(name, plugin);
+    }
     if (type == "shout") return FindByName<RE::TESShout>(name, plugin);
     if (type == "weapon") return FindByName<RE::TESObjectWEAP>(name, plugin);
     if (type == "armor") return FindByName<RE::TESObjectARMO>(name, plugin);
@@ -303,7 +313,18 @@ struct TestMode::Impl {
                     p->AddObjectToContainer(bound, nullptr, count, nullptr);
                 }
             }
-            if (auto npcName = fixture.value("follower", std::string{}); !npcName.empty()) {
+            if (auto refKey = fixture.value("followerRef", std::string{}); !refKey.empty()) {
+                // Bring the existing reference over (placing a second copy of a unique NPC crashed).
+                auto* ref = Resolve(refKey);
+                auto* follower = ref ? ref->As<RE::TESObjectREFR>() : nullptr;
+                if (follower) {
+                    Console("enable", follower);
+                    Console("moveto player", follower);
+                    Console("setplayerteammate 1", follower);
+                } else {
+                    logs::warn("fixture: follower ref {} not found", refKey);
+                }
+            } else if (auto npcName = fixture.value("follower", std::string{}); !npcName.empty()) {
                 if (auto* npc = Resolve("npc:" + npcName); npc && npc->As<RE::TESNPC>()) {
                     auto placed = p->PlaceObjectAtMe(npc->As<RE::TESBoundObject>(), true);
                     if (placed) Console("setplayerteammate 1", placed.get());
