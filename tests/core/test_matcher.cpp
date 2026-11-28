@@ -38,13 +38,46 @@ TEST_CASE("vocabulary: short forms, aliases, exclusions, clashes, bias phrases")
     CHECK(std::ranges::find(bias, "fus ro dah") != bias.end());
     CHECK(std::ranges::find(bias, "steel sword") != bias.end());
 
-    // Same name on two kinds is reported as a clash.
+    // Same name on two kinds one phrase could reach is reported as a clash.
     Vocabulary c;
     c.Add(E(EntryKind::Spell, "Oakflesh", 1));
     c.Add(E(EntryKind::Power, "Oakflesh", 2));
     c.Finalize({}, {});
     REQUIRE(c.Clashes().size() == 1);
     CHECK(c.Clashes()[0].spoken == "oakflesh");
+
+    // A spell (said bare) and a potion effect (said after "drink") never compete.
+    Vocabulary w;
+    w.Add(E(EntryKind::Spell, "Waterwalking", 3));
+    w.Add(E(EntryKind::Effect, "Waterwalking", 4));
+    w.Finalize({}, {});
+    CHECK(w.Clashes().empty());
+
+    // Trailing brackets give a short form: "Waterskin (Full)" -> "waterskin".
+    CHECK(Vocabulary::ShortForms("Waterskin (Full)") == std::vector<std::string>{ "waterskin" });
+    CHECK(Vocabulary::ShortForms("Ash Shell [Apoc]") == std::vector<std::string>{ "ash shell" });
+}
+
+TEST_CASE("matcher: drink and eat take potions and food-flagged drinks")
+{
+    Vocabulary v;
+    v.Add(E(EntryKind::Food, "Waterskin (Full)", 0x801));
+    v.Add(E(EntryKind::Food, "Nord Mead", 0x34C5E));
+    v.Add(E(EntryKind::Potion, "Potion of Minor Healing", 0x39BE4));
+    v.Finalize({}, {});
+    auto r = M(v, "drink waterskin");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::DrinkPotion);
+    CHECK(Target(r) == "Waterskin (Full)");
+    r = M(v, "eat waterskin");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::Eat);
+    r = M(v, "drink nord mead");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Nord Mead");
+    r = M(v, "eat potion of minor healing");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Potion of Minor Healing");
 }
 
 TEST_CASE("matcher: bare spell names and hands")

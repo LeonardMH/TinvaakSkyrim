@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <unordered_map>
 
+#include "core/grammar/patterns.h"
 #include "core/text/normalize.h"
 
 namespace tvk {
@@ -55,9 +56,11 @@ bool SlotAccepts(SlotKind slot, EntryKind kind) noexcept
         return kind == EntryKind::Weapon || kind == EntryKind::Shield || kind == EntryKind::Ammo ||
                kind == EntryKind::Torch || kind == EntryKind::Armor;
     case SlotKind::Scroll: return kind == EntryKind::Scroll;
-    case SlotKind::Potion: return kind == EntryKind::Potion;
+    // Drink and eat both take potions and food: mods and vanilla flag drinks (ale, mead, a
+    // survival mod's waterskin) as food.
+    case SlotKind::Potion: return kind == EntryKind::Potion || kind == EntryKind::Food;
     case SlotKind::Effect: return kind == EntryKind::Effect;
-    case SlotKind::Food: return kind == EntryKind::Food;
+    case SlotKind::Food: return kind == EntryKind::Food || kind == EntryKind::Potion;
     case SlotKind::Poison: return kind == EntryKind::Poison;
     case SlotKind::Outfit: return kind == EntryKind::Outfit;
     case SlotKind::Recital: return kind == EntryKind::Recital;
@@ -90,8 +93,54 @@ std::vector<std::string> Vocabulary::ShortForms(std::string_view display)
             }
         }
     }
+    // "Waterskin (Full)" or "Spell Name [Pack]" -> "waterskin", "spell name"
+    if (!display.empty() && (display.back() == ')' || display.back() == ']')) {
+        const char open = display.back() == ')' ? '(' : '[';
+        if (auto start = display.rfind(open); start != std::string_view::npos && start > 0) {
+            auto rest = text::Normalize(display.substr(0, start));
+            if (!rest.empty() && std::ranges::find(out, rest) == out.end()) {
+                out.push_back(rest);
+            }
+        }
+    }
     return out;
 }
+
+namespace {
+
+// The command words that can come before an entry's name (none, for a bare name), from the
+// grammar. Two entries with the same spoken form only clash if they share one: a spell said bare
+// and a potion effect said after "drink" never compete.
+std::set<std::vector<Word>> Leads(EntryKind kind)
+{
+    std::set<std::vector<Word>> leads;
+    for (const auto& p : Patterns()) {
+        std::vector<Word> lead;
+        for (const auto& el : p.elements) {
+            if (el.type == Element::Type::Word) {
+                lead.push_back(el.word);
+                continue;
+            }
+            if (el.type == Element::Type::Slot && SlotAccepts(el.slot, kind)) leads.insert(lead);
+            break;
+        }
+    }
+    return leads;
+}
+
+bool CanCompete(EntryKind a, EntryKind b)
+{
+    static const auto table = [] {
+        std::array<std::set<std::vector<Word>>, static_cast<std::size_t>(EntryKind::Count)> t;
+        for (std::size_t k = 0; k < t.size(); ++k) t[k] = Leads(static_cast<EntryKind>(k));
+        return t;
+    }();
+    const auto& la = table[static_cast<std::size_t>(a)];
+    const auto& lb = table[static_cast<std::size_t>(b)];
+    return std::ranges::any_of(la, [&](const auto& lead) { return lb.contains(lead); });
+}
+
+}  // namespace
 
 std::string Vocabulary::DovahzulSoundAlike(std::string_view normalizedWords)
 {
@@ -207,10 +256,16 @@ void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>
         }
     }
 
-    // Clashes: the same spoken form on more than one entry.
+    // Clashes: the same spoken form on more than one entry that one phrase could reach.
     clashes_.clear();
     for (auto& [form, owners] : fullForms) {
-        if (owners.size() > 1) {
+        bool compete = false;
+        for (std::size_t i = 0; i < owners.size() && !compete; ++i) {
+            for (std::size_t j = i + 1; j < owners.size() && !compete; ++j) {
+                compete = CanCompete(entries_[owners[i]].kind, entries_[owners[j]].kind);
+            }
+        }
+        if (compete) {
             clashes_.push_back({ form, owners });
         }
     }
