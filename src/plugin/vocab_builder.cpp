@@ -22,11 +22,9 @@ template <class F>
 void ForEachKnownSpell(RE::PlayerCharacter* p, F&& fn)
 {
     std::set<RE::SpellItem*> seen;
-    if (auto* base = p->GetActorBase()) {
-        if (auto* list = base->GetSpellList(); list && list->spells) {
-            for (std::uint32_t i = 0; i < list->numSpells; ++i) {
-                if (list->spells[i] && seen.insert(list->spells[i]).second) fn(list->spells[i]);
-            }
+    if (auto* list = BaseSpellList(p); list && list->spells) {
+        for (std::uint32_t i = 0; i < list->numSpells; ++i) {
+            if (list->spells[i] && seen.insert(list->spells[i]).second) fn(list->spells[i]);
         }
     }
     for (auto* s : p->GetActorRuntimeData().addedSpells) {
@@ -37,8 +35,7 @@ void ForEachKnownSpell(RE::PlayerCharacter* p, F&& fn)
 template <class F>
 void ForEachKnownShout(RE::PlayerCharacter* p, F&& fn)
 {
-    auto* base = p->GetActorBase();
-    auto* list = base ? base->GetSpellList() : nullptr;
+    auto* list = BaseSpellList(p);
     if (!list || !list->shouts) return;
     for (std::uint32_t i = 0; i < list->numShouts; ++i) {
         if (list->shouts[i]) fn(list->shouts[i]);

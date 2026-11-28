@@ -23,6 +23,12 @@ RE::TESForm* Lookup(const FormRef& ref)
 
 RE::PlayerCharacter* Player() { return RE::PlayerCharacter::GetSingleton(); }
 
+const RE::TESSpellList::SpellData* BaseSpellList(RE::Actor* actor)
+{
+    auto* base = actor ? actor->GetActorBase() : nullptr;
+    return base ? base->actorEffects : nullptr;
+}
+
 std::string NameOf(const RE::TESForm* form)
 {
     if (!form) return {};

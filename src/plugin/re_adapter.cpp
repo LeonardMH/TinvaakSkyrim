@@ -230,8 +230,7 @@ bool GameAdapter::PlayerKnows(const FormRef& ref)
         return p->HasSpell(spell);
     }
     if (auto* shout = form->As<RE::TESShout>()) {
-        auto* base = p->GetActorBase();
-        auto* list = base ? base->GetSpellList() : nullptr;
+        auto* list = BaseSpellList(p);
         if (!list || !list->shouts) return false;
         for (std::uint32_t i = 0; i < list->numShouts; ++i) {
             if (list->shouts[i] == shout) return true;

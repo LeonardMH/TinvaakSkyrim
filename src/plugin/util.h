@@ -18,6 +18,9 @@ template <class T>
 }
 
 [[nodiscard]] RE::PlayerCharacter* Player();
+// The actor base's own spells and shouts, or null. Never use TESNPC::GetSpellList(): it creates
+// the list when the base has none, changing engine data from what should be a read.
+[[nodiscard]] const RE::TESSpellList::SpellData* BaseSpellList(RE::Actor* actor);
 [[nodiscard]] std::string NameOf(const RE::TESForm* form);
 
 [[nodiscard]] RE::BGSEquipSlot* RightHandSlot();
@@ -31,6 +34,7 @@ template <class T>
 
 // Runs fn on the game thread (SKSE task interface). Exceptions are caught and logged.
 void RunOnGameThread(std::function<void()> fn);
+
 
 // Copy fingerprint of an inventory copy: custom name, enchantment, temper.
 [[nodiscard]] std::string Fingerprint(RE::TESBoundObject* object, RE::ExtraDataList* extra);
