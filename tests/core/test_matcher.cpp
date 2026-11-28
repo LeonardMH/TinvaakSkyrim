@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include <doctest/doctest.h>
 
+#include <chrono>
+
 #include "core/match/matcher.h"
 #include "sample_vocab.h"
 
@@ -56,6 +58,88 @@ TEST_CASE("vocabulary: short forms, aliases, exclusions, clashes, bias phrases")
     // Trailing brackets give a short form: "Waterskin (Full)" -> "waterskin".
     CHECK(Vocabulary::ShortForms("Waterskin (Full)") == std::vector<std::string>{ "waterskin" });
     CHECK(Vocabulary::ShortForms("Ash Shell [Apoc]") == std::vector<std::string>{ "ash shell" });
+}
+
+TEST_CASE("matcher: leading words of a name after a command word; on self by default")
+{
+    Vocabulary v;
+    v.Add(E(EntryKind::Spell, "Ebonyflesh on Self", 0x801));
+    v.Add(E(EntryKind::Spell, "Ebonyflesh on Target", 0x802));
+    v.Add(E(EntryKind::Spell, "Frostbite on Target", 0x803));
+    v.Add(E(EntryKind::Spell, "Lesser Ward", 0x804));
+    v.Add(E(EntryKind::Spell, "Lesser Fireball", 0x805));
+    v.Add(E(EntryKind::Spell, "Healing", 0x806));
+    v.Add(E(EntryKind::Spell, "Healing Hands", 0x807));
+    v.Add(E(EntryKind::Weapon, "Iron Dagger", 0x808));
+    VocabEntry lydia = E(EntryKind::Follower, "Lydia", 0x809);
+    lydia.key = "follower:skyrim.esm|0x000809";
+    v.Add(lydia);
+    v.Finalize({}, {});
+
+    // What Michael said in Ultra: "Cast Ebonyflesh" means the self version.
+    auto r = M(v, "cast ebonyflesh");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastSpell);
+    CHECK(Target(r) == "Ebonyflesh on Self");
+    r = M(v, "cast ebony flesh on both");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Ebonyflesh on Self");
+    CHECK(r.command->hand == Hand::Both);
+    r = M(v, "equip ebonyflesh left");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Ebonyflesh on Self");
+    r = M(v, "equip ebonyflesh dual");  // "dual" is one of the forms of "both"
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Ebonyflesh on Self");
+    CHECK(r.command->hand == Hand::Both);
+
+    // Saying the ending picks it; casting on a follower means the target version.
+    CHECK(Target(M(v, "cast ebonyflesh on target")) == "Ebonyflesh on Target");
+    r = M(v, "cast ebonyflesh on lydia");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastOnFollower);
+    CHECK(Target(r) == "Ebonyflesh on Target");
+    // With only one version, the leading words mean that one.
+    CHECK(Target(M(v, "cast frostbite")) == "Frostbite on Target");
+
+    // A whole name beats another name's leading words.
+    CHECK(Target(M(v, "cast healing")) == "Healing");
+    // Two names that start the same way: no guess.
+    CHECK_FALSE(M(v, "cast lesser").accepted);
+    // A bare word needs the whole name, so chatter doesn't equip things.
+    CHECK_FALSE(M(v, "ebonyflesh").accepted);
+    CHECK_FALSE(M(v, "iron").accepted);
+}
+
+TEST_CASE("matcher: stays fast with a full modded vocabulary")
+{
+    // About the size of Michael's LoreRim character (505 entries), most with two or three words.
+    Vocabulary v;
+    const char* first[] = { "Ebony", "Iron", "Stone", "Oak", "Frost", "Fire", "Shock", "Lesser", "Greater", "Steel",
+                            "Glass", "Daedric", "Elven", "Dwarven", "Orcish", "Leather", "Hide", "Scaled", "Minor", "Major" };
+    const char* second[] = { "Flesh", "Ward", "Bolt", "Cloak", "Rune", "Sword", "Dagger", "Shield", "Bow", "Armor",
+                             "Helmet", "Boots", "Gauntlets", "Potion", "Spike", "Storm", "Blade", "Mace", "Axe", "Hammer",
+                             "Arrow", "Ring", "Necklace", "Spear", "Staff" };
+    const char* third[] = { "", " on Self", " on Target" };
+    std::uint32_t id = 0x1000;
+    for (const auto* a : first) {
+        for (const auto* b : second) {
+            const auto name = std::string(a) + " " + b + third[id % 3];
+            v.Add(E(id % 2 ? EntryKind::Spell : EntryKind::Weapon, name, id));
+            ++id;
+        }
+    }
+    v.Finalize({}, {});
+    REQUIRE(v.Entries().size() == 500);
+    const auto start = std::chrono::steady_clock::now();
+    for (const char* said : { "cast ebony flesh on self both", "equip steel sword left", "cast frost bolt",
+                              "had been flesh on himself both", "what are you doing tonight" }) {
+        (void)M(v, said);
+    }
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count() / 5.0;
+    MESSAGE("average match time with 500 entries: " << ms << " ms");
+    CHECK(ms < 250.0);
+    CHECK(Target(M(v, "equip steel sword left")) == "Steel Sword");  // a weapon in this data
 }
 
 TEST_CASE("matcher: drink and eat take potions and food-flagged drinks")

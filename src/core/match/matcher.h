@@ -44,6 +44,7 @@ struct Candidate {
     int priority = 0;
     std::size_t hypothesis = 0;
     std::string matchedForm;  // spoken form of the main slot value, or the command words
+    bool partialName = false; // the main slot value matched only its name's leading words
 };
 
 struct MatchResult {

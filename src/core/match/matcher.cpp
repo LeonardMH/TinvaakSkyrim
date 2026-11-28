@@ -31,10 +31,15 @@ bool IsLeadingFiller(std::string_view w)
 }
 bool IsTrailingFiller(std::string_view w) { return w == "please" || w == "now"; }
 
+// A name's leading words alone score this much of a full match, so the whole name wins a tie
+// and a partial never counts as an exact transcript.
+constexpr double kPartialFactor = 0.9;
+
 struct SlotHit {
     std::size_t entry;
     double score;
-    std::size_t form;
+    std::size_t form;      // index into spoken, or into partials when partial
+    bool partial = false;
 };
 
 struct WordHit {
@@ -77,37 +82,49 @@ public:
         return best;
     }
 
-    // Top entries for a slot on tokens [b, e).
-    const std::vector<SlotHit>& SlotHits(SlotKind slot, std::size_t b, std::size_t e)
+    // Top entries for a slot on tokens [b, e). With partial, a name's leading words count too
+    // (only after a command word: "cast ebonyflesh", never a bare "iron"). Of a pair of names
+    // that differ only in "on self" / "on target", the leading words mean the self one, or the
+    // target one when preferTarget (casting on a follower).
+    const std::vector<SlotHit>& SlotHits(SlotKind slot, std::size_t b, std::size_t e, bool partial = false,
+                                         bool preferTarget = false)
     {
-        const auto key = (static_cast<std::size_t>(slot) << 16) | (b << 8) | e;
+        const auto key = (static_cast<std::size_t>(partial) << 25) | (static_cast<std::size_t>(preferTarget) << 24) |
+                         (static_cast<std::size_t>(slot) << 16) | (b << 8) | e;
         if (auto it = slot_cache_.find(key); it != slot_cache_.end()) {
             return it->second;
         }
         const auto heard = match::MakePhrase(tokens_, b, e);
+        auto comparable = [&](const match::Phrase& cand) {
+            const auto a = heard.joined.size();
+            const auto c = cand.joined.size();
+            const auto longer = std::max(a, c);
+            const auto diff = a > c ? a - c : c - a;
+            return diff <= std::max<std::size_t>(3, longer / 2);  // else too different to be the same name
+        };
         std::vector<SlotHit> hits;
         for (auto idx : vocab_.ForSlot(slot)) {
             const auto& entry = vocab_.Entries()[idx];
-            double best = 0.0;
-            std::size_t bestForm = 0;
+            SlotHit hit{ idx, 0.0, 0, false };
             for (std::size_t f = 0; f < entry.phrases.size(); ++f) {
-                const auto& cand = entry.phrases[f];
-                const auto a = heard.joined.size();
-                const auto c = cand.joined.size();
-                const auto longer = std::max(a, c);
-                const auto diff = a > c ? a - c : c - a;
-                if (diff > std::max<std::size_t>(3, longer / 2)) {
-                    continue;  // lengths too different to be the same name
-                }
-                const double s = match::PhraseSimilarity(heard, cand);
-                if (s > best) {
-                    best = s;
-                    bestForm = f;
+                if (!comparable(entry.phrases[f])) continue;
+                const double s = match::PhraseSimilarity(heard, entry.phrases[f]);
+                if (s > hit.score) hit = { idx, s, f, false };
+            }
+            if (partial) {
+                for (std::size_t f = 0; f < entry.partials.size(); ++f) {
+                    const auto& cand = entry.partials[f].phrase;
+                    if (!comparable(cand)) continue;
+                    const double s = kPartialFactor * match::PhraseSimilarity(heard, cand);
+                    if (s > hit.score) hit = { idx, s, f, true };
                 }
             }
-            if (best >= kSlotMin) {
-                hits.push_back({ idx, best, bestForm });
+            if (hit.score >= kSlotMin) {
+                hits.push_back(hit);
             }
+        }
+        if (partial) {
+            DropPairedPartials(hits, preferTarget ? NameQualifier::Target : NameQualifier::Self);
         }
         std::ranges::sort(hits, [](const SlotHit& x, const SlotHit& y) { return x.score > y.score; });
         if (hits.size() > kSlotTopK) {
@@ -117,6 +134,25 @@ public:
     }
 
 private:
+    // "cast ebonyflesh" reaches both "Ebonyflesh on Self" and "Ebonyflesh on Target" through the
+    // same leading words. Keep the preferred one of such a pair; other names that share the
+    // leading words stay, and leave the matcher no margin (a real ambiguity).
+    void DropPairedPartials(std::vector<SlotHit>& hits, NameQualifier preferred) const
+    {
+        const auto other = preferred == NameQualifier::Self ? NameQualifier::Target : NameQualifier::Self;
+        auto partialOf = [&](const SlotHit& h) -> const PartialForm* {
+            return h.partial ? &vocab_.Entries()[h.entry].partials[h.form] : nullptr;
+        };
+        std::erase_if(hits, [&](const SlotHit& h) {
+            const auto* p = partialOf(h);
+            if (!p || p->qualifier != other) return false;
+            return std::ranges::any_of(hits, [&](const SlotHit& g) {
+                const auto* q = partialOf(g);
+                return q && q->qualifier == preferred && q->group == p->group;
+            });
+        });
+    }
+
     const std::vector<std::string>& tokens_;
     const Vocabulary& vocab_;
     const CommandWords& words_;
@@ -131,6 +167,7 @@ struct Partial {
     double weight = 0.0;    // sum of tokens
     Command command;
     std::string matchedForm;
+    bool partialName = false;
 };
 
 class PatternSearch {
@@ -165,6 +202,7 @@ private:
                 c.priority = pattern_.priority;
                 c.hypothesis = hypothesis_;
                 c.matchedForm = acc.matchedForm;
+                c.partialName = acc.partialName;
                 out_.push_back(std::move(c));
             }
             return;
@@ -215,8 +253,11 @@ private:
         }
         case Element::Type::Slot: {
             const auto maxEnd = std::min(n, pos + scorer_.MaxSlotSpan());
+            // Leading words of a name only after something else was said ("cast ebonyflesh").
+            const bool partial = acc.weight > 0.0;
+            const bool preferTarget = pattern_.kind == CommandKind::CastOnFollower && el.slot == SlotKind::Spell;
             for (std::size_t end = pos + 1; end <= maxEnd; ++end) {
-                for (const auto& hit : scorer_.SlotHits(el.slot, pos, end)) {
+                for (const auto& hit : scorer_.SlotHits(el.slot, pos, end, partial, preferTarget)) {
                     const auto& entry = vocab_.Entries()[hit.entry];
                     Partial next = acc;
                     const auto len = static_cast<double>(end - pos);
@@ -226,7 +267,8 @@ private:
                         next.command.follower = entry;
                     } else {
                         next.command.target = entry;
-                        next.matchedForm = entry.spoken[hit.form];
+                        next.matchedForm = hit.partial ? entry.partials[hit.form].group : entry.spoken[hit.form];
+                        next.partialName = hit.partial;
                     }
                     Step(elem + 1, end, next);
                 }
@@ -379,11 +421,13 @@ MatchResult Match(const std::vector<Hypothesis>& hypotheses, const Vocabulary& v
     }
     const auto& best = candidates.front();
     // Runner-up: the best different command, ignoring exact ties on the same spoken form
-    // (a name clash, already settled by clash order).
+    // (a name clash, already settled by clash order). Two names reached through the same leading
+    // words are no clash but a real ambiguity ("cast ebony" with Ebonyflesh and Ebony Blade).
     const Candidate* runnerUp = nullptr;
     for (std::size_t i = 1; i < candidates.size(); ++i) {
         const auto& c = candidates[i];
-        const bool clashTie = std::abs(c.score - best.score) < 1e-9 && c.matchedForm == best.matchedForm;
+        const bool clashTie = std::abs(c.score - best.score) < 1e-9 && c.matchedForm == best.matchedForm &&
+                              !(best.partialName && c.partialName);
         if (!clashTie) {
             runnerUp = &c;
             break;

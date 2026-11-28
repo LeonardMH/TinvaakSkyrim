@@ -40,6 +40,18 @@ enum class EntryKind : std::uint8_t {
 [[nodiscard]] std::string_view ToString(EntryKind kind) noexcept;
 [[nodiscard]] std::optional<EntryKind> EntryKindFromString(std::string_view s) noexcept;
 
+// What a name's trailing words say about its target, for names that come in pairs
+// ("Ebonyflesh on Self" / "Ebonyflesh on Target").
+enum class NameQualifier : std::uint8_t { None, Self, Target };
+
+// A name's leading words, which work after a command word: "cast ebonyflesh" for
+// "Ebonyflesh on Self", "drink waterskin" for "Waterskin Full".
+struct PartialForm {
+    match::Phrase phrase;
+    std::string group;                            // the leading words, normalized
+    NameQualifier qualifier = NameQualifier::None;  // from the words left off
+};
+
 struct VocabEntry {
     EntryKind kind = EntryKind::Spell;
     std::string key;      // stable identity: form key, "outfit:<id>", "recital:<id>", "effect:<id>", "follower:<form key>"
@@ -53,6 +65,7 @@ struct VocabEntry {
     // Filled in by Vocabulary::Finalize.
     std::vector<std::string> spoken;              // all normalized spoken forms
     std::vector<match::Phrase> phrases;           // prepared forms, parallel to spoken
+    std::vector<PartialForm> partials;            // leading words of the display name
 };
 
 // A spoken form shared by entries of different kinds (resolved by clash order) or of the same kind.
@@ -85,6 +98,8 @@ public:
 
     // Short form rule, exposed for tests: the text after a colon, or without a bracketed pack prefix.
     [[nodiscard]] static std::vector<std::string> ShortForms(std::string_view display);
+    // "on self" / "self" -> Self; "on target", "target", "on other(s)" -> Target.
+    [[nodiscard]] static NameQualifier QualifierOf(std::string_view normalizedWords);
     // English spellings of Dovahzul words as people (and recognizers) write them: "viik" -> "veek",
     // "dah" -> "da", "haal" -> "hal". Empty when nothing changes.
     [[nodiscard]] static std::string DovahzulSoundAlike(std::string_view normalizedWords);

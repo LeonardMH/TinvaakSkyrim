@@ -106,6 +106,15 @@ std::vector<std::string> Vocabulary::ShortForms(std::string_view display)
     return out;
 }
 
+NameQualifier Vocabulary::QualifierOf(std::string_view w)
+{
+    if (w == "on self" || w == "self" || w == "on yourself") return NameQualifier::Self;
+    if (w == "on target" || w == "target" || w == "on other" || w == "other" || w == "on others" || w == "others") {
+        return NameQualifier::Target;
+    }
+    return NameQualifier::None;
+}
+
 namespace {
 
 // The command words that can come before an entry's name (none, for a bare name), from the
@@ -279,6 +288,22 @@ void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>
         e.phrases.clear();
         for (const auto& s : e.spoken) {
             e.phrases.push_back(match::MakePhrase(s));
+        }
+        // Leading words of the display name ("ebonyflesh", "ebonyflesh on" for "Ebonyflesh on
+        // Self"), each ending on a word that carries meaning.
+        e.partials.clear();
+        if (e.kind != EntryKind::Dovahzul && !e.spoken.empty()) {
+            const auto words = text::SplitWords(e.spoken.front());
+            for (std::size_t k = 1; k < words.size(); ++k) {
+                const auto& last = words[k - 1];
+                if (last == "of" || last == "the" || last == "a" || last == "an" || last == "and") continue;
+                PartialForm p;
+                p.phrase = match::MakePhrase(words, 0, k);
+                if (p.phrase.joined.size() < 3) continue;
+                p.group = p.phrase.text;
+                p.qualifier = QualifierOf(text::JoinWords(words, k, words.size()));
+                e.partials.push_back(std::move(p));
+            }
         }
         for (std::size_t s = 0; s < bySlot_.size(); ++s) {
             if (SlotAccepts(static_cast<SlotKind>(s), e.kind)) {
