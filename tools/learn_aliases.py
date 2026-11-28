@@ -33,7 +33,8 @@ DEFAULT_COMMAND_WORDS = [
     "apply", "wear", "put on", "end", "dispel", "halt", "clear hands", "empty hands", "begin recital", "seal recital",
     "save outfit", "previous outfit", "tinvaak rest", "tinvaak listen", "torch",
 ]
-# Common English words: one of these alone would fire in ordinary talk.
+# Common English words: one of these alone would fire in ordinary talk. Kept in step with
+# kCommon in src/core/vocab/alias_rules.cpp.
 COMMON = set("""
 a about above after again against all almost alone along already also always am among an and another any anyone
 anything are around as ask at away back bad be because been before behind being below best better between big black
@@ -49,7 +50,7 @@ seem self set she short should show side since six small so some something soon 
 sure take talk tell ten than that the their them then there these they thing think this those though three through
 time to today together told too took tour town tree troubled true try turn two under until up upon us use very
 wait walk wall want war was watch water way we well went were west what when where which while white who whole why
-will wind with without word work world would yeah year yes yet you young your
+will wind with without word work world would yeah year yes yet you young your yours yourself zero zone
 """.split())
 
 
