@@ -85,6 +85,9 @@ public:
 
     // Short form rule, exposed for tests: the text after a colon, or without a bracketed pack prefix.
     [[nodiscard]] static std::vector<std::string> ShortForms(std::string_view display);
+    // English spellings of Dovahzul words as people (and recognizers) write them: "viik" -> "veek",
+    // "dah" -> "da", "haal" -> "hal". Empty when nothing changes.
+    [[nodiscard]] static std::string DovahzulSoundAlike(std::string_view normalizedWords);
 
 private:
     std::vector<VocabEntry> entries_;

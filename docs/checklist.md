@@ -1,0 +1,71 @@
+# Checklist for Michael: M0–M2 one-shot build
+
+Automation covered what it can see: unit tests, the recognition harness on synthetic voices, and the in-game suites in the Tinvaak Dev profile (results in `docs/spikes.md`). These are the things only you can check: your voice, how it looks and feels, a gamepad, and your full list. Each item says what "pass" looks like. Note anything odd with the time it happened; the Log page and `Documents\My Games\Skyrim Special Edition\SKSE\Tinvaak.log` show what was heard.
+
+**Setup**
+
+- Run Skyrim through MO2 with the **Tinvaak Dev** profile. The SKSE Menu Framework key in this profile is **F1**; Tinvaak is a section there.
+- Close MO2 before asking me to run the automated tests again (the runner refuses to start while it is open).
+
+## 1. Your voice: the real S1 bake-off (about 15 minutes)
+
+From a terminal in the repo:
+
+```powershell
+build\windows\x64\releasedbg\TinvaakListener.exe --models models --record tests\harness\synthetic.json recordings\michael
+```
+
+It shows each phrase (about 190); say it, pause, and it moves on. Use your normal headset (the G733), in a normal room. Then:
+
+```powershell
+build\windows\x64\releasedbg\TinvaakListener.exe --models models --harness recordings\michael\manifest.json --model sherpa-onnx-zipformer-small-en-2023-06-26
+```
+
+**Pass:** at least 95% correct and at most 1 false trigger. Send me the printed table (and `recordings\michael\results\manifest.json` if you can). The recordings stay on your PC; `recordings\` is not in git.
+
+## 2. Thirty minutes of open-mic play (Tinvaak Dev)
+
+Play normally with voice: equip, cast, shout, drink, wear outfits, run a recital. Talk, have music or a video call on, let game audio play.
+
+**Pass:** at least 95% of the commands you meant work first try; at most one command fires that you didn't say. Check the Log page for anything it rejected.
+
+## 3. Animations and feel
+
+- "Cast Oakflesh" with weapons sheathed, then readied, then "Cast Stoneflesh left". **Pass:** the normal casting animation plays from that hand, and your previous hands come back afterwards.
+- "Fus", "Fus Ro", "Fus Ro Dah". **Pass:** the shout animation and the right strength each time; the voice cooldown shows on the compass.
+- "Hold Flames right", wait, "Release"; then "Hold Flames both". **Pass:** a continuous flame stream that stops on release or when magicka runs out.
+
+## 4. Gamepad
+
+Plug in a controller. Shout and native-cast by voice while using it. Bind push-to-talk to a controller button (General page, Bind), switch to Push-to-talk, hold the button and speak.
+
+**Pass:** the same results as with keyboard and mouse; push-to-talk only hears you while the button is held.
+
+## 5. HUD and menus
+
+- The result line (top right) and the listening dot. **Pass:** readable, fades after 2 s, says Muted, Paused or Push-to-talk when it should.
+- Open every Tinvaak page under F1: General, Vocabulary, Command words, Recitals, Outfits, Followers, Balance, Log. **Pass:** nothing broken or unreadable. Try Teach on a spell name and check that it shows up as an alias.
+
+## 6. Your own recitals and outfits
+
+Make the buff recital and the water recital you actually use ("Begin recital", cast or drink, "Seal recital as …"), and two outfits ("Save outfit as …").
+
+**Pass:** each runs from its name. Make a save, reload, run them again, and say "End <recital>": it removes only what the recital applied.
+
+## 7. Followers
+
+In Tinvaak Dev the fixture's follower (Lydia) is there; in a real game, any follower. Say "Cast Heal Other on <name>" while she is hurt and not in front of you.
+
+**Pass:** she is healed without aiming. "Cast Fireball on <name>" is refused.
+
+## 8. Optional: your full list (Ultra)
+
+Only if you want to. Enable `Tinvaak (dev)` in Ultra yourself; I never touch Ultra.
+
+- Quick casts and native casts under Requiem and Ordinator: compare the magicka cost and skill XP of a voice cast and a hand cast of the same spell (this is the half of S6 automation can't reach).
+- Ordinator's Vancian Magic, if you use it: voice quick casts are not counted (a known gap).
+- "Cast Heal Other on <SFF follower>".
+
+## 9. Windows Defender
+
+**Pass:** no warning when the listener first starts. If Defender complains, tell me exactly what it said.

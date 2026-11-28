@@ -93,6 +93,26 @@ std::vector<std::string> Vocabulary::ShortForms(std::string_view display)
     return out;
 }
 
+std::string Vocabulary::DovahzulSoundAlike(std::string_view normalizedWords)
+{
+    std::string out;
+    for (const auto& w : text::SplitWords(normalizedWords)) {
+        std::string v;
+        for (std::size_t i = 0; i < w.size(); ++i) {
+            const char c = w[i];
+            const char next = i + 1 < w.size() ? w[i + 1] : ' ';
+            if (c == 'i' && next == 'i') { v += "ee"; ++i; continue; }
+            if (c == 'a' && next == 'a') { v += 'a'; ++i; continue; }
+            if (c == 'u' && next == 'u') { v += "oo"; ++i; continue; }
+            if (c == 'h' && i + 1 == w.size() && i > 0 && std::string_view("aeiou").find(w[i - 1]) != std::string_view::npos) continue;
+            v += c;
+        }
+        if (!out.empty()) out += ' ';
+        out += v;
+    }
+    return out == normalizedWords ? std::string{} : out;
+}
+
 void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>& excludedKeys)
 {
     // Drop exclusions and merge duplicates (same kind and same normalized display name).
@@ -135,6 +155,9 @@ void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>
         }
         for (const auto& f : e.extraForms) {
             add(text::Normalize(f));
+            if (e.kind == EntryKind::Dovahzul) {
+                add(DovahzulSoundAlike(text::Normalize(f)));
+            }
         }
         if (auto it = aliases.find(e.key); it != aliases.end()) {
             for (const auto& a : it->second) {

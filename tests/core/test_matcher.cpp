@@ -322,3 +322,15 @@ TEST_CASE("matcher: leading and trailing filler words are skipped with a small p
     REQUIRE(r.accepted);
     CHECK(r.command->kind == CommandKind::UnequipItem);
 }
+
+TEST_CASE("vocabulary: Dovahzul sound-alikes")
+{
+    CHECK(Vocabulary::DovahzulSoundAlike("zun haal viik") == "zun hal veek");
+    CHECK(Vocabulary::DovahzulSoundAlike("fus ro dah") == "fus ro da");
+    CHECK(Vocabulary::DovahzulSoundAlike("feim zii gron") == "feim zee gron");
+    CHECK(Vocabulary::DovahzulSoundAlike("fus").empty());
+    auto v = SampleVocabulary();
+    auto r = M(v, "fus ro da");
+    REQUIRE(r.accepted);
+    CHECK(r.command->target->words == 3);
+}
