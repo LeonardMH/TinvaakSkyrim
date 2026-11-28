@@ -11,11 +11,73 @@ namespace tvk::plugin::Hud {
 namespace {
 
 std::atomic<bool> g_overlay{ false };
+std::atomic<double> g_previewUntil{ 0.0 };
 SKSEMenuFramework::Model::HudElement* g_element = nullptr;
+
+constexpr const char* kSampleLine = "Equipped Flames (right)";
+constexpr float kFallbackFontSize = 13.0f;
 
 ImGuiMCP::ImU32 Rgba(int r, int g, int b, float a)
 {
     return IM_COL32(r, g, b, static_cast<int>(std::clamp(a, 0.0f, 1.0f) * 255.0f));
+}
+
+// The menu font at an element's scale. Without a font (never seen) text is drawn unscaled.
+struct Text {
+    ImGuiMCP::ImFont* font = nullptr;
+    float size = kFallbackFontSize;
+};
+
+Text TextAt(float scale)
+{
+    Text t;
+    t.font = ImGuiMCP::GetFont();
+    t.size = (t.font ? ImGuiMCP::GetFontSize() : kFallbackFontSize) * scale;
+    return t;
+}
+
+float Width(const Text& t, const char* s)
+{
+    if (!t.font) return static_cast<float>(std::strlen(s)) * 0.55f * t.size;
+    return ImGuiMCP::ImFontManger::CalcTextSizeA(t.font, t.size, std::numeric_limits<float>::max(), 0.0f, s, nullptr, nullptr).x;
+}
+
+void Draw(ImGuiMCP::ImDrawList* draw, const Text& t, float x, float y, ImGuiMCP::ImU32 color, const char* s)
+{
+    if (t.font) {
+        ImGuiMCP::ImDrawListManager::AddText(draw, t.font, t.size, ImGuiMCP::ImVec2{ x, y }, color, s);
+    } else {
+        ImGuiMCP::ImDrawListManager::AddText(draw, ImGuiMCP::ImVec2{ x, y }, color, s);
+    }
+}
+
+// A dot and a word; the element's (x, y) is its top right corner.
+void DrawIndicator(ImGuiMCP::ImDrawList* draw, float w, float h, const HudElement& e, const char* label, ImGuiMCP::ImU32 dot)
+{
+    const Text t = TextAt(e.scale);
+    const float radius = 0.3f * t.size;
+    const float gap = 0.45f * t.size;
+    const float width = 2.0f * radius + gap + Width(t, label);
+    const float left = std::max(0.0f, w * e.x - width);
+    const float top = h * e.y;
+    ImGuiMCP::ImDrawListManager::AddCircleFilled(draw, ImGuiMCP::ImVec2{ left + radius, top + 0.5f * t.size }, radius, dot, 12);
+    Draw(draw, t, left + 2.0f * radius + gap, top, Rgba(230, 230, 230, 0.75f), label);
+}
+
+// The text on a dark backing; the element's (x, y) is the text's top right corner.
+void DrawLine(ImGuiMCP::ImDrawList* draw, float w, float h, const HudElement& e, const std::string& text, bool ok, float alpha)
+{
+    const Text t = TextAt(e.scale);
+    const float padX = 0.6f * t.size;
+    const float padY = 0.25f * t.size;
+    const float textW = Width(t, text.c_str());
+    const float x = std::max(padX, w * e.x - textW);
+    const float top = h * e.y;
+    ImGuiMCP::ImDrawListManager::AddRectFilled(draw, ImGuiMCP::ImVec2{ x - padX, top - padY },
+                                              ImGuiMCP::ImVec2{ x + textW + padX, top + t.size + padY },
+                                              Rgba(0, 0, 0, 0.45f * alpha), 0.3f * t.size, 0);
+    const auto color = ok ? Rgba(235, 225, 200, alpha) : Rgba(240, 150, 130, alpha);
+    Draw(draw, t, x, top, color, text.c_str());
 }
 
 void __stdcall Render()
@@ -27,10 +89,9 @@ void __stdcall Render()
     if (!io || !draw) return;
     const float w = io->DisplaySize.x;
     const float h = io->DisplaySize.y;
-    const float right = w * hud.x;
-    float y = h * hud.y;
+    const bool preview = SteadySeconds() < g_previewUntil.load();
 
-    if (hud.showIndicator && c.GetSettings().voiceEnabled) {
+    if (hud.indicator.show && (c.GetSettings().voiceEnabled || preview)) {
         const char* label = "Listening";
         ImGuiMCP::ImU32 dot = Rgba(80, 200, 120, 0.9f);
         if (c.Muted()) {
@@ -54,23 +115,16 @@ void __stdcall Render()
                 dot = Rgba(200, 80, 80, 0.9f);
             }
         }
-        const float textW = static_cast<float>(std::strlen(label)) * 7.0f;
-        const float x = right - textW - 14.0f;
-        ImGuiMCP::ImDrawListManager::AddCircleFilled(draw, ImGuiMCP::ImVec2{ x, y + 7.0f }, 4.0f, dot, 12);
-        ImGuiMCP::ImDrawListManager::AddText(draw, ImGuiMCP::ImVec2{ x + 10.0f, y }, Rgba(230, 230, 230, 0.75f), label);
-        y += 20.0f;
+        DrawIndicator(draw, w, h, hud.indicator, label, dot);
     }
-    if (hud.showLine) {
+    if (hud.line.show) {
         const auto state = c.Hud();
         const double age = SteadySeconds() - state.shownAt;
         if (!state.line.empty() && age < hud.fadeSec + 0.5) {
             const float alpha = age < hud.fadeSec ? 1.0f : static_cast<float>(1.0 - (age - hud.fadeSec) / 0.5);
-            const float textW = static_cast<float>(state.line.size()) * 7.5f;
-            const float x = right - textW;
-            ImGuiMCP::ImDrawListManager::AddRectFilled(draw, ImGuiMCP::ImVec2{ x - 8.0f, y - 3.0f },
-                                                      ImGuiMCP::ImVec2{ right + 6.0f, y + 18.0f }, Rgba(0, 0, 0, 0.45f * alpha), 4.0f, 0);
-            const auto color = state.ok ? Rgba(235, 225, 200, alpha) : Rgba(240, 150, 130, alpha);
-            ImGuiMCP::ImDrawListManager::AddText(draw, ImGuiMCP::ImVec2{ x, y }, color, state.line.c_str());
+            DrawLine(draw, w, h, hud.line, state.line, state.ok, alpha);
+        } else if (preview) {
+            DrawLine(draw, w, h, hud.line, kSampleLine, true, 1.0f);
         }
     }
 }
@@ -93,6 +147,8 @@ void Register()
 }
 
 bool UsingOverlay() { return g_overlay; }
+
+void Preview() { g_previewUntil = SteadySeconds() + 0.5; }
 
 void Show(const std::string& text, bool)
 {

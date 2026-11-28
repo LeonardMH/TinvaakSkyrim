@@ -92,9 +92,17 @@ TEST_CASE("settings: defaults, round trip, lenient load, clamping")
     s.lore.books = { F(0xED5D3) };
     s.followers.nicknames["follower:skyrim.esm|0x0A2C94"] = { "housecarl" };
     s.excluded = { "skyrim.esm|0x012FCD" };
+    s.hud.line = { false, 0.4f, 0.8f, 1.5f };
+    s.hud.fadeSec = 5.0f;
     nlohmann::json j = s;
     CHECK(j["schema"] == Settings::kSchema);
     auto back = j.get<Settings>();
+    CHECK_FALSE(back.hud.line.show);
+    CHECK(back.hud.line.x == doctest::Approx(0.4f));
+    CHECK(back.hud.line.y == doctest::Approx(0.8f));
+    CHECK(back.hud.line.scale == doctest::Approx(1.5f));
+    CHECK(back.hud.indicator.show);
+    CHECK(back.hud.fadeSec == doctest::Approx(5.0f));
     CHECK(back.mode == ListenMode::PushToTalk);
     CHECK(back.pushToTalk == s.pushToTalk);
     CHECK(back.words.Forms(Word::Cast) == std::vector<std::string>{ "invoke" });
@@ -107,12 +115,38 @@ TEST_CASE("settings: defaults, round trip, lenient load, clamping")
     auto p = partial.get<Settings>();
     CHECK(p.acceptThreshold == doctest::Approx(0.99f));
     CHECK(p.mode == ListenMode::OpenMic);
-    CHECK(p.hud.x == doctest::Approx(0.97f));
+    CHECK(p.hud.indicator.x == doctest::Approx(0.97f));
     CHECK(p.inferenceThreads == 8);
+
+    auto wild = nlohmann::json::parse(R"({ "schema": 2, "hud": { "indicator": { "scale": 10, "x": -1 }, "fadeSec": 0 } })");
+    auto w = wild.get<Settings>();
+    CHECK(w.hud.indicator.scale == doctest::Approx(3.0f));
+    CHECK(w.hud.indicator.x == doctest::Approx(0.0f));
+    CHECK(w.hud.fadeSec == doctest::Approx(0.5f));
 
     nlohmann::json old = nlohmann::json::object();
     CHECK(MigrateSettings(old) == 1);
     CHECK(old["schema"] == Settings::kSchema);
+}
+
+TEST_CASE("settings: schema 1 HUD (one shared position) becomes two elements")
+{
+    auto v1 = nlohmann::json::parse(
+        R"({ "schema": 1, "hud": { "showLine": false, "showIndicator": true, "x": 0.5, "y": 0.2, "fadeSec": 4 } })");
+    auto s = v1.get<Settings>();
+    CHECK(s.hud.indicator.show);
+    CHECK_FALSE(s.hud.line.show);
+    CHECK(s.hud.indicator.x == doctest::Approx(0.5f));
+    CHECK(s.hud.line.x == doctest::Approx(0.5f));
+    CHECK(s.hud.indicator.y == doctest::Approx(0.2f));
+    CHECK(s.hud.line.y > s.hud.indicator.y);  // still one row below, as schema 1 drew it
+    CHECK(s.hud.line.scale == doctest::Approx(1.0f));
+    CHECK(s.hud.fadeSec == doctest::Approx(4.0f));
+
+    nlohmann::json again = s;
+    CHECK(again["schema"] == 2);
+    CHECK_FALSE(again["hud"].contains("showLine"));
+    CHECK(again["hud"]["line"]["show"] == false);
 }
 
 TEST_CASE("recital JSON matches the plan's data model")

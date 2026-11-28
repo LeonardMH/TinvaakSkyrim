@@ -70,11 +70,55 @@ void from_json(const nlohmann::json& j, Binding& b)
     Get(j, "code", b.code);
 }
 
+namespace {
+
+nlohmann::json ElementJson(const HudElement& e)
+{
+    return { { "show", e.show }, { "x", e.x }, { "y", e.y }, { "scale", e.scale } };
+}
+
+void ReadElement(const nlohmann::json& hud, const char* key, HudElement& e)
+{
+    auto it = hud.find(key);
+    if (it == hud.end() || !it->is_object()) return;
+    Get(*it, "show", e.show);
+    Get(*it, "x", e.x);
+    Get(*it, "y", e.y);
+    Get(*it, "scale", e.scale);
+    e.x = std::clamp(e.x, 0.0f, 1.0f);
+    e.y = std::clamp(e.y, 0.0f, 0.98f);
+    e.scale = std::clamp(e.scale, 0.5f, 3.0f);
+}
+
+// Schema 1 had one position for both HUD elements: the indicator at (x, y) and the result line
+// one text row below it.
+void MigrateHud1To2(nlohmann::json& j)
+{
+    auto it = j.find("hud");
+    if (it == j.end() || !it->is_object()) return;
+    auto& hud = *it;
+    HudSettings d;
+    float x = d.indicator.x;
+    float y = d.indicator.y;
+    Get(hud, "x", x);
+    Get(hud, "y", y);
+    HudElement indicator{ d.indicator.show, x, y, 1.0f };
+    HudElement line{ d.line.show, x, y + (d.line.y - d.indicator.y), 1.0f };
+    Get(hud, "showIndicator", indicator.show);
+    Get(hud, "showLine", line.show);
+    nlohmann::json out = { { "indicator", ElementJson(indicator) }, { "line", ElementJson(line) } };
+    if (auto f = hud.find("fadeSec"); f != hud.end()) out["fadeSec"] = *f;
+    hud = std::move(out);
+}
+
+}  // namespace
+
 int MigrateSettings(nlohmann::json& j)
 {
     const int from = j.is_object() ? j.value("schema", 1) : 1;
-    // Schema 1 is the first; later migrations go here, each bumping "schema" by one.
+    // Each step moves the file up one schema.
     if (j.is_object()) {
+        if (from < 2) MigrateHud1To2(j);
         j["schema"] = Settings::kSchema;
     }
     return from;
@@ -108,10 +152,8 @@ void to_json(nlohmann::json& j, const Settings& s)
         { "followers",
           { { "range", s.followers.range }, { "allowHostile", s.followers.allowHostile }, { "nicknames", s.followers.nicknames } } },
         { "hud",
-          { { "showLine", s.hud.showLine },
-            { "showIndicator", s.hud.showIndicator },
-            { "x", s.hud.x },
-            { "y", s.hud.y },
+          { { "indicator", ElementJson(s.hud.indicator) },
+            { "line", ElementJson(s.hud.line) },
             { "fadeSec", s.hud.fadeSec } } },
         { "excluded", s.excluded },
         { "modelId", s.modelId },
@@ -167,11 +209,10 @@ void from_json(const nlohmann::json& in, Settings& s)
         Get(*it, "nicknames", s.followers.nicknames);
     }
     if (auto it = j.find("hud"); it != j.end() && it->is_object()) {
-        Get(*it, "showLine", s.hud.showLine);
-        Get(*it, "showIndicator", s.hud.showIndicator);
-        Get(*it, "x", s.hud.x);
-        Get(*it, "y", s.hud.y);
+        ReadElement(*it, "indicator", s.hud.indicator);
+        ReadElement(*it, "line", s.hud.line);
         Get(*it, "fadeSec", s.hud.fadeSec);
+        s.hud.fadeSec = std::clamp(s.hud.fadeSec, 0.5f, 30.0f);
     }
     Get(j, "excluded", s.excluded);
     Get(j, "modelId", s.modelId);

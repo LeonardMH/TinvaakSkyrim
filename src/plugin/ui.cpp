@@ -11,6 +11,7 @@
 #include "core/recital/recorder.h"
 #include "core/text/normalize.h"
 #include "plugin/controller.h"
+#include "plugin/hud.h"
 #include "plugin/ui.h"
 #include "plugin/util.h"
 
@@ -93,6 +94,25 @@ void Help(const char* text)
     if (I::IsItemHovered()) I::SetTooltip("%s", text);
 }
 
+// Show, position and size of one HUD element. Returns true if anything changed.
+bool HudElementControls(const char* name, const char* id, HudElement& e)
+{
+    bool changed = false;
+    I::PushID(id);
+    changed |= I::Checkbox(name, &e.show);
+    if (e.show) {
+        I::Indent();
+        changed |= I::SliderFloat(T("Position X"), &e.x, 0.0f, 1.0f, "%.2f");
+        Help(T("Where its right edge sits: 0 is the left of the screen, 1 the right."));
+        changed |= I::SliderFloat(T("Position Y"), &e.y, 0.0f, 0.98f, "%.2f");
+        Help(T("Where its top sits: 0 is the top of the screen, 1 the bottom."));
+        changed |= I::SliderFloat(T("Size"), &e.scale, 0.5f, 3.0f, "%.2f");
+        I::Unindent();
+    }
+    I::PopID();
+    return changed;
+}
+
 // ---------------------------------------------------------------- General
 
 void __stdcall General()
@@ -167,10 +187,19 @@ void __stdcall General()
     changed |= EnumCombo(T("Drink by effect"), s.potionPolicy, std::array<const char*, 3>{ "Strongest", "Weakest", "Smallest that covers" });
 
     I::SeparatorText(T("HUD"));
-    changed |= I::Checkbox(T("Show result line"), &s.hud.showLine);
-    changed |= I::Checkbox(T("Show listening indicator"), &s.hud.showIndicator);
-    changed |= I::SliderFloat(T("Position X"), &s.hud.x, 0.2f, 1.0f, "%.2f");
-    changed |= I::SliderFloat(T("Position Y"), &s.hud.y, 0.0f, 0.9f, "%.2f");
+    Hud::Preview();
+    I::TextWrapped("%s", T("While this page is open, both show on screen (the result line with a sample) so you can place them."));
+    changed |= HudElementControls(T("Listening indicator"), "indicator", s.hud.indicator);
+    changed |= HudElementControls(T("Result line"), "line", s.hud.line);
+    if (s.hud.line.show) {
+        I::Indent();
+        changed |= I::SliderFloat(T("Stays for (seconds)"), &s.hud.fadeSec, 0.5f, 10.0f, "%.1f");
+        I::Unindent();
+    }
+    if (I::Button(T("Reset HUD layout"))) {
+        s.hud = HudSettings{};
+        changed = true;
+    }
     if (changed) c.SettingsChanged();
 }
 

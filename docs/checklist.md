@@ -47,6 +47,7 @@ Plug in a controller. Shout and native-cast by voice while using it. Bind push-t
 ## 5. HUD and menus
 
 - The result line (top right) and the listening dot. **Pass:** readable, fades after 2 s, says Muted, Paused or Push-to-talk when it should.
+- On the General page (HUD), turn the listening indicator and the result line off and on, and move and resize each one. While that page is open both stay on screen, the result line with a sample, so you can see where they sit (if the menu hides them, close it to check). **Pass:** each changes on its own, and stays as you left it after you restart the game.
 - Open every Tinvaak page under F1: General, Vocabulary, Command words, Recitals, Outfits, Followers, Balance, Log. **Pass:** nothing broken or unreadable. Try Teach on a spell name and check that it shows up as an alias.
 
 ## 6. Your own recitals and outfits

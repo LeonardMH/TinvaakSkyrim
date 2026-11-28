@@ -54,12 +54,19 @@ struct FollowerSettings {
     std::map<std::string, std::vector<std::string>> nicknames;  // follower key -> nicknames
 };
 
+// One overlay element. Position and size apply to the Menu Framework overlay only; game
+// notifications (VR, or no Menu Framework) are placed by the game.
+struct HudElement {
+    bool show = true;
+    float x = 0.97f;     // right edge, as a fraction of screen width
+    float y = 0.06f;     // top, as a fraction of screen height
+    float scale = 1.0f;  // text size relative to the menu font
+};
+
 struct HudSettings {
-    bool showLine = true;
-    bool showIndicator = true;
-    float x = 0.97f;   // fraction of screen width (right edge anchor)
-    float y = 0.06f;   // fraction of screen height
-    float fadeSec = 2.0f;
+    HudElement indicator{ true, 0.97f, 0.06f, 1.0f };  // listening / muted / paused
+    HudElement line{ true, 0.97f, 0.09f, 1.0f };       // what was heard and done
+    float fadeSec = 2.0f;                              // how long the result line stays
 };
 
 struct DevSettings {
@@ -76,7 +83,7 @@ struct DevSettings {
 
 // Every setting, independent of any UI, so the ImGui pages and a future VR front end edit the same model.
 struct Settings {
-    static constexpr int kSchema = 1;
+    static constexpr int kSchema = 2;
 
     bool voiceEnabled = true;
     ListenMode mode = ListenMode::OpenMic;

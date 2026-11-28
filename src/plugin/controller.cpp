@@ -474,7 +474,8 @@ void Controller::ShowHud(const std::string& text, bool ok)
         hud_.shownAt = SteadySeconds();
     }
     logs::info("HUD: {}", text);
-    Hud::Show(text, ok);
+    // Without the overlay this is a game notification; "Result line" off turns those off too.
+    if (settings_.hud.line.show) Hud::Show(text, ok);
 }
 
 HudState Controller::Hud() const
