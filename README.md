@@ -66,7 +66,7 @@ Global settings, aliases and the shared recital/outfit library are stored in `Do
 
 ## Building from source
 
-Windows x64, Visual Studio 2026 Build Tools (C++ workload), xmake 3.x, Python 3.12+. The first build compiles CommonLibSSE-NG (a few minutes).
+Windows x64, Visual Studio 2026 Build Tools (C++ workload), xmake 3.x, Python 3.12+. Release builds link CommonLibSSE-NG's prebuilt release bundle (downloaded once, SHA-256 checked); debug builds compile it (a few minutes).
 
 ```powershell
 git clone --recurse-submodules https://github.com/LeonardMH/TinvaakSkyrim

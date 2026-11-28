@@ -18,9 +18,9 @@ add_rules("mode.debug", "mode.releasedbg")
 set_defaultmode("releasedbg")
 
 if is_plat("windows") then
-    -- CommonLibSSE-NG (GPL-3.0-or-later with exceptions; see THIRD_PARTY.md), built from
-    -- source. COMMONLIB_PREBUILT=1 links the release's prebuilt library instead (build.bat:
-    -- TINVAAK_COMMONLIB_PREBUILT=1); it needs the MSVC it was built with (VS 2026).
+    -- CommonLibSSE-NG (GPL-3.0-or-later with exceptions; see THIRD_PARTY.md). With
+    -- COMMONLIB_PREBUILT=1 (build.bat sets it for releasedbg) it links the release's prebuilt
+    -- library, which needs the MSVC it was built with (VS 2026); otherwise it builds from source.
     includes("lib/commonlibsse-ng")
 end
 

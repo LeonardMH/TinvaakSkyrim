@@ -12,12 +12,12 @@ if exist "%ROOT%build.local.bat" call "%ROOT%build.local.bat"
 rem A stale VCPKG_ROOT makes xmake look for vcpkg packages.
 set "VCPKG_ROOT="
 
-rem MSVC from Visual Studio 2026 (Build Tools 18). CommonLibSSE-NG is compiled from source
-rem (once; xmake keeps it). Its prebuilt release bundle links with this toolset, but with it the
-rem game crashed at startup in 2 of 4 launches and never when built from source, so it is
-rem opt-in: TINVAAK_COMMONLIB_PREBUILT=1 in build.local.bat (releasedbg only).
+rem MSVC from Visual Studio 2026 (Build Tools 18). Release builds link CommonLibSSE-NG's
+rem prebuilt release bundle (built with this MSVC; downloaded once and SHA-256 checked); debug
+rem builds compile it from source. TINVAAK_COMMONLIB_PREBUILT=0 in build.local.bat compiles it
+rem for release builds too. (A startup crash once blamed on the bundle was Engine Fixes; spike S8.)
 set "COMMONLIB_PREBUILT="
-if /i "%MODE%"=="releasedbg" if "%TINVAAK_COMMONLIB_PREBUILT%"=="1" set "COMMONLIB_PREBUILT=1"
+if /i "%MODE%"=="releasedbg" if not "%TINVAAK_COMMONLIB_PREBUILT%"=="0" set "COMMONLIB_PREBUILT=1"
 
 where xmake >nul 2>nul || set "PATH=%USERPROFILE%\xmake;%PATH%"
 where xmake >nul 2>nul || (echo xmake not found & exit /b 1)

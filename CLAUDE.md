@@ -28,7 +28,7 @@ lib/             commonlibsse-ng submodule (alandtse/CommonLibSSE-NG, ng branch,
 tools/           fetch_deps.py, fetch_models.py (SHA-256 checked), package.py, deploy.py, setup_dev_profile.py, run_game_tests.py
 ```
 
-Build: xmake + MSVC from Visual Studio 2026 Build Tools, C++23, Windows x64. `build.bat [releasedbg|debug]`, then `deploy.bat`. CommonLibSSE-NG is compiled from source; its prebuilt release bundle is opt-in (`TINVAAK_COMMONLIB_PREBUILT=1`) because the game crashed at startup in 2 of 4 launches with it. `build.local.bat` (not in git) sets `TINVAAK_DEPLOY_DIR`.
+Build: xmake + MSVC from Visual Studio 2026 Build Tools, C++23, Windows x64. `build.bat [releasedbg|debug]`, then `deploy.bat`. Release builds link CommonLibSSE-NG's prebuilt release bundle (SHA-256 checked); debug builds, or `TINVAAK_COMMONLIB_PREBUILT=0`, compile it from source. `build.local.bat` (not in git) sets `TINVAAK_DEPLOY_DIR`.
 
 ## Michael's machine (bitforge, Windows)
 
