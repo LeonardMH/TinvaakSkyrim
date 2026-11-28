@@ -62,7 +62,8 @@ void OnRevert(SKSE::SerializationInterface*)
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
-    SKSE::Init(a_skse, { .logName = "Tinvaak", .logRotate = 5 * 1024 * 1024 });
+    // logRotate is a file count (spdlog throws above 200000): keep two previous logs, rotated at each launch.
+    SKSE::Init(a_skse, { .logName = "Tinvaak", .logRotate = 2 });
     const auto ver = a_skse->RuntimeVersion();
     logs::info("Tinvaak 0.1.0 on Skyrim {}.{}.{}{}", ver.major(), ver.minor(), ver.patch(), REL::Module::IsVR() ? " VR" : "");
     try {
