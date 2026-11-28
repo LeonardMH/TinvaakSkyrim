@@ -41,6 +41,24 @@ USER_DIR = SKSE_DIR / "Tinvaak"
 REPORT = SKSE_DIR / "TinvaakTestReport.json"
 OUT = ROOT / "out"
 
+# Engine Fixes writes its BSLightingShader parallax patch into live render code at data-loaded
+# time, while the main menu is rendering. Now and then the game then crashed in
+# BSLightingShader::SetupGeometry (SkyrimSE.exe+0x14ddb9d on 1.6.1170), with or without Tinvaak
+# (spike S8). Test runs turn that one fix off through Engine Fixes' own override file, written into
+# the dev mod folder for the run only, so the folder stays clean for manual play.
+EF_CUSTOM = DEV_MOD / "SKSE" / "Plugins" / "EngineFixesCustom.toml"
+EF_CUSTOM_TEXT = "# Written by Tinvaak's test tools for one run (spike S8); removed afterwards.\n" \
+                 "[Fixes]\nbBSLightingShaderParallaxBug = false\n"
+
+
+def engine_fixes_override_on() -> bool:
+    """Writes the override and returns True, or returns False if one is already there."""
+    if EF_CUSTOM.exists():
+        return False
+    EF_CUSTOM.parent.mkdir(parents=True, exist_ok=True)
+    EF_CUSTOM.write_text(EF_CUSTOM_TEXT, encoding="utf-8")
+    return True
+
 
 def job_forbids_breakaway() -> bool:
     """MO2 starts games with CREATE_BREAKAWAY_FROM_JOB. Inside a job object that does not allow
@@ -162,6 +180,8 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--model", default=os.environ.get("TINVAAK_MODEL", "sherpa-onnx-zipformer-small-en-2023-06-26"))
     ap.add_argument("--no-deploy", action="store_true")
+    ap.add_argument("--engine-fixes-as-is", action="store_true",
+                    help="leave Engine Fixes' parallax patch on (see EF_CUSTOM)")
     args = ap.parse_args()
 
     for image in ("ModOrganizer.exe", "SkyrimSE.exe", "skse64_loader.exe"):
@@ -224,6 +244,9 @@ def main() -> int:
         REPORT.unlink()
 
     print(f"launching Skyrim via MO2 ({PROFILE}): {len(scripts)} script(s)")
+    ef_override = False if args.engine_fixes_as_is else engine_fixes_override_on()
+    if ef_override:
+        print("  Engine Fixes' parallax patch is off for this run (it can crash the game at startup; spike S8)")
     started = time.time()
     mo2 = subprocess.Popen([str(INSTANCE / "ModOrganizer.exe"), "-p", PROFILE, f"moshortcut://:{EXECUTABLE}"], cwd=str(INSTANCE))
     game_pid = None
@@ -271,6 +294,8 @@ def main() -> int:
             print("WARNING: MO2 is still running; it was left alone")
     finally:
         (USER_DIR / "testrun.json").unlink(missing_ok=True)
+        if ef_override:
+            EF_CUSTOM.unlink(missing_ok=True)
         notes = restore_overwrite(overwrite, overwrite_backup, manifest, run_dir / "overwrite-captures")
         for n in notes:
             print("  " + n)

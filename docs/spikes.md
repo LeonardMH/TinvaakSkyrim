@@ -166,7 +166,7 @@ The automated outfits have four pieces each, out of combat. A full swap in comba
 
 **Decision: works unattended.** `python tools/run_game_tests.py --suite <names>|all` builds nothing; it deploys, launches, waits for the report, closes the game, and restores everything.
 
-- **Profile.** `tools/setup_dev_profile.py` creates `profiles\Tinvaak Dev`: 10 mods (SKSE, Address Library, Menu Framework, Engine Fixes, CrashLogger, vanilla textures and masters, Apocalypse, `Tinvaak (dev)`), local saves and INIs, windowed 1280x720, `bAlwaysActive=1`, no intro. It reads Ultra and writes nothing there.
+- **Profile.** `tools/setup_dev_profile.py` creates `profiles\Tinvaak Dev`: 11 mods (SKSE, Address Library, Menu Framework, Engine Fixes, LeveledList Crash Fix, CrashLogger, vanilla textures and masters, Apocalypse, `Tinvaak (dev)`), local saves and INIs, windowed 1280x720, `bAlwaysActive=1`, no intro. It reads Ultra and writes nothing there.
 - **Launch.** `ModOrganizer.exe -p "Tinvaak Dev" "moshortcut://:LoreRim"` runs headless. RootBuilder deploys SKSE into Stock Game and clears it again when the game exits, and MO2 exits on its own.
 - **Launch only from a normal shell.** MO2 starts the game with `CREATE_BREAKAWAY_FROM_JOB`. From a shell that runs commands inside a job object without breakaway (this agent's Bash tool does), that fails with "access denied" and MO2 then waits forever behind its lock window. The runner checks for this before launching and refuses with an explanation.
 - **MO2 side effects, both undone by the runner:**
@@ -185,13 +185,29 @@ The automated outfits have four pieces each, out of combat. A full swap in comba
 - **The Dev profile needs LeveledList Crash Fix.** Without it, the Creation Club start-up scripts' `LeveledItem.AddForm` crashed in Papyrus, and every save that wrote one of those lists crashed. Ultra already has it; `setup_dev_profile.py` now enables it.
 - **Saving from test mode still crashes at times**, with the fix or without it: from an SKSE task in the save's leveled-list code, from the player update in `PlayerCharacter::WriteToSaveGame`. `saveload.json` (a recital across a save and reload) runs only by name. It passed once and showed a real bug: after a load, "End <recital>" left the effects in place. The undo ledger matched effects by their saved elapsed time once, on the first tick, before the loaded effects were there. It now keeps trying for 10 s and allows for the game time since the load. That fix hasn't passed an automated run yet (the save crashed first); checklist item 6 covers it.
 - **Console commands from test mode crash at times** in Engine Fixes' allocator, so the fixture uses engine calls. The follower is moved to the player on a player update, because moving it from an SKSE task crashed in `Actor::MoveToHigh`. Only `coc` at the main menu still uses the console.
-- **Open: an intermittent exit at startup** since the switch to VS 2026 (2026-11-28). It happened 3 times in about 14 launches, and not in the dozens before. Two of the three were an access violation in `SkyrimSE.exe` (offset 0x14ddb9d) while Engine Fixes handled the data-loaded message, with Windows graphics-driver timeout events in the same second. The third left no crash report. It happened with CommonLib built from source and with the prebuilt bundle. Cause not found.
-- **Timing.** A full run (`--suite all`, 9 scripts, 127 checks) takes about 2 minutes:
+- **Startup crash: Engine Fixes, not Tinvaak.** Now and then the game closed about 4.5 s after plugins loaded, before the main menu. Every time it was an access violation at `SkyrimSE.exe+0x14ddb9d`, and CrashLogger wrote nothing.
+  - **Where.** CrashLogger's PDB and the Address Library put that address in `BSLightingShader::SetupGeometry` (AE ID 107300), at +0xB5D.
+  - **What runs then.** Engine Fixes 7.0.19 installs three late fixes on the data-loaded message, while the main menu is already rendering. One, the BSLightingShader parallax fix, writes a 6-byte jump into that same function at +0xB7F, 0x22 bytes from the crash. Its source does nothing to keep the render code from running during the write. It skips the fix when Community Shaders is loaded.
+  - **Launch-only stress runs** (`tools/launch_stress.py`, about 23 s a launch, 2026-11-28):
+
+    | Setup | Launches | Crashed at 0x14ddb9d |
+    | --- | --- | --- |
+    | Tinvaak removed | 25 | 1 |
+    | Tinvaak loaded | 25 | 0 |
+    | Earlier test runs that night | about 18 | 3 |
+    | Tinvaak loaded, parallax fix off | 60, plus 5 suite runs | 0 |
+
+    On counts alone that isn't conclusive (about 1 chance in 15 by luck). The crash address and the timing are what tie it to the patch.
+  - **The Dev profile probably makes it likelier.** Vsync is off and there's no ENB or frame limiter, so the main menu renders as fast as the GPU allows and the game is nearly always inside that function during the write. Not measured.
+  - **Ruled out.** The VS 2026 switch and the prebuilt CommonLib bundle: it happens with no Tinvaak at all. The C++ runtime: the System32 runtime DLLs didn't change when VS 2026 was installed. The graphics-driver "LiveKernelEvent" reports in the same second: this PC logs 40 to 140 of them a day, and Windows files queued ones whenever it reports a crash.
+  - **What we do.** `run_game_tests.py` turns only that fix off for each run, through Engine Fixes' own override file (`EngineFixesCustom.toml` with `bBSLightingShaderParallaxBug = false`), written into `mods\Tinvaak (dev)` and removed afterwards (`--engine-fixes-as-is` skips it). `launch_stress.py --no-parallax-fix` does the same. Manual play in Tinvaak Dev keeps the fix and can still hit the crash, about once in 20 launches. Release builds link the prebuilt bundle again.
+- **Open: a crash in Papyrus `LeveledItem.AddForm`** during the test session, 12–30 s into the new game: 3 times in about 20 full runs on 2026-11-28, with the source and the prebuilt build, with LeveledList Crash Fix and without it. Apocalypse's start-up script adds its spell tomes to vanilla leveled lists, and the game writes a new entry through a list pointer that points into the game's read-only data. No Tinvaak code is on the stack, but Tinvaak's tasks run on job threads at the same time, so it isn't ruled out. Rerun when it happens.
+- **Timing.** A full run (`--suite all`, 9 scripts, 130 checks) takes about 2 minutes:
   - the game is up 4–6 s after launch;
   - the main menu loads, the new game starts 5 s later, and the first script runs 13 s after the main menu;
   - all scripts finish in 80 s of game time.
 
-  The runner closes MO2's session cleanly every time. Final run: 127 passed, 0 failed.
+  The runner closes MO2's session cleanly every time. Final run: 130 passed, 0 failed.
 - **Bug found by the first launch.** CommonLib's `InitInfo::logRotate` is a count of files, not a size. Passing 5 MB made spdlog throw inside the `noexcept` `SKSE::Init`, which terminated the game with no crash log. It is now 2 (rotated at each launch).
 
 ## S9: VR input

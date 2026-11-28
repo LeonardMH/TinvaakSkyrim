@@ -9,9 +9,10 @@ Tinvaak is a Skyrim SE/AE (and VR-ready) SKSE plugin for voice control of spells
 - M0, M1, M2 and the cheap parts of M3 were built in one push on `feat/m0-m2-one-shot` (2026-11-27), at Michael's request, without waits between milestones. Spike results and decisions are in `docs/spikes.md`; what automation can't check is in `docs/checklist.md`.
 - **Next:** wait for Michael's checklist results (his own voice for S1, open-mic play, animations, gamepad, HUD look), then fix what they turn up. After that, the rest of M3: the VR `--settings` window, FOMOD, the Nexus page, runs on 1.5.97 / 1.6.640 / 1.7.x, VR sign-off.
 - From here on the normal gates apply again: finish a milestone's automated tests, hand Michael one checklist, wait for his results.
-- Three test layers:
+- Test layers:
   - Unit: `build\windows\x64\releasedbg\tinvaak_tests.exe`.
   - Recognition: `TinvaakListener --harness tests\harness\synthetic.json` (render the clips first with `tools\synth_clips.ps1`).
+  - Startup: `python tools\launch_stress.py --count 25` launches to the main menu again and again and counts startup crashes (`--no-tinvaak`, `--no-parallax-fix`, `--vsync N`; spike S8).
   - In game: `python tools\run_game_tests.py --suite all` through Tinvaak Dev. Run it from a normal PowerShell or cmd window: MO2 can't start the game from a shell whose job object forbids breakaway, and the runner refuses to start in one.
 
 ## Layout
