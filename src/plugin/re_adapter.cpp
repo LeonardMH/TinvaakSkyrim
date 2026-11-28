@@ -298,8 +298,9 @@ ActionResult GameAdapter::RestoreHands(const HandsSnapshot& h)
         if (isSpell) {
             if (auto* s = LookupAs<RE::SpellItem>(ref)) eq->EquipSpell(p, s, HandSlot(hand));
         } else if (auto* obj = LookupAs<RE::TESBoundObject>(ref)) {
-            const auto copy = FindCopy(obj, hand == Hand::Left ? h.leftFingerprint : h.rightFingerprint, hand == Hand::Left);
-            if (copy.count > 0) Equip(eq, p, obj, copy.extra, 1, HandSlot(hand));
+            const auto& fp = hand == Hand::Left ? h.leftFingerprint : h.rightFingerprint;
+            const auto copy = FindCopy(obj, fp, hand == Hand::Left);
+            if (copy.count > 0) Equip(eq, p, obj, fp.empty() ? nullptr : copy.extra, 1, HandSlot(hand));
         }
     };
     restore(h.right, h.rightIsSpell, Hand::Right);
@@ -612,14 +613,19 @@ ActionResult GameAdapter::EquipItem(const FormRef& item, Hand hand, const std::s
     if (obj->Is(RE::FormType::Weapon) || obj->Is(RE::FormType::Scroll) || obj->Is(RE::FormType::Light)) {
         slot = HandSlot(hand);
     }
-    if (hand == Hand::Left && copy.extra && copy.extra->HasType(RE::ExtraDataType::kWorn)) {
-        // The copy found is the one in the right hand: use another one (the game picks it).
-        if (copy.count < 2) return ActionResult::Fail("Only one " + NameOf(obj));
-        copy.extra = nullptr;
+    if (hand == Hand::Left && IsEquipped(item, Hand::Right) && copy.count < 2) {
+        return ActionResult::Fail("Only one " + NameOf(obj));
     }
+    // Name a copy only when one was asked for (outfits and recitals record fingerprints);
+    // otherwise the game picks, as it does from its own inventory menu. A copy's extra data list
+    // handed to the game crashed in Actor::AddWornItem twice (spike S7).
+    RE::ExtraDataList* extra = fingerprint.empty() ? nullptr : copy.extra;
+    if (hand == Hand::Left && extra && extra->HasType(RE::ExtraDataType::kWorn)) extra = nullptr;  // that one is in the right hand
     // Ammo equips as a stack.
     const int count = obj->Is(RE::FormType::Ammo) ? std::max(copy.count, 1) : 1;
-    Equip(eq, p, obj, copy.extra, count, slot);
+    logs::info("equip {} ({} hand, {} of {}{})", NameOf(obj), hand == Hand::Left ? "left" : "right", count, copy.count,
+               extra ? ", copy '" + fingerprint + "'" : std::string());
+    Equip(eq, p, obj, extra, count, slot);
     return ActionResult::Ok();
 }
 
@@ -629,8 +635,7 @@ ActionResult GameAdapter::UnequipItem(const FormRef& item)
     auto* eq = RE::ActorEquipManager::GetSingleton();
     auto* obj = LookupAs<RE::TESBoundObject>(item);
     if (!p || !eq || !obj) return ActionResult::Fail("Item not found");
-    auto copy = FindCopy(obj, {});
-    Unequip(eq, p, obj, copy.extra, 1, nullptr);
+    Unequip(eq, p, obj, nullptr, 1, nullptr);  // the game finds the worn copy
     return ActionResult::Ok();
 }
 
@@ -663,8 +668,7 @@ ActionResult GameAdapter::ClearHands()
         if (auto* spell = form->As<RE::SpellItem>()) {
             p->DeselectSpell(spell);
         } else if (auto* obj = form->As<RE::TESBoundObject>()) {
-            auto copy = FindCopy(obj, {}, left);
-            Unequip(eq, p, obj, copy.extra, 1, left ? LeftHandSlot() : RightHandSlot());
+            Unequip(eq, p, obj, nullptr, 1, left ? LeftHandSlot() : RightHandSlot());
         }
     }
     return ActionResult::Ok();
@@ -900,7 +904,7 @@ ActionResult GameAdapter::EquipPiece(const OutfitPiece& piece)
     const RE::BGSEquipSlot* slot = nullptr;
     if (piece.kind == PieceKind::RightHand && !obj->Is(RE::FormType::Armor)) slot = RightHandSlot();
     if (piece.kind == PieceKind::LeftHand && !obj->Is(RE::FormType::Armor)) slot = LeftHandSlot();
-    Equip(eq, p, obj, copy.extra, 1, slot);
+    Equip(eq, p, obj, piece.fingerprint.empty() ? nullptr : copy.extra, 1, slot);
     return ActionResult::Ok();
 }
 
@@ -913,8 +917,7 @@ ActionResult GameAdapter::UnequipArmorSlots(std::uint32_t mask)
         if (w.kind != PieceKind::Armor || !(w.slotMask & mask)) continue;
         auto* obj = LookupAs<RE::TESBoundObject>(w.form);
         if (!obj) continue;
-        auto copy = FindCopy(obj, w.fingerprint);
-        Unequip(eq, p, obj, copy.extra, 1, nullptr, false);
+        Unequip(eq, p, obj, nullptr, 1, nullptr, false);  // one copy of a piece can be worn
     }
     return ActionResult::Ok();
 }
