@@ -227,6 +227,11 @@ struct TestMode::Impl {
     double waitUntil = 0.0;
     bool stepStarted = false;
     std::optional<ExecResult> lastResult;
+    struct SayPending {
+        std::mutex mutex;
+        std::optional<ExecResult> result;
+    };
+    std::shared_ptr<SayPending> sayPending;  // a "say" step waiting for the player update
     std::optional<Command> lastCommand;
     std::map<std::string, Snapshot> snapshots;
     double started = 0.0;
@@ -727,10 +732,27 @@ struct TestMode::Impl {
         if (inStep > s.value("timeout", kStepTimeoutSec)) {
             Record(s, false, "timed out; open menus: " + OpenMenus());
             loadIssued = false;
+            sayPending.reset();
             return true;
         }
         if (s.contains("say")) {
-            const auto r = c.InjectText(s["say"].get<std::string>(), "test");
+            // Runs on the player update like a spoken command; the result arrives a frame later.
+            if (!sayPending) {
+                sayPending = std::make_shared<SayPending>();
+                c.InjectText(s["say"].get<std::string>(), "test", [pending = sayPending](ExecResult result) {
+                    std::lock_guard lock(pending->mutex);
+                    pending->result = std::move(result);
+                });
+                return false;
+            }
+            std::optional<ExecResult> got;
+            {
+                std::lock_guard lock(sayPending->mutex);
+                got = sayPending->result;
+            }
+            if (!got) return false;
+            sayPending.reset();
+            const auto r = *got;
             lastResult = r;
             const auto want = s.value("result", std::string("ok"));
             bool ok = want == "any" || (want == "ok" && r.ok) || (want == "fail" && !r.ok && !r.hud.starts_with("rejected")) ||
@@ -1035,6 +1057,7 @@ void TestMode::Tick()
             if (!j) m.Record(json{ { "load", m.scripts[m.script].string() } }, false, "cannot read script");
             m.step = 0;
             m.stepStarted = false;
+            m.sayPending.reset();
             m.snapshots.clear();
             m.lastResult.reset();
             logs::info("TEST MODE: running {}", rec.name);
@@ -1080,11 +1103,14 @@ void TestMode::Tick()
             if (m.RunStep(m.steps[m.step])) {
                 ++m.step;
                 m.stepStarted = false;
+                m.sayPending.reset();
+            m.sayPending.reset();
             }
         } catch (const std::exception& e) {
             m.Record(m.steps[m.step], false, std::string("exception: ") + e.what());
             ++m.step;
             m.stepStarted = false;
+            m.sayPending.reset();
         }
         break;
     }

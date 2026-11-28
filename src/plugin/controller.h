@@ -58,7 +58,9 @@ public:
     // Recognition (any thread)
     void HandleUtterance(const ipc::Utterance& u);
     // Text as if the recognizer heard it (tests, the menu's try box). Game thread.
-    ExecResult InjectText(const std::string& text, const std::string& source = "test");
+    // Matches at once; an accepted command runs on the player update like a spoken one, and
+    // done(result) is called there (or at once when nothing matched).
+    void InjectText(const std::string& text, const std::string& source, std::function<void(ExecResult)> done);
 
     // State for the UI and tests
     Settings& GetSettings() { return settings_; }
@@ -173,6 +175,7 @@ private:
     std::atomic<bool> timerRunning_{ false };
     std::atomic<bool> tickQueued_{ false };
     std::chrono::steady_clock::time_point lastTick_{};
+    std::atomic<bool> gameWorkQueued_{ false };
 };
 
 [[nodiscard]] double SteadySeconds();

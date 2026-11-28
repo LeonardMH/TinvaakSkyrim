@@ -8,6 +8,7 @@
 #include "core/model/keys.h"
 #include "core/text/normalize.h"
 #include "plugin/hud.h"
+#include "plugin/player_update_hook.h"
 #include "plugin/test_mode.h"
 #include "plugin/ui.h"
 #include "plugin/util.h"
@@ -53,6 +54,16 @@ std::int64_t UnixMs()
 }
 
 constexpr double kSettingsSaveDelaySec = 0.75;
+
+// Work that changes the game (equip, cast, drink, wear) runs on the player update, the main
+// thread, when the hook is in (after the next frame's update if the game is paused). SKSE tasks
+// run on job threads on 1.6.1170: an equip from one crashed in the game's equip code, and others
+// equipped a weapon without attaching its model.
+void RunGameWork(std::function<void()> fn)
+{
+    if (PlayerUpdateHookInstalled()) RunOnPlayerUpdate(std::move(fn));
+    else RunOnGameThread(std::move(fn));
+}
 
 // The settings the vocabulary and matcher depend on: everything except the HUD, the microphone,
 // listening mode and keys, and developer options.
@@ -219,12 +230,11 @@ void Controller::StartTimer()
     timer_ = std::thread([this] {
         while (timerRunning_) {
             std::this_thread::sleep_for(std::chrono::milliseconds(33));
-            if (!tickQueued_.exchange(true)) {
-                RunOnGameThread([this] {
-                    Tick();
-                    tickQueued_ = false;
-                });
-            }
+            if (tickQueued_.exchange(true)) continue;
+            RunOnGameThread([this] {
+                Tick();
+                tickQueued_ = false;
+            });
         }
     });
     timer_.detach();
@@ -370,7 +380,7 @@ void Controller::HandleUtterance(const ipc::Utterance& u)
 
 void Controller::ExecuteOnGameThread(Command command, std::int64_t logKey)
 {
-    RunOnGameThread([this, command = std::move(command), logKey] {
+    RunGameWork([this, command = std::move(command), logKey] {
         const auto r = executor_->Execute(command);
         paused_ = executor_->ListeningPaused();
         if (!r.hud.empty()) ShowHud(r.hud, r.ok);
@@ -380,10 +390,13 @@ void Controller::ExecuteOnGameThread(Command command, std::int64_t logKey)
     });
 }
 
-ExecResult Controller::InjectText(const std::string& text, const std::string& source)
+void Controller::InjectText(const std::string& text, const std::string& source, std::function<void(ExecResult)> done)
 {
     auto snap = Vocab();
-    if (!snap) return { false, "No vocabulary yet", false };
+    if (!snap) {
+        done({ false, "No vocabulary yet", false });
+        return;
+    }
     auto ms = snap->match;
     ms.onlyResume = paused_;
     const std::vector<Hypothesis> hyps{ { text, 1.0f } };
@@ -391,14 +404,18 @@ ExecResult Controller::InjectText(const std::string& text, const std::string& so
     const auto key = UnixMs();
     log_.Add(MakeLogEntry(key, hyps, result, 0.0, source));
     if (!result.accepted) {
-        return { false, "rejected: " + result.reason, false };
+        done({ false, "rejected: " + result.reason, false });
+        return;
     }
-    const auto r = executor_->Execute(*result.command);
-    paused_ = executor_->ListeningPaused();
-    if (!r.hud.empty()) ShowHud(r.hud, r.ok);
-    log_.SetResult(key, (r.ok ? "ok: " : "failed: ") + r.hud);
-    if (r.vocabularyChanged) MarkVocabularyDirty();
-    return r;
+    // Run like a spoken command: on the player update.
+    RunGameWork([this, command = *result.command, key, done = std::move(done)] {
+        const auto r = executor_->Execute(command);
+        paused_ = executor_->ListeningPaused();
+        if (!r.hud.empty()) ShowHud(r.hud, r.ok);
+        log_.SetResult(key, (r.ok ? "ok: " : "failed: ") + r.hud);
+        if (r.vocabularyChanged) MarkVocabularyDirty();
+        done(r);
+    });
 }
 
 double Controller::LastUtteranceAgo() const { return SteadySeconds() - lastUtteranceAt_.load(); }
@@ -410,13 +427,20 @@ void Controller::Tick()
     if (settingsDirty_ && SteadySeconds() >= settingsSaveAt_) FlushSettings();
     game_.SetShoutHolds(settings_.dev.shoutHold2Sec, settings_.dev.shoutHold3Sec);
     game_.SetShoutViaInput(settings_.dev.shoutViaInput);
-    const auto now = std::chrono::steady_clock::now();
-    const double dt = std::chrono::duration<double>(now - lastTick_).count();
-    lastTick_ = now;
-    game_.Tick(dt);
+    // The game work of the tick (held inputs, concentration, recital steps) runs on the player
+    // update, one batch at a time; while the game is paused it waits there.
+    if (!gameWorkQueued_.exchange(true)) {
+        RunGameWork([this] {
+            const auto now = std::chrono::steady_clock::now();
+            const double dt = std::chrono::duration<double>(now - lastTick_).count();
+            lastTick_ = now;
+            game_.Tick(dt);
+            if (gameLoaded_ && Player()) executor_->Tick();
+            gameWorkQueued_ = false;
+        });
+    }
     if (gameLoaded_ && Player()) {
         if (ledgerNeedsIds_) ReidentifyLedger();
-        executor_->Tick();
         const double t = game_.Now();
         if (vocabDirty_ || t - lastSignatureCheck_ > kSignatureCheckSec) {
             lastSignatureCheck_ = t;
