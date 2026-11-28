@@ -1,0 +1,86 @@
+# Tinvaak
+
+Voice control for Skyrim SE, AE (and, untested so far, VR): equip and cast spells, fire shouts by their Dovahzul words, use powers, equip weapons, drink potions, change whole outfits, and run multi-step **Recitals**, all by speaking. Speech recognition runs locally on your CPU. Nothing is sent anywhere.
+
+> Status: early development build (0.1.0). See `docs/PLAN.md` for the design and `docs/spikes.md` for what has been measured.
+
+## Requirements
+
+- Skyrim SE 1.5.97 or AE 1.6.x / 1.7.x (developed on 1.6.1170), or Skyrim VR (not yet tested).
+- [SKSE64](https://skse.silverlock.org/) (or SKSEVR) and [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444) (or the VR Address Library).
+- [SKSE Menu Framework](https://www.nexusmods.com/skyrimspecialedition/mods/120352) 3.x for the in-game settings pages and HUD (optional; without it Tinvaak still works with default settings and the game's own notifications).
+- A microphone. A headset is strongly recommended for open-mic play.
+
+No ESP, no Papyrus, nothing added to your load order.
+
+## Install
+
+Install the archive with your mod manager like any SKSE plugin. Everything lives under `Data/SKSE/Plugins/` (`Tinvaak.dll` and the `Tinvaak/` folder with the listener, the speech model and the string table).
+
+Tinvaak starts its own helper process, `TinvaakListener.exe`, when the game starts and stops it when the game exits. You never run it yourself.
+
+## Using it
+
+Open mic is the default: just speak. Some examples:
+
+| Say | What happens |
+| --- | --- |
+| "Fireball" | Equip Fireball like the favorites hotkey (right hand; say it again for the left) |
+| "Fireball left", "Flames both" | Equip to that hand |
+| "Cast Oakflesh" | Cast once, then put back what you were holding |
+| "Cast Heal Other on Lydia" | Cast on a follower by name, no aiming |
+| "Hold Flames right" … "Release" | Concentration spells |
+| "Fus Ro Dah" | Shout with that many words |
+| "Steel Sword", "Equip Hunting Bow", "Torch" | Equip items |
+| "Drink restore health", "Eat Sweetroll", "Apply Weak Poison right" | Potions, food, poisons |
+| "Save outfit as Town Clothes", "Town Clothes", "Previous outfit" | Outfits |
+| "Begin recital" … cast, drink, change … "Seal recital as Morning Routine" | Record a recital |
+| "Morning Routine", "Halt", "End Morning Routine" | Run, stop, and undo exactly what it applied |
+| "End Featherfall" | Remove one spell's effects |
+| "Tinvaak rest" / "Tinvaak listen" | Pause and resume listening |
+
+Every command word can be renamed, and each name can have extra spoken forms. Use the **Vocabulary** page's **Teach** button to record how you say an odd mod name.
+
+Push-to-talk and mute can be bound to any key, mouse button, gamepad button or VR controller button (General page). Both are unbound until you set them.
+
+## Privacy
+
+- Recognition runs entirely on your PC, in `TinvaakListener.exe`. It has no network access.
+- Audio is never written to disk, except while you use **Teach** (deleted as soon as the transcripts are stored) or the listener's `--record` tool.
+- Tinvaak never listens while a menu, the console or dialogue is open, or while the game is paused. A HUD indicator shows when it is listening.
+
+## Antivirus
+
+Some antivirus products are suspicious of a game spawning a helper that opens the microphone. `TinvaakListener.exe` is a plain console program started by `Tinvaak.dll`. If yours blocks it, allow it, or use the SHA-256 hashes on the release page to check the files.
+
+## Data
+
+Global settings, aliases and the shared recital/outfit library are stored in `Documents\My Games\Skyrim Special Edition\SKSE\Tinvaak\`. Recitals and outfits belong to each character and are stored in the SKSE co-save next to your saves.
+
+## Known gaps
+
+- Quick casts (the default in recitals) don't play a casting animation, and perks that only notice casts from the hands won't see them. Ordinator's Vancian Magic is one. Single `cast` commands use native casts with the game's own animation by default.
+- Poisons applied by voice get one dose. Perks that add doses apply when you poison from the inventory.
+- VR: the menu pages need SKSE Menu Framework, which doesn't run in the headset; VR uses defaults and `settings.json`, and HUD notes appear as game notifications.
+
+## Building from source
+
+Windows x64, Visual Studio 2022 Build Tools, xmake 3.x, Python 3.12+.
+
+```powershell
+git clone --recurse-submodules https://github.com/LeonardMH/TinvaakSkyrim
+cd TinvaakSkyrim
+python tools/fetch_models.py
+.\build.bat releasedbg
+build\windows\x64\releasedbg\tinvaak_tests.exe
+```
+
+`build.local.bat` (copy `build.local.bat.example`) sets `TINVAAK_DEPLOY_DIR` for `deploy.bat`. `tools/package.py` makes a release archive.
+
+Recognition can be measured without the game: `TinvaakListener --harness tests/harness/synthetic.json --model <id>`. Record your own clip set with `TinvaakListener --record tests/harness/synthetic.json <folder>`.
+
+## License
+
+Tinvaak's source code is MIT (`LICENSE`).
+
+`Tinvaak.dll` statically links [CommonLibSSE-NG](https://github.com/alandtse/CommonLibSSE-NG). That library is GPL-3.0-or-later with a modding exception, so the compiled DLL is distributed under GPL-3.0-or-later as a combined work; its source is this repository. `TinvaakListener.exe` is MIT and uses [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0). Every dependency and its license is listed in `THIRD_PARTY.md`.
