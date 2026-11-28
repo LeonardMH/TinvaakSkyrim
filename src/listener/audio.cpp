@@ -84,12 +84,14 @@ bool AudioCapture::Start(const std::string& deviceName, std::string* error)
     ma_device_id chosen{};
     bool haveId = false;
     deviceName_ = "default";
+    endpointId_.clear();
     if (ma_context_get_devices(&impl_->context, &playback, &playbackCount, &capture, &captureCount) == MA_SUCCESS) {
         for (ma_uint32 i = 0; i < captureCount; ++i) {
             if (!deviceName.empty() && deviceName == capture[i].name) {
                 chosen = capture[i].id;
                 haveId = true;
                 deviceName_ = capture[i].name;
+                endpointId_ = reinterpret_cast<const wchar_t*>(capture[i].id.wasapi);
             } else if (deviceName.empty() && capture[i].isDefault) {
                 deviceName_ = capture[i].name;
             }

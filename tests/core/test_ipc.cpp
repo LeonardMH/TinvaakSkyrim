@@ -50,6 +50,9 @@ TEST_CASE("ipc: every message round trips")
     RoundTrip(ListDevices{});
     CHECK(RoundTrip(Devices{ { "Mic A", "Mic B" }, "Mic A" }).names.size() == 2);
     CHECK(RoundTrip(SetDevice{ "Mic B" }).name == "Mic B");
+    const auto mic = RoundTrip(MicStatus{ false, "muted in Windows" });
+    CHECK_FALSE(mic.ok);
+    CHECK(mic.text == "muted in Windows");
 }
 
 TEST_CASE("ipc: bad input is rejected with a reason")

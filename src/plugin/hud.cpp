@@ -107,6 +107,11 @@ void __stdcall Render()
             label = "Not listening";
             dot = Rgba(150, 150, 150, 0.6f);
         }
+        if (const auto mic = c.MicProblem(); !mic.empty()) {
+            // Windows or the headset has the microphone muted: Tinvaak hears only silence.
+            label = mic.starts_with("muted") ? "Mic muted" : "No mic sound";
+            dot = Rgba(200, 80, 80, 0.9f);
+        }
         if (c.Listener().GetState() != Supervisor::State::Ready) {
             label = "Listener starting";
             dot = Rgba(150, 150, 150, 0.6f);

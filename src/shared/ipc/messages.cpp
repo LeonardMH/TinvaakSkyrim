@@ -42,6 +42,7 @@ json Encode(const TeachResult& m) { return { { "key", m.key }, { "transcripts", 
 json Encode(const ListDevices&) { return json::object(); }
 json Encode(const Devices& m) { return { { "names", m.names }, { "current", m.current } }; }
 json Encode(const SetDevice& m) { return { { "name", m.name } }; }
+json Encode(const MicStatus& m) { return { { "ok", m.ok }, { "text", m.text } }; }
 
 struct NameVisitor {
     std::string_view operator()(const Hello&) const { return "Hello"; }
@@ -60,6 +61,7 @@ struct NameVisitor {
     std::string_view operator()(const ListDevices&) const { return "ListDevices"; }
     std::string_view operator()(const Devices&) const { return "Devices"; }
     std::string_view operator()(const SetDevice&) const { return "SetDevice"; }
+    std::string_view operator()(const MicStatus&) const { return "MicStatus"; }
 };
 
 }  // namespace
@@ -116,6 +118,7 @@ std::optional<Message> FromJson(std::string_view text, std::string* error)
     if (type == "ListDevices") return ListDevices{};
     if (type == "Devices") return Devices{ Get<std::vector<std::string>>(j, "names", {}), Get<std::string>(j, "current", "") };
     if (type == "SetDevice") return SetDevice{ Get<std::string>(j, "name", "") };
+    if (type == "MicStatus") return MicStatus{ Get(j, "ok", true), Get<std::string>(j, "text", "") };
     if (error) *error = "unknown message type '" + type + "'";
     return std::nullopt;
 }

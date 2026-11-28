@@ -93,9 +93,15 @@ struct Devices {
 struct SetDevice {
     std::string name;  // empty: system default
 };
+// Listener -> plugin: the microphone sends only digital silence (muted in Windows or on the
+// headset), or sends sound again (ok).
+struct MicStatus {
+    bool ok = true;
+    std::string text;
+};
 
 using Message = std::variant<Hello, SetVocabulary, SetListening, PushToTalk, Utterance, Level, SetLevelMeter, Heartbeat,
-                             Error, Shutdown, InjectClip, TeachStart, TeachResult, ListDevices, Devices, SetDevice>;
+                             Error, Shutdown, InjectClip, TeachStart, TeachResult, ListDevices, Devices, SetDevice, MicStatus>;
 
 [[nodiscard]] std::string_view TypeName(const Message& m);
 [[nodiscard]] std::string ToJson(const Message& m);

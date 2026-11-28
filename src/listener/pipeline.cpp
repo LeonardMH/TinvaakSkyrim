@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "listener/pipeline.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "listener/util.h"
@@ -11,6 +12,7 @@ namespace {
 constexpr double kTeachTimeoutMs = 25000.0;
 constexpr std::size_t kMinPttSamples = kSampleRate / 5;  // 200 ms
 constexpr std::size_t kMaxPttSamples = kSampleRate * 10;
+constexpr std::size_t kSilentReportSamples = kSampleRate * 2;  // 2 s of exact zeros
 }  // namespace
 
 Pipeline::~Pipeline() { Stop(); }
@@ -156,6 +158,30 @@ void Pipeline::HandleSegment(std::vector<float> pcm, const char* source, double 
     EmitUtterance(r, source, endMs);
 }
 
+void Pipeline::CheckForSilence(const std::vector<float>& samples)
+{
+    // A muted microphone, in Windows or on the headset, still delivers samples, all exactly zero.
+    // Real input is never exactly zero for long, even in a quiet room.
+    const bool silent = std::all_of(samples.begin(), samples.end(), [](float x) { return x == 0.0f; });
+    if (!silent) {
+        silentSamples_ = 0;
+        if (micSilent_) {
+            micSilent_ = false;
+            Info("microphone: sound again");
+            emit_(ipc::MicStatus{ true, "" });
+        }
+        return;
+    }
+    silentSamples_ += samples.size();
+    if (micSilent_ || silentSamples_ < kSilentReportSamples) return;
+    micSilent_ = true;
+    const auto windowsMute = capture_.MutedInWindows();
+    const std::string text = windowsMute.value_or(false) ? "muted in Windows or on the headset"
+                                                         : "sends only silence (muted on the headset?)";
+    Warn("microphone {} ({})", text, capture_.DeviceName());
+    emit_(ipc::MicStatus{ false, text });
+}
+
 void Pipeline::Worker()
 {
     double lastLevel = NowMs();
@@ -222,6 +248,7 @@ void Pipeline::Worker()
         }
         auto samples = capture_.Read(50);
         if (samples.empty()) continue;
+        CheckForSilence(samples);
 
         if (levelMeter_ && NowMs() - lastLevel >= 100.0) {
             double e = 0.0;

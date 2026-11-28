@@ -28,6 +28,9 @@ public:
     void Stop();
     [[nodiscard]] bool Running() const noexcept { return running_; }
     [[nodiscard]] std::string DeviceName() const { return deviceName_; }
+    // Whether Windows has this microphone muted (nullopt: couldn't tell). A muted device still
+    // opens and delivers samples, all exactly zero.
+    [[nodiscard]] std::optional<bool> MutedInWindows() const;
 
     // Blocks up to timeoutMs for captured samples; returns what is available (maybe empty).
     std::vector<float> Read(int timeoutMs);
@@ -40,6 +43,7 @@ private:
     std::unique_ptr<Impl> impl_;
     bool running_ = false;
     std::string deviceName_;
+    std::wstring endpointId_;  // the WASAPI endpoint; empty for the default device
 
     friend void OnCapture(void*, const float*, unsigned);
     void Push(const float* data, unsigned frames);

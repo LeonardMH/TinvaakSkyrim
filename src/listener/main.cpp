@@ -3,6 +3,8 @@
 // Started and stopped by Tinvaak.dll; also runs on its own for --harness, --record and --list-devices.
 #include <windows.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -43,7 +45,7 @@ struct Args {
 
 Args Parse(int argc, wchar_t** argv)
 {
-    static const std::set<std::string> flags = { "--list-devices", "--version", "--no-vad", "--no-mic", "--help" };
+    static const std::set<std::string> flags = { "--list-devices", "--version", "--no-vad", "--no-mic", "--help", "--mic-check" };
     Args a;
     for (int i = 1; i < argc; ++i) {
         std::string s = ToUtf8(argv[i]);
@@ -70,6 +72,8 @@ void Usage()
         "       score recognition on recorded clips\n"
         "  --record MANIFEST OUT_DIR [--device NAME]\n"
         "       record yourself saying each phrase of a manifest, writing OUT_DIR/manifest.json\n"
+        "  --mic-check [--device NAME] [--seconds N]\n"
+        "       open the microphone as the plugin does and print its levels (nothing is saved)\n"
         "  --list-devices   list microphones\n"
         "  --version");
 }
@@ -254,6 +258,66 @@ int RunRecord(const Args& a)
     return 0;
 }
 
+// Opens the microphone exactly as the plugin's listener does and reports, once a second, how
+// many samples arrived and how loud they were. Audio is measured and dropped, never stored.
+int RunMicCheck(const Args& a)
+{
+    const int seconds = std::clamp(std::stoi(a.Get("--seconds", "5")), 1, 60);
+    AudioCapture mic;
+    std::string err;
+    if (!mic.Start(a.Get("--device"), &err)) {
+        Error("{}", err);
+        return 2;
+    }
+    Vad vad;
+    const bool haveVad = vad.Load(ModelsDir(a) / "silero_vad.onnx", 0.5f, 0.25f, nullptr);
+    std::printf("Microphone: %s. Measuring for %d s (levels only; nothing is saved).\n", mic.DeviceName().c_str(), seconds);
+    std::size_t total = 0, zeros = 0;
+    int segments = 0;
+    float loudest = 0.0f;
+    for (int s = 1; s <= seconds; ++s) {
+        std::size_t n = 0, z = 0;
+        double energy = 0.0;
+        float peak = 0.0f;
+        bool speech = false;
+        const double end = NowMs() + 1000.0;
+        while (NowMs() < end) {
+            auto buf = mic.Read(50);
+            for (float x : buf) {
+                energy += static_cast<double>(x) * x;
+                peak = std::max(peak, std::abs(x));
+                if (x == 0.0f) ++z;
+            }
+            n += buf.size();
+            if (haveVad && !buf.empty()) {
+                vad.Accept(buf.data(), buf.size());
+                speech = speech || vad.SpeechActive();
+                while (vad.Pop()) ++segments;
+            }
+        }
+        total += n;
+        zeros += z;
+        loudest = std::max(loudest, peak);
+        const double rms = n ? std::sqrt(energy / static_cast<double>(n)) : 0.0;
+        const double db = rms > 0.0 ? 20.0 * std::log10(rms) : -120.0;
+        std::printf("%2d s  %6zu samples  level %6.1f dBFS  peak %.3f%s\n", s, n, db, peak, speech ? "  speech" : "");
+    }
+    const auto windowsMute = mic.MutedInWindows();
+    mic.Stop();
+    std::printf("Windows mute for this microphone: %s\n", windowsMute ? (*windowsMute ? "ON" : "off") : "unknown");
+    if (total == 0) {
+        std::printf("RESULT: no audio arrived. The device opened but sent nothing.\n");
+        return 1;
+    }
+    if (zeros == total) {
+        std::printf("RESULT: only digital silence. The microphone is muted, or Windows is blocking it.\n");
+        return 1;
+    }
+    std::printf("RESULT: audio arrives (%zu samples, loudest peak %.3f, %d speech segment%s).\n", total, loudest, segments,
+                segments == 1 ? "" : "s");
+    return 0;
+}
+
 }  // namespace
 
 int wmain(int argc, wchar_t** argv)
@@ -296,6 +360,7 @@ int wmain(int argc, wchar_t** argv)
             r.positional.insert(r.positional.begin(), a.Get("--record"));
             return RunRecord(r);
         }
+        if (a.Has("--mic-check")) return RunMicCheck(a);
     } catch (const std::exception& e) {
         Error("fatal: {}", e.what());
         return 1;

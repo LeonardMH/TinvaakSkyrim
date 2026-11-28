@@ -5,6 +5,7 @@
 
 #include <windows.h>
 
+#include "core/model/keys.h"
 #include "core/text/normalize.h"
 #include "plugin/hud.h"
 #include "plugin/test_mode.h"
@@ -49,6 +50,20 @@ std::filesystem::path RealPluginHome()
 std::int64_t UnixMs()
 {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+constexpr double kSettingsSaveDelaySec = 0.75;
+
+// The settings the vocabulary and matcher depend on: everything except the HUD, the microphone,
+// listening mode and keys, and developer options.
+std::string VocabSettingsKey(const Settings& s)
+{
+    auto j = nlohmann::json(s);
+    for (const char* k : { "hud", "micDevice", "mode", "vadSensitivity", "pushToTalk", "mute", "dev", "voiceEnabled",
+                           "inferenceThreads", "modelId" }) {
+        j.erase(k);
+    }
+    return j.dump();
 }
 
 }  // namespace
@@ -115,9 +130,27 @@ void Controller::OnPluginLoad()
             RunOnGameThread([this, code, text] {
                 if (code == "mic") ShowHud("Microphone: " + text, false);
             });
+        } else if (const auto* ms = std::get_if<ipc::MicStatus>(&m)) {
+            {
+                std::lock_guard lock(micMutex_);
+                micProblem_ = ms->ok ? std::string{} : ms->text;
+            }
+            if (ms->ok) {
+                logs::info("microphone: sound again");
+                RunOnGameThread([this] { ShowHud("Microphone working", true); });
+            } else {
+                logs::warn("microphone {}", ms->text);
+                auto text = ms->text;
+                RunOnGameThread([this, text] { ShowHud("Microphone " + text, false); });
+            }
         }
     };
     supervisor_.onReady = [this] {
+        {
+            // A new listener reports the microphone afresh.
+            std::lock_guard lock(micMutex_);
+            micProblem_.clear();
+        }
         // Runs on the supervisor thread: hand the current state to the new listener.
         if (auto snap = Vocab()) {
             auto phrases = snap->vocab->BiasPhrases();
@@ -143,6 +176,7 @@ void Controller::LoadFiles()
     if (auto j = persist::ReadJsonFile(paths_.userDir / "library.json")) {
         library_ = j->get<persist::Library>();
     }
+    vocabSettingsKey_ = VocabSettingsKey(settings_);
 }
 
 void Controller::OnDataLoaded()
@@ -251,31 +285,46 @@ void Controller::OnPlayerEquip(RE::FormID objectId, bool equipped)
 
 void Controller::OnPlayerContainerChanged() { MarkVocabularyDirty(); }
 
-void Controller::OnButton(RE::INPUT_DEVICE device, std::uint32_t code, bool down)
+InputDevice Controller::DeviceOf(RE::INPUT_DEVICE device)
 {
-    InputDevice d = InputDevice::None;
     switch (static_cast<int>(device)) {
-    case RE::INPUT_DEVICE::kKeyboard: d = InputDevice::Keyboard; break;
-    case RE::INPUT_DEVICE::kMouse: d = InputDevice::Mouse; break;
-    case RE::INPUT_DEVICE::kGamepad: d = InputDevice::Gamepad; break;
+    case RE::INPUT_DEVICE::kKeyboard: return InputDevice::Keyboard;
+    case RE::INPUT_DEVICE::kMouse: return InputDevice::Mouse;
+    case RE::INPUT_DEVICE::kGamepad: return InputDevice::Gamepad;
     default:
         if (REL::Module::IsVR()) {
             // VR controllers: odd = primary (right), even = secondary (left) in the VR enum.
             const int v = static_cast<int>(device);
-            if (v >= 3 && v <= 8) d = (v % 2 == 1) ? InputDevice::VrRight : InputDevice::VrLeft;
+            if (v >= 3 && v <= 8) return (v % 2 == 1) ? InputDevice::VrRight : InputDevice::VrLeft;
         }
-        break;
+        return InputDevice::None;
     }
-    if (d == InputDevice::None) return;
-    if (capture_) {
-        if (down) {
-            *capture_ = Binding{ d, code };
-            capture_ = nullptr;
-            SettingsChanged();
-        }
-        return;
+}
+
+bool Controller::CaptureBindingInput(RE::INPUT_DEVICE device, std::uint32_t code, bool down)
+{
+    Binding* target = capture_.load();
+    if (!target) return false;
+    const Binding pressed{ DeviceOf(device), code };
+    if (!pressed.Bound()) return false;
+    const bool keyboard = pressed.device == InputDevice::Keyboard;
+    const bool clears = keyboard && (code == kKeyDelete || code == kKeyBackspace);
+    if (!clears && !(keyboard && code == kKeyEscape) && !Bindable(pressed)) {
+        return false;  // left and right clicks still work the menu, so the button can cancel
     }
-    const Binding b{ d, code };
+    if (!down) return true;
+    if (capture_.exchange(nullptr) != target) return true;
+    if (keyboard && code == kKeyEscape) return true;  // cancelled
+    *target = clears ? Binding{} : pressed;
+    logs::info("bound {}", KeyName(*target));
+    SettingsChanged();
+    return true;
+}
+
+void Controller::OnButton(RE::INPUT_DEVICE device, std::uint32_t code, bool down)
+{
+    const Binding b{ DeviceOf(device), code };
+    if (!b.Bound()) return;
     if (settings_.mute.Bound() && b == settings_.mute && down) {
         muted_ = !muted_;
         ShowHud(muted_ ? "Muted" : "Listening", true);
@@ -358,6 +407,7 @@ double Controller::LastUtteranceAgo() const { return SteadySeconds() - lastUtter
 
 void Controller::Tick()
 {
+    if (settingsDirty_ && SteadySeconds() >= settingsSaveAt_) FlushSettings();
     game_.SetShoutHolds(settings_.dev.shoutHold2Sec, settings_.dev.shoutHold3Sec);
     game_.SetShoutViaInput(settings_.dev.shoutViaInput);
     const auto now = std::chrono::steady_clock::now();
@@ -408,15 +458,28 @@ void Controller::RebuildVocabulary()
 
 void Controller::UpdateListening(bool force)
 {
-    bool active = settings_.voiceEnabled && gameLoaded_ && !muted_;
-    if (active) {
-        if (auto* ui = RE::UI::GetSingleton()) {
-            // Never listen in menus, the console, dialogue, or while the game is paused.
-            active = !ui->GameIsPaused() && !ui->IsMenuOpen(RE::Console::MENU_NAME) &&
-                     !ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME) && !ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME) &&
-                     !ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
-        }
-        if (auto* p = Player(); !p || p->IsDead()) active = false;
+    // Never listen in menus, the console, dialogue, or while the game is paused.
+    const char* reason = nullptr;
+    if (!settings_.voiceEnabled) {
+        reason = "voice is off";
+    } else if (!gameLoaded_) {
+        reason = "no game loaded";
+    } else if (muted_) {
+        reason = "muted";
+    } else if (auto* ui = RE::UI::GetSingleton()) {
+        if (ui->GameIsPaused()) reason = "game paused";
+        else if (ui->IsMenuOpen(RE::Console::MENU_NAME)) reason = "console open";
+        else if (ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) reason = "in dialogue";
+        else if (ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME)) reason = "loading";
+        else if (ui->IsMenuOpen(RE::MainMenu::MENU_NAME)) reason = "main menu";
+    }
+    if (!reason) {
+        if (auto* p = Player(); !p || p->IsDead()) reason = "no living player";
+    }
+    const bool active = reason == nullptr;
+    if (const std::string now = reason ? reason : ""; now != listeningReason_) {
+        logs::info("listening: {}", active ? std::string("on") : "off (" + now + ")");
+        listeningReason_ = now;
     }
     const bool ptt = settings_.mode == ListenMode::PushToTalk;
     listeningActive_ = active;
@@ -505,9 +568,27 @@ void Controller::StartTeach(const std::string& key)
 
 void Controller::SettingsChanged()
 {
+    settingsSaveAt_ = SteadySeconds() + kSettingsSaveDelaySec;
+    settingsDirty_ = true;
+}
+
+void Controller::FlushSettings()
+{
+    std::lock_guard lock(settingsFileMutex_);
+    if (!settingsDirty_.exchange(false)) return;
     persist::WriteFileAtomic(paths_.userDir / "settings.json", nlohmann::json(settings_).dump(2));
-    MarkVocabularyDirty();
-    UpdateListening(true);
+    // Listening mode and sensitivity reach the listener on the next tick; the vocabulary is
+    // rebuilt only when something it depends on changed (not for the HUD or the microphone).
+    if (auto key = VocabSettingsKey(settings_); key != vocabSettingsKey_) {
+        vocabSettingsKey_ = std::move(key);
+        MarkVocabularyDirty();
+    }
+}
+
+std::string Controller::MicProblem() const
+{
+    std::lock_guard lock(micMutex_);
+    return micProblem_;
 }
 
 void Controller::SaveAliases() { persist::WriteFileAtomic(paths_.userDir / "aliases.json", persist::AliasesToJson(aliases_).dump(2)); }

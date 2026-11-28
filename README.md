@@ -41,7 +41,7 @@ Open mic is the default: just speak. Some examples:
 
 Every command word can be renamed, and each name can have extra spoken forms. Use the **Vocabulary** page's **Teach** button to record how you say an odd mod name.
 
-Push-to-talk and mute can be bound to any key, mouse button, gamepad button or VR controller button (General page). Both are unbound until you set them.
+Push-to-talk and mute can be bound to any key, mouse button (other than left and right), gamepad button or VR controller button (General page: press **Bind**, then the key; Esc cancels, Delete clears). Both are unbound until you set them.
 
 ## Privacy
 
@@ -52,6 +52,12 @@ Push-to-talk and mute can be bound to any key, mouse button, gamepad button or V
 ## Antivirus
 
 Some antivirus products are suspicious of a game spawning a helper that opens the microphone. `TinvaakListener.exe` is a plain console program started by `Tinvaak.dll`. If yours blocks it, allow it, or use the SHA-256 hashes on the release page to check the files.
+
+## If it doesn't hear you
+
+- **The indicator says "Mic muted" or "No mic sound".** Windows or the headset has the microphone muted, so Tinvaak gets only silence. Unmute it with the headset's mute button, or in Windows Settings > System > Sound > Input.
+- **Check the microphone outside the game.** From the folder that holds `TinvaakListener.exe` (`Data\SKSE\Plugins\Tinvaak`), run `TinvaakListener.exe --mic-check`. It opens the microphone the same way the game does for 5 seconds and prints its levels and whether Windows has it muted. Nothing is recorded. Add `--device "name"` to test another microphone (`--list-devices` lists them).
+- **The Log page** shows what Tinvaak heard and why it rejected anything.
 
 ## Data
 

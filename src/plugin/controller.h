@@ -62,7 +62,11 @@ public:
 
     // State for the UI and tests
     Settings& GetSettings() { return settings_; }
-    void SettingsChanged();  // apply and save
+    // The menu changed settings_ in place (it takes effect at once). The file is written, and the
+    // vocabulary rebuilt if a setting it depends on changed, once the edits pause; a slider being
+    // dragged calls this every frame.
+    void SettingsChanged();
+    void FlushSettings();  // write pending changes now (the menu closed)
     AliasTable& Aliases() { return aliases_; }
     void SaveAliases();
     persist::Library& Library() { return library_; }
@@ -82,6 +86,8 @@ public:
     [[nodiscard]] bool SpeechActive() const noexcept { return speechActive_; }
     [[nodiscard]] double LastUtteranceAgo() const;
     [[nodiscard]] const std::vector<std::string>& Devices() const { return devices_; }
+    // Why the microphone gives no sound ("muted in Windows or on the headset"), or empty.
+    [[nodiscard]] std::string MicProblem() const;
 
     void ShowHud(const std::string& text, bool ok = true);
     void RebuildVocabulary();       // game thread
@@ -89,8 +95,14 @@ public:
     void RequestLevelMeter();       // the General page is showing
     void RequestDevices();
     void StartTeach(const std::string& key);
+    // Key binding from the menu. Keys come through SKSE Menu Framework's input callback, because
+    // the game's own input events don't arrive while its menu is open.
     void BeginCaptureBinding(Binding* target) { capture_ = target; }
-    [[nodiscard]] bool CapturingBinding() const { return capture_ != nullptr; }
+    void CancelCaptureBinding() { capture_ = nullptr; }
+    [[nodiscard]] const Binding* CaptureTarget() const { return capture_.load(); }
+    // Returns true if the input was used for a binding (and should go no further).
+    bool CaptureBindingInput(RE::INPUT_DEVICE device, std::uint32_t code, bool down);
+    [[nodiscard]] static InputDevice DeviceOf(RE::INPUT_DEVICE device);
     void RestartListener();
     void ExportLog();
 
@@ -123,7 +135,15 @@ private:
     std::uint32_t generation_ = 0;
     std::uint64_t vocabSignature_ = 0;
     double lastSignatureCheck_ = 0.0;
-    bool vocabDirty_ = true;
+    std::atomic<bool> vocabDirty_{ true };
+
+    std::mutex settingsFileMutex_;
+    std::atomic<bool> settingsDirty_{ false };
+    std::atomic<double> settingsSaveAt_{ 0.0 };
+    std::string vocabSettingsKey_;  // the settings the vocabulary depends on, as last built
+
+    mutable std::mutex micMutex_;
+    std::string micProblem_;
 
     mutable std::mutex hudMutex_;
     HudState hud_;
@@ -145,7 +165,8 @@ private:
     bool ledgerNeedsIds_ = false;
     double loadedAt_ = 0.0;  // game clock at the last load, for matching the ledger's saved effects
     std::vector<std::string> devices_;
-    Binding* capture_ = nullptr;
+    std::atomic<Binding*> capture_{ nullptr };
+    std::string listeningReason_ = "starting";  // why listening is off; empty when on
 
     std::thread timer_;
     std::atomic<bool> timerRunning_{ false };

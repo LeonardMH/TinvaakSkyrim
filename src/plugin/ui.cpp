@@ -7,6 +7,7 @@
 
 #include "plugin/menu_framework.h"
 
+#include "core/model/keys.h"
 #include "core/outfit/wear.h"
 #include "core/recital/recorder.h"
 #include "core/text/normalize.h"
@@ -86,12 +87,52 @@ bool EnumCombo(const char* label, E& value, const std::array<const char*, N>& na
 std::string BindingText(const Binding& b)
 {
     if (!b.Bound()) return T("Unbound");
-    return std::format("{} {}", ToString(b.device), b.code);
+    return KeyName(b);
 }
 
 void Help(const char* text)
 {
     if (I::IsItemHovered()) I::SetTooltip("%s", text);
+}
+
+// "Push-to-talk key: N  [Bind] [Clear]". While binding, the next key pressed is taken (through
+// the framework's input callback, see OnMenuInput); Esc cancels, Delete or Backspace clears.
+bool BindingRow(Controller& c, const char* label, const char* id, Binding& b)
+{
+    bool changed = false;
+    I::PushID(id);
+    I::Text("%s: %s", label, BindingText(b).c_str());
+    I::SameLine();
+    const bool capturing = c.CaptureTarget() == &b;
+    if (I::Button(capturing ? T("Press a key (Esc cancels)") : T("Bind"))) {
+        if (capturing) c.CancelCaptureBinding();
+        else c.BeginCaptureBinding(&b);
+    }
+    I::SameLine();
+    if (I::Button(T("Clear"))) {
+        if (capturing) c.CancelCaptureBinding();
+        b = {};
+        changed = true;
+    }
+    I::PopID();
+    return changed;
+}
+
+bool __stdcall OnMenuInput(RE::InputEvent* event)
+{
+    if (!event || event->GetEventType() != RE::INPUT_EVENT_TYPE::kButton) return false;
+    const auto* button = event->AsButtonEvent();
+    if (!button) return false;
+    return Controller::Get().CaptureBindingInput(event->GetDevice(), button->GetIDCode(), button->IsDown());
+}
+
+void __stdcall OnMenuEvent(SKSEMenuFramework::Model::EventType type)
+{
+    if (type == SKSEMenuFramework::Model::kCloseMenu) {
+        auto& c = Controller::Get();
+        c.CancelCaptureBinding();
+        c.FlushSettings();
+    }
 }
 
 // Show, position and size of one HUD element. Returns true if anything changed.
@@ -133,6 +174,10 @@ void __stdcall General()
     }
     I::ProgressBar(std::clamp(c.MicLevel() * 8.0f, 0.0f, 1.0f), I::ImVec2{ -1.0f, 0.0f },
                    c.SpeechActive() ? T("speech") : T("microphone level"));
+    if (const auto mic = c.MicProblem(); !mic.empty()) {
+        I::TextColored(I::ImVec4{ 0.95f, 0.45f, 0.40f, 1.0f }, "%s %s", T("The microphone is"), mic.c_str());
+        I::TextWrapped("%s", T("Tinvaak hears only silence. Unmute it with the headset's mute button, or in Windows Settings > System > Sound > Input."));
+    }
     if (I::BeginCombo(T("Microphone"), s.micDevice.empty() ? T("System default") : s.micDevice.c_str())) {
         if (c.Devices().empty()) c.RequestDevices();
         if (I::Selectable(T("System default"), s.micDevice.empty())) {
@@ -156,22 +201,8 @@ void __stdcall General()
     I::SameLine();
     if (I::RadioButton(T("Push-to-talk"), &mode, 1)) changed = true;
     s.mode = static_cast<ListenMode>(mode);
-    I::Text("%s: %s", T("Push-to-talk key"), BindingText(s.pushToTalk).c_str());
-    I::SameLine();
-    if (I::Button(c.CapturingBinding() ? T("Press a key...##ptt") : T("Bind##ptt"))) c.BeginCaptureBinding(&s.pushToTalk);
-    I::SameLine();
-    if (I::Button(T("Clear##ptt"))) {
-        s.pushToTalk = {};
-        changed = true;
-    }
-    I::Text("%s: %s", T("Mute key"), BindingText(s.mute).c_str());
-    I::SameLine();
-    if (I::Button(c.CapturingBinding() ? T("Press a key...##mute") : T("Bind##mute"))) c.BeginCaptureBinding(&s.mute);
-    I::SameLine();
-    if (I::Button(T("Clear##mute"))) {
-        s.mute = {};
-        changed = true;
-    }
+    changed |= BindingRow(c, T("Push-to-talk key"), "ptt", s.pushToTalk);
+    changed |= BindingRow(c, T("Mute key"), "mute", s.mute);
     changed |= I::SliderFloat(T("Sensitivity"), &s.vadSensitivity, 0.0f, 1.0f, "%.2f");
     Help(T("Higher hears quieter speech, and more background noise."));
     changed |= I::SliderFloat(T("Acceptance threshold"), &s.acceptThreshold, 0.5f, 0.95f, "%.2f");
@@ -741,6 +772,11 @@ void Register()
         return;
     }
     SKSEMenuFramework::SetSection("Tinvaak");
+    // Kept alive for the whole session, as the framework requires.
+    static auto* input = SKSEMenuFramework::AddInputEvent(OnMenuInput);
+    static auto* events = SKSEMenuFramework::AddEvent(OnMenuEvent, 0.0f);
+    (void)input;
+    (void)events;
     SKSEMenuFramework::AddSectionItem("General", General);
     SKSEMenuFramework::AddSectionItem("Vocabulary", VocabularyPage);
     SKSEMenuFramework::AddSectionItem("Command words", CommandWordsPage);
