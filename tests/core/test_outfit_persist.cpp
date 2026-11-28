@@ -92,7 +92,7 @@ TEST_CASE("settings: defaults, round trip, lenient load, clamping")
     s.lore.books = { F(0xED5D3) };
     s.followers.nicknames["follower:skyrim.esm|0x0A2C94"] = { "housecarl" };
     s.excluded = { "skyrim.esm|0x012FCD" };
-    s.hud.line = { false, 0.4f, 0.8f, 1.5f };
+    s.hud.line = { false, 0.4f, 0.8f, 1.5f, HudAlign::Center };
     s.hud.fadeSec = 5.0f;
     nlohmann::json j = s;
     CHECK(j["schema"] == Settings::kSchema);
@@ -101,6 +101,8 @@ TEST_CASE("settings: defaults, round trip, lenient load, clamping")
     CHECK(back.hud.line.x == doctest::Approx(0.4f));
     CHECK(back.hud.line.y == doctest::Approx(0.8f));
     CHECK(back.hud.line.scale == doctest::Approx(1.5f));
+    CHECK(back.hud.line.align == HudAlign::Center);
+    CHECK(back.hud.indicator.align == HudAlign::Right);  // the default
     CHECK(back.hud.indicator.show);
     CHECK(back.hud.fadeSec == doctest::Approx(5.0f));
     CHECK(back.mode == ListenMode::PushToTalk);
@@ -118,8 +120,11 @@ TEST_CASE("settings: defaults, round trip, lenient load, clamping")
     CHECK(p.hud.indicator.x == doctest::Approx(0.97f));
     CHECK(p.inferenceThreads == 8);
 
-    auto wild = nlohmann::json::parse(R"({ "schema": 2, "hud": { "indicator": { "scale": 10, "x": -1 }, "fadeSec": 0 } })");
+    auto wild = nlohmann::json::parse(
+        R"({ "schema": 2, "hud": { "indicator": { "scale": 10, "x": -1, "align": "sideways" }, "line": { "align": "left" }, "fadeSec": 0 } })");
     auto w = wild.get<Settings>();
+    CHECK(w.hud.indicator.align == HudAlign::Right);
+    CHECK(w.hud.line.align == HudAlign::Left);
     CHECK(w.hud.indicator.scale == doctest::Approx(3.0f));
     CHECK(w.hud.indicator.x == doctest::Approx(0.0f));
     CHECK(w.hud.fadeSec == doctest::Approx(0.5f));

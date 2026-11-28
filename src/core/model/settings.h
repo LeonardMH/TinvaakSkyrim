@@ -54,13 +54,16 @@ struct FollowerSettings {
     std::map<std::string, std::vector<std::string>> nicknames;  // follower key -> nicknames
 };
 
+enum class HudAlign : std::uint8_t { Left, Center, Right };
+
 // One overlay element. Position and size apply to the Menu Framework overlay only; game
 // notifications (VR, or no Menu Framework) are placed by the game.
 struct HudElement {
     bool show = true;
-    float x = 0.97f;     // right edge, as a fraction of screen width
+    float x = 0.97f;     // where the text lines up (its left edge, center or right edge, per align), as a fraction of screen width
     float y = 0.06f;     // top, as a fraction of screen height
     float scale = 1.0f;  // text size relative to the menu font
+    HudAlign align = HudAlign::Right;
 };
 
 struct HudSettings {

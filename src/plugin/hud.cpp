@@ -51,27 +51,38 @@ void Draw(ImGuiMCP::ImDrawList* draw, const Text& t, float x, float y, ImGuiMCP:
     }
 }
 
-// A dot and a word; the element's (x, y) is its top right corner.
+// The left edge of something `width` wide whose left edge, center or right edge (per align) sits
+// at anchorX, kept on screen with `margin` to spare.
+float LeftEdge(float anchorX, float width, HudAlign align, float screenW, float margin = 0.0f)
+{
+    float left = anchorX - width;
+    if (align == HudAlign::Left) left = anchorX;
+    else if (align == HudAlign::Center) left = anchorX - 0.5f * width;
+    return std::clamp(left, margin, std::max(margin, screenW - width - margin));
+}
+
+// A dot and a word; the element's x is where it lines up (per its alignment), y its top.
 void DrawIndicator(ImGuiMCP::ImDrawList* draw, float w, float h, const HudElement& e, const char* label, ImGuiMCP::ImU32 dot)
 {
     const Text t = TextAt(e.scale);
     const float radius = 0.3f * t.size;
     const float gap = 0.45f * t.size;
     const float width = 2.0f * radius + gap + Width(t, label);
-    const float left = std::max(0.0f, w * e.x - width);
+    const float left = LeftEdge(w * e.x, width, e.align, w);
     const float top = h * e.y;
     ImGuiMCP::ImDrawListManager::AddCircleFilled(draw, ImGuiMCP::ImVec2{ left + radius, top + 0.5f * t.size }, radius, dot, 12);
     Draw(draw, t, left + 2.0f * radius + gap, top, Rgba(230, 230, 230, 0.75f), label);
 }
 
-// The text on a dark backing; the element's (x, y) is the text's top right corner.
+// The text on a dark backing; the element's x is where the text lines up (per its alignment),
+// y its top.
 void DrawLine(ImGuiMCP::ImDrawList* draw, float w, float h, const HudElement& e, const std::string& text, bool ok, float alpha)
 {
     const Text t = TextAt(e.scale);
     const float padX = 0.6f * t.size;
     const float padY = 0.25f * t.size;
     const float textW = Width(t, text.c_str());
-    const float x = std::max(padX, w * e.x - textW);
+    const float x = LeftEdge(w * e.x, textW, e.align, w, padX);
     const float top = h * e.y;
     ImGuiMCP::ImDrawListManager::AddRectFilled(draw, ImGuiMCP::ImVec2{ x - padX, top - padY },
                                               ImGuiMCP::ImVec2{ x + textW + padX, top + t.size + padY },

@@ -19,6 +19,7 @@ constexpr Table<EquipStyle, 3> kStyles{ { { EquipStyle::Vanilla, "vanilla" }, { 
 constexpr Table<PotionPolicy, 3> kPotions{ { { PotionPolicy::Strongest, "strongest" }, { PotionPolicy::Weakest, "weakest" }, { PotionPolicy::SmallestThatCovers, "smallestThatCovers" } } };
 constexpr Table<InputDevice, 6> kDevices{ { { InputDevice::None, "none" }, { InputDevice::Keyboard, "keyboard" }, { InputDevice::Mouse, "mouse" }, { InputDevice::Gamepad, "gamepad" }, { InputDevice::VrLeft, "vrLeft" }, { InputDevice::VrRight, "vrRight" } } };
 constexpr Table<CastMode, 2> kCast{ { { CastMode::Native, "native" }, { CastMode::Quick, "quick" } } };
+constexpr Table<HudAlign, 3> kAligns{ { { HudAlign::Right, "right" }, { HudAlign::Left, "left" }, { HudAlign::Center, "center" } } };
 
 template <class E, std::size_t N>
 std::string_view Name(E v, const Table<E, N>& t)
@@ -74,7 +75,7 @@ namespace {
 
 nlohmann::json ElementJson(const HudElement& e)
 {
-    return { { "show", e.show }, { "x", e.x }, { "y", e.y }, { "scale", e.scale } };
+    return { { "show", e.show }, { "x", e.x }, { "y", e.y }, { "scale", e.scale }, { "align", Name(e.align, kAligns) } };
 }
 
 void ReadElement(const nlohmann::json& hud, const char* key, HudElement& e)
@@ -85,6 +86,7 @@ void ReadElement(const nlohmann::json& hud, const char* key, HudElement& e)
     Get(*it, "x", e.x);
     Get(*it, "y", e.y);
     Get(*it, "scale", e.scale);
+    e.align = Parse(*it, "align", kAligns, e.align);
     e.x = std::clamp(e.x, 0.0f, 1.0f);
     e.y = std::clamp(e.y, 0.0f, 0.98f);
     e.scale = std::clamp(e.scale, 0.5f, 3.0f);

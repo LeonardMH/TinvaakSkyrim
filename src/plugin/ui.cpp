@@ -135,7 +135,29 @@ void __stdcall OnMenuEvent(SKSEMenuFramework::Model::EventType type)
     }
 }
 
-// Show, position and size of one HUD element. Returns true if anything changed.
+// A slider with a box beside it for typing an exact value. Returns true if the value changed.
+bool SliderWithBox(const char* label, float* v, float min, float max, const char* format, const char* help = nullptr)
+{
+    bool changed = false;
+    I::PushID(label);
+    const float box = I::GetFontSize() * 5.0f;
+    const float slider = std::max(box, I::GetContentRegionAvail().x - box - I::GetFontSize() * 9.0f);
+    I::SetNextItemWidth(slider);
+    changed |= I::SliderFloat("##slider", v, min, max, format, I::ImGuiSliderFlags_AlwaysClamp);
+    if (help) Help(help);
+    I::SameLine();
+    I::SetNextItemWidth(box);
+    if (I::InputFloat("##value", v, 0.0f, 0.0f, format)) {
+        *v = std::clamp(*v, min, max);
+        changed = true;
+    }
+    I::SameLine();
+    I::Text("%s", label);
+    I::PopID();
+    return changed;
+}
+
+// Show, alignment, position and size of one HUD element. Returns true if anything changed.
 bool HudElementControls(const char* name, const char* id, HudElement& e)
 {
     bool changed = false;
@@ -143,11 +165,20 @@ bool HudElementControls(const char* name, const char* id, HudElement& e)
     changed |= I::Checkbox(name, &e.show);
     if (e.show) {
         I::Indent();
-        changed |= I::SliderFloat(T("Position X"), &e.x, 0.0f, 1.0f, "%.2f");
-        Help(T("Where its right edge sits: 0 is the left of the screen, 1 the right."));
-        changed |= I::SliderFloat(T("Position Y"), &e.y, 0.0f, 0.98f, "%.2f");
-        Help(T("Where its top sits: 0 is the top of the screen, 1 the bottom."));
-        changed |= I::SliderFloat(T("Size"), &e.scale, 0.5f, 3.0f, "%.2f");
+        int align = static_cast<int>(e.align);
+        I::Text("%s:", T("Alignment"));
+        I::SameLine();
+        changed |= I::RadioButton(T("Left"), &align, static_cast<int>(HudAlign::Left));
+        I::SameLine();
+        changed |= I::RadioButton(T("Center"), &align, static_cast<int>(HudAlign::Center));
+        I::SameLine();
+        changed |= I::RadioButton(T("Right"), &align, static_cast<int>(HudAlign::Right));
+        e.align = static_cast<HudAlign>(align);
+        changed |= SliderWithBox(T("Position X"), &e.x, 0.0f, 1.0f, "%.3f",
+                                 T("The point the text lines up on (its left edge, center or right edge, per Alignment): 0 is the left of the screen, 1 the right."));
+        changed |= SliderWithBox(T("Position Y"), &e.y, 0.0f, 0.98f, "%.3f",
+                                 T("Where its top sits: 0 is the top of the screen, 1 the bottom."));
+        changed |= SliderWithBox(T("Size"), &e.scale, 0.5f, 3.0f, "%.3f");
         I::Unindent();
     }
     I::PopID();
@@ -224,7 +255,7 @@ void __stdcall General()
     changed |= HudElementControls(T("Result line"), "line", s.hud.line);
     if (s.hud.line.show) {
         I::Indent();
-        changed |= I::SliderFloat(T("Stays for (seconds)"), &s.hud.fadeSec, 0.5f, 10.0f, "%.1f");
+        changed |= SliderWithBox(T("Stays for (seconds)"), &s.hud.fadeSec, 0.5f, 10.0f, "%.2f");
         I::Unindent();
     }
     if (I::Button(T("Reset HUD layout"))) {
