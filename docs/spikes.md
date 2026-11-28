@@ -22,12 +22,13 @@ M0 ran as part of the one-shot build (2026-11-27), not on a throwaway branch: ea
 - **VAD pre-roll.** Silero marks speech a little late, so the first consonant was lost: "cast" was heard as "asked" or "past", "Ice Storm" as "thy storm". The VAD now keeps 300 ms of audio before each detected segment. Zipformer went from 73.1% to 85.7%.
 - **Filler words.** The recognizer adds a leading "the", "a", "and", "to" or "with" from breath noise. The matcher skips up to two leading fillers and a trailing "please" or "now", at 0.03 each. "an" is deliberately not a filler, because "an equip" is usually a misheard "unequip".
 - **Exact transcripts win.** When the words heard are exactly one name, a sound-alike that was not heard exactly can no longer make the command ambiguous.
+- **Dovahzul sound-alikes.** Each shout's words also get an English spelling ("zun hal veek" for "zun haal viik", "fus ro da"). Shouts went from 15 to 17 of 48 and overall from 86.5% to 87.0%, still with no false triggers.
 - **Hotwords tokenizer.** The zipformer release has no `bpe.vocab`, which plain-text hotwords need. `tools/fetch_models.py` fetches the training repo's `bpe.model` at a pinned revision and converts it.
 
 **Against the pass bar**
 
-- Correct command: 86.5% (bar: 95%). Not met on synthetic voices. The misses are mostly:
-  - Dovahzul (15 of 48 shout clips right). Windows voices don't know the words and mangle them; real players say them as the game does.
+- Correct command: 87.0% with the sound-alikes (bar: 95%). Not met on synthetic voices. The misses are mostly:
+  - Dovahzul (17 of 48 shout clips right). Windows voices don't know the words and mangle them; real players say them as the game does.
   - Single short words ("halt", "kaan").
   - Invented names the TTS mispronounces ("Hethoth's Grimoire").
 - False triggers: 0 of 90 chatter clips (bar: at most 1). Met. The 10-minute open-mic recording needs the real microphone and is on the checklist.

@@ -28,7 +28,21 @@ Tinvaak's own source code is MIT (see `LICENSE`). Every dependency is listed her
 
 ## Models
 
-Speech models are downloaded by `tools/fetch_models.py` (SHA-256 pinned) and shipped read-only under `Data/SKSE/Plugins/Tinvaak/models/`. Their licenses are listed in the next section once the model is chosen (spike S1).
+Speech models are downloaded by `tools/fetch_models.py` (SHA-256 pinned) and shipped read-only under `Data/SKSE/Plugins/Tinvaak/models/`.
+
+| Model | Use | License | Source |
+| --- | --- | --- | --- |
+| Silero VAD (`silero_vad.onnx`) | voice activity detection, shipped | MIT | sherpa-onnx `asr-models` release |
+| `sherpa-onnx-zipformer-small-en-2023-06-26` (int8 encoder and joiner, fp32 decoder) | speech recognition, shipped (spike S1 pick) | Apache-2.0 (icefall / k2-fsa, trained on LibriSpeech) | sherpa-onnx `asr-models` release |
+| `bpe.model` for that zipformer | builds `bpe.vocab` for hotwords at fetch time | Apache-2.0 | `Zengwei/icefall-asr-librispeech-zipformer-small-2023-05-16` on Hugging Face, revision `295a92f` |
+| Moonshine tiny-en and base-en (quantized, 2026-02-27) | S1 comparison only, not shipped | MIT (Useful Sensors) | sherpa-onnx `asr-models` release |
+
+## Development tools (not shipped)
+
+| Tool | Use | License |
+| --- | --- | --- |
+| Windows built-in voices (System.Speech) | synthetic clips for the S1 first pass (`tools/synth_clips.ps1`) | part of Windows |
+| Python 3 standard library | `tools/*.py` | PSF |
 
 ## Runtime requirements (not redistributed)
 
