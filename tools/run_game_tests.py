@@ -3,7 +3,7 @@
 1. Refuses to start while MO2 or Skyrim is running.
 2. Deploys the build to mods/Tinvaak (dev) with the test scripts.
 3. Saves what it must put back: MO2's selected profile, the shared overwrite folder, and
-   Tinvaak's own settings, aliases and library files.
+   Tinvaak's own settings, aliases, library and vocabulary files.
 4. Writes testrun.json (which turns on the plugin's test mode) and launches the game through
    MO2's "LoreRim" (SKSE) executable with the Tinvaak Dev profile.
 5. Waits for TinvaakTestReport.json; the plugin quits the game when done. After a timeout it
@@ -368,7 +368,7 @@ def main() -> int:
     user_backup.mkdir()
     USER_DIR.mkdir(parents=True, exist_ok=True)
     kept = []
-    for name in ("settings.json", "aliases.json", "library.json"):
+    for name in ("settings.json", "aliases.json", "library.json", "vocabulary.json"):
         for suffix in ("", ".bak"):
             f = USER_DIR / (name + suffix)
             if f.exists():
@@ -416,7 +416,7 @@ def main() -> int:
         restore_selected_profile(ini, selected)
         for name in kept:
             shutil.copy2(user_backup / name, USER_DIR / name)
-        for name in ("settings.json", "aliases.json", "library.json"):
+        for name in ("settings.json", "aliases.json", "library.json", "vocabulary.json"):
             if name not in kept and (USER_DIR / name).exists():
                 (USER_DIR / name).unlink()
 

@@ -454,6 +454,23 @@ void Controller::RebuildVocabulary()
     supervisor_.Send(ipc::SetVocabulary{ generation_, phrases });
     logs::info("vocabulary {}: {} entries, {} phrases, {} clashes ({:.1f} ms)", generation_, vocab->Entries().size(),
                phrases.size(), vocab->Clashes().size(), (SteadySeconds() - t0) * 1000.0);
+    WriteVocabularyFile(*vocab);
+}
+
+void Controller::WriteVocabularyFile(const Vocabulary& vocab)
+{
+    // What this character can say, in the recognition harness's format, for
+    // tools/make_voice_test.py (a voice test built from your own spells and items).
+    nlohmann::json entries = nlohmann::json::array();
+    for (const auto& e : vocab.Entries()) {
+        nlohmann::json j{ { "kind", ToString(e.kind) }, { "display", e.display }, { "key", e.key }, { "spoken", e.spoken } };
+        if (e.form.Valid()) j["form"] = e.form;
+        if (e.words) j["words"] = e.words;
+        if (e.twoHanded) j["twoHanded"] = true;
+        if (!e.extraForms.empty()) j["extraForms"] = e.extraForms;
+        entries.push_back(std::move(j));
+    }
+    persist::WriteFileAtomic(paths_.userDir / "vocabulary.json", entries.dump(1));
 }
 
 void Controller::UpdateListening(bool force)

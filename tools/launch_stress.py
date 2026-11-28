@@ -131,7 +131,7 @@ def main() -> int:
     user_backup.mkdir()
     rg.USER_DIR.mkdir(parents=True, exist_ok=True)
     kept = []
-    for name in ("settings.json", "aliases.json", "library.json"):
+    for name in ("settings.json", "aliases.json", "library.json", "vocabulary.json"):
         for suffix in ("", ".bak"):
             f = rg.USER_DIR / (name + suffix)
             if f.exists():
@@ -178,7 +178,7 @@ def main() -> int:
         rg.restore_selected_profile(ini, selected)
         for name in kept:
             shutil.copy2(user_backup / name, rg.USER_DIR / name)
-        for name in ("settings.json", "aliases.json", "library.json"):
+        for name in ("settings.json", "aliases.json", "library.json", "vocabulary.json"):
             if name not in kept and (rg.USER_DIR / name).exists():
                 (rg.USER_DIR / name).unlink()
 

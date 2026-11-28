@@ -26,3 +26,6 @@ out/
 .vscode/
 *.user
 __pycache__/
+
+# your own voice recordings and prompt lists (tools/make_voice_test.py, --record)
+recordings/

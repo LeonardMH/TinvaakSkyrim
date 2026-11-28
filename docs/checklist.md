@@ -12,19 +12,20 @@ Automation covered what it can see: unit tests, the recognition harness on synth
 
 ## 1. Your voice: the real S1 bake-off (about 15 minutes)
 
-From a terminal in the repo:
+The test is built from your own character: load a save in the game you'll test (Ultra) once with this build, so Tinvaak writes what you can say to `SKSE\Tinvaak\vocabulary.json`. Then, from a terminal in the repo:
 
 ```powershell
-build\windows\x64\releasedbg\TinvaakListener.exe --models models --record tests\harness\synthetic.json recordings\michael
+python tools\make_voice_test.py
+build\windows\x64\releasedbg\TinvaakListener.exe --models models --record recordings\personal-prompts.json recordings\personal
 ```
 
-It shows each phrase (about 190); say it, pause, and it moves on. Use your normal headset (the G733), in a normal room. Then:
+It shows each phrase (about 150, from your spells, shouts, items and potions, plus everyday chatter); say it, pause, and it moves on. Use your normal headset (the G733), in a normal room. Then:
 
 ```powershell
-build\windows\x64\releasedbg\TinvaakListener.exe --models models --harness recordings\michael\manifest.json --model sherpa-onnx-zipformer-small-en-2023-06-26
+build\windows\x64\releasedbg\TinvaakListener.exe --models models --harness recordings\personal\manifest.json
 ```
 
-**Pass:** at least 95% correct and at most 1 false trigger. Send me the printed table (and `recordings\michael\results\manifest.json` if you can). The recordings stay on your PC; `recordings\` is not in git.
+**Pass:** at least 95% correct and at most 1 false trigger. Tell me when it's done; I read the results in `recordings\personal\results\`. The phrase list and the recordings stay on your PC; `recordings\` is git-ignored.
 
 ## 2. Thirty minutes of open-mic play (Tinvaak Dev)
 

@@ -116,6 +116,7 @@ private:
     void StartTimer();
     void StartListener();
     void UpdateListening(bool force = false);
+    void WriteVocabularyFile(const Vocabulary& vocab);
     void ExecuteOnGameThread(Command command, std::int64_t logKey);
     void ReidentifyLedger();
     void LoadFiles();
