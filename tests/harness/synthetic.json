@@ -1,0 +1,7320 @@
+{
+ "name": "synthetic",
+ "description": "Windows TTS voices; spike S1 first pass",
+ "vocabulary": [
+  {
+   "kind": "spell",
+   "display": "Flames",
+   "key": "spell:flames"
+  },
+  {
+   "kind": "spell",
+   "display": "Frostbite",
+   "key": "spell:frostbite"
+  },
+  {
+   "kind": "spell",
+   "display": "Sparks",
+   "key": "spell:sparks"
+  },
+  {
+   "kind": "spell",
+   "display": "Firebolt",
+   "key": "spell:firebolt"
+  },
+  {
+   "kind": "spell",
+   "display": "Ice Spike",
+   "key": "spell:icespike"
+  },
+  {
+   "kind": "spell",
+   "display": "Lightning Bolt",
+   "key": "spell:lightningbolt"
+  },
+  {
+   "kind": "spell",
+   "display": "Fireball",
+   "key": "spell:fireball"
+  },
+  {
+   "kind": "spell",
+   "display": "Ice Storm",
+   "key": "spell:icestorm"
+  },
+  {
+   "kind": "spell",
+   "display": "Chain Lightning",
+   "key": "spell:chainlightning"
+  },
+  {
+   "kind": "spell",
+   "display": "Incinerate",
+   "key": "spell:incinerate"
+  },
+  {
+   "kind": "spell",
+   "display": "Icy Spear",
+   "key": "spell:icyspear"
+  },
+  {
+   "kind": "spell",
+   "display": "Thunderbolt",
+   "key": "spell:thunderbolt"
+  },
+  {
+   "kind": "spell",
+   "display": "Wall of Flames",
+   "key": "spell:wallofflames"
+  },
+  {
+   "kind": "spell",
+   "display": "Fire Rune",
+   "key": "spell:firerune"
+  },
+  {
+   "kind": "spell",
+   "display": "Frost Rune",
+   "key": "spell:frostrune"
+  },
+  {
+   "kind": "spell",
+   "display": "Healing",
+   "key": "spell:healing"
+  },
+  {
+   "kind": "spell",
+   "display": "Fast Healing",
+   "key": "spell:fasthealing"
+  },
+  {
+   "kind": "spell",
+   "display": "Close Wounds",
+   "key": "spell:closewounds"
+  },
+  {
+   "kind": "spell",
+   "display": "Healing Hands",
+   "key": "spell:healinghands"
+  },
+  {
+   "kind": "spell",
+   "display": "Heal Other",
+   "key": "spell:healother"
+  },
+  {
+   "kind": "spell",
+   "display": "Grand Healing",
+   "key": "spell:grandhealing"
+  },
+  {
+   "kind": "spell",
+   "display": "Lesser Ward",
+   "key": "spell:lesserward"
+  },
+  {
+   "kind": "spell",
+   "display": "Steadfast Ward",
+   "key": "spell:steadfastward"
+  },
+  {
+   "kind": "spell",
+   "display": "Greater Ward",
+   "key": "spell:greaterward"
+  },
+  {
+   "kind": "spell",
+   "display": "Turn Undead",
+   "key": "spell:turnundead"
+  },
+  {
+   "kind": "spell",
+   "display": "Oakflesh",
+   "key": "spell:oakflesh"
+  },
+  {
+   "kind": "spell",
+   "display": "Stoneflesh",
+   "key": "spell:stoneflesh"
+  },
+  {
+   "kind": "spell",
+   "display": "Ironflesh",
+   "key": "spell:ironflesh"
+  },
+  {
+   "kind": "spell",
+   "display": "Ebonyflesh",
+   "key": "spell:ebonyflesh"
+  },
+  {
+   "kind": "spell",
+   "display": "Dragonhide",
+   "key": "spell:dragonhide"
+  },
+  {
+   "kind": "spell",
+   "display": "Candlelight",
+   "key": "spell:candlelight"
+  },
+  {
+   "kind": "spell",
+   "display": "Magelight",
+   "key": "spell:magelight"
+  },
+  {
+   "kind": "spell",
+   "display": "Detect Life",
+   "key": "spell:detectlife"
+  },
+  {
+   "kind": "spell",
+   "display": "Waterbreathing",
+   "key": "spell:waterbreathing"
+  },
+  {
+   "kind": "spell",
+   "display": "Telekinesis",
+   "key": "spell:telekinesis"
+  },
+  {
+   "kind": "spell",
+   "display": "Paralyze",
+   "key": "spell:paralyze"
+  },
+  {
+   "kind": "spell",
+   "display": "Equilibrium",
+   "key": "spell:equilibrium"
+  },
+  {
+   "kind": "spell",
+   "display": "Clairvoyance",
+   "key": "spell:clairvoyance"
+  },
+  {
+   "kind": "spell",
+   "display": "Muffle",
+   "key": "spell:muffle"
+  },
+  {
+   "kind": "spell",
+   "display": "Invisibility",
+   "key": "spell:invisibility"
+  },
+  {
+   "kind": "spell",
+   "display": "Fury",
+   "key": "spell:fury"
+  },
+  {
+   "kind": "spell",
+   "display": "Calm",
+   "key": "spell:calm"
+  },
+  {
+   "kind": "spell",
+   "display": "Courage",
+   "key": "spell:courage"
+  },
+  {
+   "kind": "spell",
+   "display": "Fear",
+   "key": "spell:fear"
+  },
+  {
+   "kind": "spell",
+   "display": "Pacify",
+   "key": "spell:pacify"
+  },
+  {
+   "kind": "spell",
+   "display": "Frenzy",
+   "key": "spell:frenzy"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Familiar",
+   "key": "spell:conjurefamiliar"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Flame Atronach",
+   "key": "spell:conjureflameatronach"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Frost Atronach",
+   "key": "spell:conjurefrostatronach"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Storm Atronach",
+   "key": "spell:conjurestormatronach"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Dremora Lord",
+   "key": "spell:conjuredremoralord"
+  },
+  {
+   "kind": "spell",
+   "display": "Bound Sword",
+   "key": "spell:boundsword"
+  },
+  {
+   "kind": "spell",
+   "display": "Bound Bow",
+   "key": "spell:boundbow"
+  },
+  {
+   "kind": "spell",
+   "display": "Raise Zombie",
+   "key": "spell:raisezombie"
+  },
+  {
+   "kind": "spell",
+   "display": "Reanimate Corpse",
+   "key": "spell:reanimatecorpse"
+  },
+  {
+   "kind": "spell",
+   "display": "Soul Trap",
+   "key": "spell:soultrap"
+  },
+  {
+   "kind": "spell",
+   "display": "Banish Daedra",
+   "key": "spell:banishdaedra"
+  },
+  {
+   "kind": "spell",
+   "display": "Stendarr's Aura",
+   "key": "spell:stendarrsaura"
+  },
+  {
+   "kind": "spell",
+   "display": "Deliver Unto Vaermina",
+   "key": "spell:deliveruntovaermina"
+  },
+  {
+   "kind": "spell",
+   "display": "Creeping Cold",
+   "key": "spell:creepingcold"
+  },
+  {
+   "kind": "spell",
+   "display": "Valkyrie's Embrace",
+   "key": "spell:valkyriesembrace"
+  },
+  {
+   "kind": "spell",
+   "display": "Lich Servant",
+   "key": "spell:lichservant"
+  },
+  {
+   "kind": "spell",
+   "display": "Enslave the Weak",
+   "key": "spell:enslavetheweak"
+  },
+  {
+   "kind": "spell",
+   "display": "Battlemage Plasma Flux",
+   "key": "spell:battlemageplasmaflux"
+  },
+  {
+   "kind": "spell",
+   "display": "Thundercrack",
+   "key": "spell:thundercrack"
+  },
+  {
+   "kind": "spell",
+   "display": "Firebloom",
+   "key": "spell:firebloom"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Deadeye Captain",
+   "key": "spell:conjuredeadeyecaptain"
+  },
+  {
+   "kind": "spell",
+   "display": "Dispel Magic",
+   "key": "spell:dispelmagic"
+  },
+  {
+   "kind": "spell",
+   "display": "Battlemage Vortex Storm",
+   "key": "spell:battlemagevortexstorm"
+  },
+  {
+   "kind": "spell",
+   "display": "Natural Barrier",
+   "key": "spell:naturalbarrier"
+  },
+  {
+   "kind": "spell",
+   "display": "Corpse Explosion",
+   "key": "spell:corpseexplosion"
+  },
+  {
+   "kind": "spell",
+   "display": "Harrowing Dirge",
+   "key": "spell:harrowingdirge"
+  },
+  {
+   "kind": "spell",
+   "display": "Milestones",
+   "key": "spell:milestones"
+  },
+  {
+   "kind": "spell",
+   "display": "Ocato's Recital",
+   "key": "spell:ocatosrecital"
+  },
+  {
+   "kind": "spell",
+   "display": "Fabricate Object",
+   "key": "spell:fabricateobject"
+  },
+  {
+   "kind": "spell",
+   "display": "Acceleration Rune",
+   "key": "spell:accelerationrune"
+  },
+  {
+   "kind": "spell",
+   "display": "Twister",
+   "key": "spell:twister"
+  },
+  {
+   "kind": "spell",
+   "display": "Volcano",
+   "key": "spell:volcano"
+  },
+  {
+   "kind": "spell",
+   "display": "Death March",
+   "key": "spell:deathmarch"
+  },
+  {
+   "kind": "spell",
+   "display": "Locate Object",
+   "key": "spell:locateobject"
+  },
+  {
+   "kind": "spell",
+   "display": "Avenging Blast",
+   "key": "spell:avengingblast"
+  },
+  {
+   "kind": "spell",
+   "display": "Power of the Master",
+   "key": "spell:powerofthemaster"
+  },
+  {
+   "kind": "spell",
+   "display": "Meridia's Star",
+   "key": "spell:meridiasstar"
+  },
+  {
+   "kind": "spell",
+   "display": "Bond of Summoning",
+   "key": "spell:bondofsummoning"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Herne",
+   "key": "spell:conjureherne"
+  },
+  {
+   "kind": "spell",
+   "display": "Breath of Arkay",
+   "key": "spell:breathofarkay"
+  },
+  {
+   "kind": "spell",
+   "display": "King's Heart",
+   "key": "spell:kingsheart"
+  },
+  {
+   "kind": "spell",
+   "display": "Grace of Water",
+   "key": "spell:graceofwater"
+  },
+  {
+   "kind": "spell",
+   "display": "Hethoth's Grimoire",
+   "key": "spell:hethothsgrimoire"
+  },
+  {
+   "kind": "spell",
+   "display": "Pyroclasm",
+   "key": "spell:pyroclasm"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Gateway Wraith",
+   "key": "spell:conjuregatewaywraith"
+  },
+  {
+   "kind": "spell",
+   "display": "Tears of Blood",
+   "key": "spell:tearsofblood"
+  },
+  {
+   "kind": "spell",
+   "display": "Apocalypse",
+   "key": "spell:apocalypse"
+  },
+  {
+   "kind": "spell",
+   "display": "Doomfire",
+   "key": "spell:doomfire"
+  },
+  {
+   "kind": "spell",
+   "display": "Ember Bolt",
+   "key": "spell:emberbolt"
+  },
+  {
+   "kind": "spell",
+   "display": "Wither",
+   "key": "spell:wither"
+  },
+  {
+   "kind": "spell",
+   "display": "Oathbound Guardian",
+   "key": "spell:oathboundguardian"
+  },
+  {
+   "kind": "spell",
+   "display": "Shadowbond",
+   "key": "spell:shadowbond"
+  },
+  {
+   "kind": "spell",
+   "display": "Conjure Cat Totem",
+   "key": "spell:conjurecattotem"
+  },
+  {
+   "kind": "spell",
+   "display": "Carbonize",
+   "key": "spell:carbonize"
+  },
+  {
+   "kind": "spell",
+   "display": "Mind Control",
+   "key": "spell:mindcontrol"
+  },
+  {
+   "kind": "spell",
+   "display": "Alarm",
+   "key": "spell:alarm"
+  },
+  {
+   "kind": "spell",
+   "display": "Pull From Eternity",
+   "key": "spell:pullfrometernity"
+  },
+  {
+   "kind": "spell",
+   "display": "Channel Energies",
+   "key": "spell:channelenergies"
+  },
+  {
+   "kind": "spell",
+   "display": "Fracture",
+   "key": "spell:fracture"
+  },
+  {
+   "kind": "spell",
+   "display": "Sotha's Maelstrom",
+   "key": "spell:sothasmaelstrom"
+  },
+  {
+   "kind": "spell",
+   "display": "Suspend",
+   "key": "spell:suspend"
+  },
+  {
+   "kind": "spell",
+   "display": "Elemental Sparks",
+   "key": "spell:elementalsparks"
+  },
+  {
+   "kind": "spell",
+   "display": "Wyrd",
+   "key": "spell:wyrd"
+  },
+  {
+   "kind": "spell",
+   "display": "Daedric Crescent",
+   "key": "spell:daedriccrescent"
+  },
+  {
+   "kind": "spell",
+   "display": "Loot Magnet",
+   "key": "spell:lootmagnet"
+  },
+  {
+   "kind": "spell",
+   "display": "Deep Storage",
+   "key": "spell:deepstorage"
+  },
+  {
+   "kind": "spell",
+   "display": "Empathic Agony",
+   "key": "spell:empathicagony"
+  },
+  {
+   "kind": "spell",
+   "display": "Wind Running",
+   "key": "spell:windrunning"
+  },
+  {
+   "kind": "spell",
+   "display": "Splash",
+   "key": "spell:splash"
+  },
+  {
+   "kind": "spell",
+   "display": "Hemorrhage",
+   "key": "spell:hemorrhage"
+  },
+  {
+   "kind": "spell",
+   "display": "Resurgence",
+   "key": "spell:resurgence"
+  },
+  {
+   "kind": "spell",
+   "display": "Ice Shiv",
+   "key": "spell:iceshiv"
+  },
+  {
+   "kind": "shout",
+   "display": "Unrelenting Force",
+   "key": "shout:unrelentingforce"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Unrelenting Force",
+   "key": "shout:unrelentingforce#1",
+   "words": 1,
+   "extraForms": [
+    "fus"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Unrelenting Force",
+   "key": "shout:unrelentingforce#2",
+   "words": 2,
+   "extraForms": [
+    "fus ro"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Unrelenting Force",
+   "key": "shout:unrelentingforce#3",
+   "words": 3,
+   "extraForms": [
+    "fus ro dah"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Whirlwind Sprint",
+   "key": "shout:whirlwindsprint"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Whirlwind Sprint",
+   "key": "shout:whirlwindsprint#1",
+   "words": 1,
+   "extraForms": [
+    "wuld"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Whirlwind Sprint",
+   "key": "shout:whirlwindsprint#2",
+   "words": 2,
+   "extraForms": [
+    "wuld nah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Whirlwind Sprint",
+   "key": "shout:whirlwindsprint#3",
+   "words": 3,
+   "extraForms": [
+    "wuld nah kest"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Fire Breath",
+   "key": "shout:firebreath"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Fire Breath",
+   "key": "shout:firebreath#1",
+   "words": 1,
+   "extraForms": [
+    "yol"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Fire Breath",
+   "key": "shout:firebreath#2",
+   "words": 2,
+   "extraForms": [
+    "yol toor"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Fire Breath",
+   "key": "shout:firebreath#3",
+   "words": 3,
+   "extraForms": [
+    "yol toor shul"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Frost Breath",
+   "key": "shout:frostbreath"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Frost Breath",
+   "key": "shout:frostbreath#1",
+   "words": 1,
+   "extraForms": [
+    "fo"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Frost Breath",
+   "key": "shout:frostbreath#2",
+   "words": 2,
+   "extraForms": [
+    "fo krah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Frost Breath",
+   "key": "shout:frostbreath#3",
+   "words": 3,
+   "extraForms": [
+    "fo krah diin"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Become Ethereal",
+   "key": "shout:becomeethereal"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Become Ethereal",
+   "key": "shout:becomeethereal#1",
+   "words": 1,
+   "extraForms": [
+    "feim"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Become Ethereal",
+   "key": "shout:becomeethereal#2",
+   "words": 2,
+   "extraForms": [
+    "feim zii"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Become Ethereal",
+   "key": "shout:becomeethereal#3",
+   "words": 3,
+   "extraForms": [
+    "feim zii gron"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Aura Whisper",
+   "key": "shout:aurawhisper"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Aura Whisper",
+   "key": "shout:aurawhisper#1",
+   "words": 1,
+   "extraForms": [
+    "laas"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Aura Whisper",
+   "key": "shout:aurawhisper#2",
+   "words": 2,
+   "extraForms": [
+    "laas yah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Aura Whisper",
+   "key": "shout:aurawhisper#3",
+   "words": 3,
+   "extraForms": [
+    "laas yah nir"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Slow Time",
+   "key": "shout:slowtime"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Slow Time",
+   "key": "shout:slowtime#1",
+   "words": 1,
+   "extraForms": [
+    "tiid"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Slow Time",
+   "key": "shout:slowtime#2",
+   "words": 2,
+   "extraForms": [
+    "tiid klo"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Slow Time",
+   "key": "shout:slowtime#3",
+   "words": 3,
+   "extraForms": [
+    "tiid klo ul"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Disarm",
+   "key": "shout:disarm"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Disarm",
+   "key": "shout:disarm#1",
+   "words": 1,
+   "extraForms": [
+    "zun"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Disarm",
+   "key": "shout:disarm#2",
+   "words": 2,
+   "extraForms": [
+    "zun haal"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Disarm",
+   "key": "shout:disarm#3",
+   "words": 3,
+   "extraForms": [
+    "zun haal viik"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Ice Form",
+   "key": "shout:iceform"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Ice Form",
+   "key": "shout:iceform#1",
+   "words": 1,
+   "extraForms": [
+    "iiz"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Ice Form",
+   "key": "shout:iceform#2",
+   "words": 2,
+   "extraForms": [
+    "iiz slen"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Ice Form",
+   "key": "shout:iceform#3",
+   "words": 3,
+   "extraForms": [
+    "iiz slen nus"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Marked for Death",
+   "key": "shout:markedfordeath"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Marked for Death",
+   "key": "shout:markedfordeath#1",
+   "words": 1,
+   "extraForms": [
+    "krii"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Marked for Death",
+   "key": "shout:markedfordeath#2",
+   "words": 2,
+   "extraForms": [
+    "krii lun"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Marked for Death",
+   "key": "shout:markedfordeath#3",
+   "words": 3,
+   "extraForms": [
+    "krii lun aus"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Call Dragon",
+   "key": "shout:calldragon"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Call Dragon",
+   "key": "shout:calldragon#1",
+   "words": 1,
+   "extraForms": [
+    "od"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Call Dragon",
+   "key": "shout:calldragon#2",
+   "words": 2,
+   "extraForms": [
+    "od ah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Call Dragon",
+   "key": "shout:calldragon#3",
+   "words": 3,
+   "extraForms": [
+    "od ah viing"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Animal Allegiance",
+   "key": "shout:animalallegiance"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Animal Allegiance",
+   "key": "shout:animalallegiance#1",
+   "words": 1,
+   "extraForms": [
+    "raan"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Animal Allegiance",
+   "key": "shout:animalallegiance#2",
+   "words": 2,
+   "extraForms": [
+    "raan mir"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Animal Allegiance",
+   "key": "shout:animalallegiance#3",
+   "words": 3,
+   "extraForms": [
+    "raan mir tah"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Kyne's Peace",
+   "key": "shout:kynespeace"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Kyne's Peace",
+   "key": "shout:kynespeace#1",
+   "words": 1,
+   "extraForms": [
+    "kaan"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Kyne's Peace",
+   "key": "shout:kynespeace#2",
+   "words": 2,
+   "extraForms": [
+    "kaan drem"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Kyne's Peace",
+   "key": "shout:kynespeace#3",
+   "words": 3,
+   "extraForms": [
+    "kaan drem ov"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Dragonrend",
+   "key": "shout:dragonrend"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Dragonrend",
+   "key": "shout:dragonrend#1",
+   "words": 1,
+   "extraForms": [
+    "joor"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Dragonrend",
+   "key": "shout:dragonrend#2",
+   "words": 2,
+   "extraForms": [
+    "joor zah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Dragonrend",
+   "key": "shout:dragonrend#3",
+   "words": 3,
+   "extraForms": [
+    "joor zah frul"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Storm Call",
+   "key": "shout:stormcall"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Storm Call",
+   "key": "shout:stormcall#1",
+   "words": 1,
+   "extraForms": [
+    "strun"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Storm Call",
+   "key": "shout:stormcall#2",
+   "words": 2,
+   "extraForms": [
+    "strun bah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Storm Call",
+   "key": "shout:stormcall#3",
+   "words": 3,
+   "extraForms": [
+    "strun bah qo"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Throw Voice",
+   "key": "shout:throwvoice"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Throw Voice",
+   "key": "shout:throwvoice#1",
+   "words": 1,
+   "extraForms": [
+    "zul"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Throw Voice",
+   "key": "shout:throwvoice#2",
+   "words": 2,
+   "extraForms": [
+    "zul mey"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Throw Voice",
+   "key": "shout:throwvoice#3",
+   "words": 3,
+   "extraForms": [
+    "zul mey gut"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Elemental Fury",
+   "key": "shout:elementalfury"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Elemental Fury",
+   "key": "shout:elementalfury#1",
+   "words": 1,
+   "extraForms": [
+    "su"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Elemental Fury",
+   "key": "shout:elementalfury#2",
+   "words": 2,
+   "extraForms": [
+    "su grah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Elemental Fury",
+   "key": "shout:elementalfury#3",
+   "words": 3,
+   "extraForms": [
+    "su grah dun"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Clear Skies",
+   "key": "shout:clearskies"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Clear Skies",
+   "key": "shout:clearskies#1",
+   "words": 1,
+   "extraForms": [
+    "lok"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Clear Skies",
+   "key": "shout:clearskies#2",
+   "words": 2,
+   "extraForms": [
+    "lok vah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Clear Skies",
+   "key": "shout:clearskies#3",
+   "words": 3,
+   "extraForms": [
+    "lok vah koor"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Dismay",
+   "key": "shout:dismay"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Dismay",
+   "key": "shout:dismay#1",
+   "words": 1,
+   "extraForms": [
+    "faas"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Dismay",
+   "key": "shout:dismay#2",
+   "words": 2,
+   "extraForms": [
+    "faas ru"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Dismay",
+   "key": "shout:dismay#3",
+   "words": 3,
+   "extraForms": [
+    "faas ru maar"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Call of Valor",
+   "key": "shout:callofvalor"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Call of Valor",
+   "key": "shout:callofvalor#1",
+   "words": 1,
+   "extraForms": [
+    "hun"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Call of Valor",
+   "key": "shout:callofvalor#2",
+   "words": 2,
+   "extraForms": [
+    "hun kal"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Call of Valor",
+   "key": "shout:callofvalor#3",
+   "words": 3,
+   "extraForms": [
+    "hun kal zoor"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Cyclone",
+   "key": "shout:cyclone"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Cyclone",
+   "key": "shout:cyclone#1",
+   "words": 1,
+   "extraForms": [
+    "ven"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Cyclone",
+   "key": "shout:cyclone#2",
+   "words": 2,
+   "extraForms": [
+    "ven gaar"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Cyclone",
+   "key": "shout:cyclone#3",
+   "words": 3,
+   "extraForms": [
+    "ven gaar nos"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Drain Vitality",
+   "key": "shout:drainvitality"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Drain Vitality",
+   "key": "shout:drainvitality#1",
+   "words": 1,
+   "extraForms": [
+    "gaan"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Drain Vitality",
+   "key": "shout:drainvitality#2",
+   "words": 2,
+   "extraForms": [
+    "gaan lah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Drain Vitality",
+   "key": "shout:drainvitality#3",
+   "words": 3,
+   "extraForms": [
+    "gaan lah haas"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Soul Tear",
+   "key": "shout:soultear"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Soul Tear",
+   "key": "shout:soultear#1",
+   "words": 1,
+   "extraForms": [
+    "rii"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Soul Tear",
+   "key": "shout:soultear#2",
+   "words": 2,
+   "extraForms": [
+    "rii vaaz"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Soul Tear",
+   "key": "shout:soultear#3",
+   "words": 3,
+   "extraForms": [
+    "rii vaaz zol"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Bend Will",
+   "key": "shout:bendwill"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Bend Will",
+   "key": "shout:bendwill#1",
+   "words": 1,
+   "extraForms": [
+    "gol"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Bend Will",
+   "key": "shout:bendwill#2",
+   "words": 2,
+   "extraForms": [
+    "gol hah"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Bend Will",
+   "key": "shout:bendwill#3",
+   "words": 3,
+   "extraForms": [
+    "gol hah dov"
+   ]
+  },
+  {
+   "kind": "shout",
+   "display": "Battle Fury",
+   "key": "shout:battlefury"
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Battle Fury",
+   "key": "shout:battlefury#1",
+   "words": 1,
+   "extraForms": [
+    "mid"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Battle Fury",
+   "key": "shout:battlefury#2",
+   "words": 2,
+   "extraForms": [
+    "mid vur"
+   ]
+  },
+  {
+   "kind": "dovahzul",
+   "display": "Battle Fury",
+   "key": "shout:battlefury#3",
+   "words": 3,
+   "extraForms": [
+    "mid vur shaan"
+   ]
+  },
+  {
+   "kind": "power",
+   "display": "Dragonskin",
+   "key": "power:dragonskin"
+  },
+  {
+   "kind": "power",
+   "display": "Ancestor's Wrath",
+   "key": "power:ancestorswrath"
+  },
+  {
+   "kind": "power",
+   "display": "Battle Cry",
+   "key": "power:battlecry"
+  },
+  {
+   "kind": "power",
+   "display": "Histskin",
+   "key": "power:histskin"
+  },
+  {
+   "kind": "power",
+   "display": "Highborn",
+   "key": "power:highborn"
+  },
+  {
+   "kind": "power",
+   "display": "Command Animal",
+   "key": "power:commandanimal"
+  },
+  {
+   "kind": "power",
+   "display": "Adrenaline Rush",
+   "key": "power:adrenalinerush"
+  },
+  {
+   "kind": "power",
+   "display": "Voice of the Emperor",
+   "key": "power:voiceoftheemperor"
+  },
+  {
+   "kind": "power",
+   "display": "Berserker Rage",
+   "key": "power:berserkerrage"
+  },
+  {
+   "kind": "weapon",
+   "display": "Steel Sword",
+   "key": "weapon:steelsword",
+   "twoHanded": false
+  },
+  {
+   "kind": "weapon",
+   "display": "Iron Sword",
+   "key": "weapon:ironsword",
+   "twoHanded": false
+  },
+  {
+   "kind": "weapon",
+   "display": "Iron Dagger",
+   "key": "weapon:irondagger",
+   "twoHanded": false
+  },
+  {
+   "kind": "weapon",
+   "display": "Steel Dagger",
+   "key": "weapon:steeldagger",
+   "twoHanded": false
+  },
+  {
+   "kind": "weapon",
+   "display": "Hunting Bow",
+   "key": "weapon:huntingbow",
+   "twoHanded": true
+  },
+  {
+   "kind": "weapon",
+   "display": "Long Bow",
+   "key": "weapon:longbow",
+   "twoHanded": true
+  },
+  {
+   "kind": "weapon",
+   "display": "Daedric Bow",
+   "key": "weapon:daedricbow",
+   "twoHanded": true
+  },
+  {
+   "kind": "weapon",
+   "display": "Steel Battleaxe",
+   "key": "weapon:steelbattleaxe",
+   "twoHanded": true
+  },
+  {
+   "kind": "weapon",
+   "display": "Elven Mace",
+   "key": "weapon:elvenmace",
+   "twoHanded": false
+  },
+  {
+   "kind": "weapon",
+   "display": "Orcish War Axe",
+   "key": "weapon:orcishwaraxe",
+   "twoHanded": false
+  },
+  {
+   "kind": "weapon",
+   "display": "Glass Greatsword",
+   "key": "weapon:glassgreatsword",
+   "twoHanded": true
+  },
+  {
+   "kind": "weapon",
+   "display": "Dawnbreaker",
+   "key": "weapon:dawnbreaker",
+   "twoHanded": false
+  },
+  {
+   "kind": "shield",
+   "display": "Steel Shield",
+   "key": "shield:steelshield"
+  },
+  {
+   "kind": "shield",
+   "display": "Iron Shield",
+   "key": "shield:ironshield"
+  },
+  {
+   "kind": "shield",
+   "display": "Hide Shield",
+   "key": "shield:hideshield"
+  },
+  {
+   "kind": "ammo",
+   "display": "Iron Arrow",
+   "key": "ammo:ironarrow"
+  },
+  {
+   "kind": "ammo",
+   "display": "Steel Arrow",
+   "key": "ammo:steelarrow"
+  },
+  {
+   "kind": "ammo",
+   "display": "Ebony Arrow",
+   "key": "ammo:ebonyarrow"
+  },
+  {
+   "kind": "torch",
+   "display": "Torch",
+   "key": "torch:torch"
+  },
+  {
+   "kind": "armor",
+   "display": "Steel Helmet",
+   "key": "armor:steelhelmet"
+  },
+  {
+   "kind": "armor",
+   "display": "Hide Boots",
+   "key": "armor:hideboots"
+  },
+  {
+   "kind": "armor",
+   "display": "Fur Gauntlets",
+   "key": "armor:furgauntlets"
+  },
+  {
+   "kind": "armor",
+   "display": "Iron Armor",
+   "key": "armor:ironarmor"
+  },
+  {
+   "kind": "scroll",
+   "display": "Scroll of Fireball",
+   "key": "scroll:scrolloffireball"
+  },
+  {
+   "kind": "scroll",
+   "display": "Scroll of Fast Healing",
+   "key": "scroll:scrolloffasthealing"
+  },
+  {
+   "kind": "scroll",
+   "display": "Scroll of Lightning Bolt",
+   "key": "scroll:scrolloflightningbolt"
+  },
+  {
+   "kind": "potion",
+   "display": "Potion of Minor Healing",
+   "key": "potion:potionofminorhealing"
+  },
+  {
+   "kind": "potion",
+   "display": "Potion of Healing",
+   "key": "potion:potionofhealing"
+  },
+  {
+   "kind": "potion",
+   "display": "Potion of Plentiful Magicka",
+   "key": "potion:potionofplentifulmagicka"
+  },
+  {
+   "kind": "potion",
+   "display": "Potion of Vigorous Stamina",
+   "key": "potion:potionofvigorousstamina"
+  },
+  {
+   "kind": "potion",
+   "display": "Philter of the Phantom",
+   "key": "potion:philterofthephantom"
+  },
+  {
+   "kind": "poison",
+   "display": "Poison of Paralysis",
+   "key": "poison:poisonofparalysis"
+  },
+  {
+   "kind": "poison",
+   "display": "Weak Poison",
+   "key": "poison:weakpoison"
+  },
+  {
+   "kind": "poison",
+   "display": "Deadly Poison",
+   "key": "poison:deadlypoison"
+  },
+  {
+   "kind": "food",
+   "display": "Vegetable Soup",
+   "key": "food:vegetablesoup"
+  },
+  {
+   "kind": "food",
+   "display": "Sweetroll",
+   "key": "food:sweetroll"
+  },
+  {
+   "kind": "food",
+   "display": "Apple Pie",
+   "key": "food:applepie"
+  },
+  {
+   "kind": "food",
+   "display": "Grilled Leeks",
+   "key": "food:grilledleeks"
+  },
+  {
+   "kind": "food",
+   "display": "Venison Stew",
+   "key": "food:venisonstew"
+  },
+  {
+   "kind": "food",
+   "display": "Horker Stew",
+   "key": "food:horkerstew"
+  },
+  {
+   "kind": "effect",
+   "display": "Restore Health",
+   "key": "effect:restorehealth"
+  },
+  {
+   "kind": "effect",
+   "display": "Restore Magicka",
+   "key": "effect:restoremagicka"
+  },
+  {
+   "kind": "effect",
+   "display": "Restore Stamina",
+   "key": "effect:restorestamina"
+  },
+  {
+   "kind": "effect",
+   "display": "Fortify Destruction",
+   "key": "effect:fortifydestruction"
+  },
+  {
+   "kind": "effect",
+   "display": "Resist Fire",
+   "key": "effect:resistfire"
+  },
+  {
+   "kind": "effect",
+   "display": "Waterbreathing",
+   "key": "effect:waterbreathing"
+  },
+  {
+   "kind": "outfit",
+   "display": "Town Clothes",
+   "key": "outfit:townclothes"
+  },
+  {
+   "kind": "outfit",
+   "display": "Swim Gear",
+   "key": "outfit:swimgear"
+  },
+  {
+   "kind": "outfit",
+   "display": "Battle Armor",
+   "key": "outfit:battlearmor"
+  },
+  {
+   "kind": "outfit",
+   "display": "Sneak Suit",
+   "key": "outfit:sneaksuit"
+  },
+  {
+   "kind": "recital",
+   "display": "Fish Mode",
+   "key": "recital:fishmode"
+  },
+  {
+   "kind": "recital",
+   "display": "Morning Routine",
+   "key": "recital:morningroutine"
+  },
+  {
+   "kind": "recital",
+   "display": "Battle Buffs",
+   "key": "recital:battlebuffs"
+  },
+  {
+   "kind": "recital",
+   "display": "Mage Armor Set",
+   "key": "recital:magearmorset"
+  },
+  {
+   "kind": "follower",
+   "display": "Lydia",
+   "key": "follower:lydia"
+  },
+  {
+   "kind": "follower",
+   "display": "Serana",
+   "key": "follower:serana"
+  },
+  {
+   "kind": "follower",
+   "display": "Mjoll",
+   "key": "follower:mjoll"
+  },
+  {
+   "kind": "follower",
+   "display": "Aela",
+   "key": "follower:aela"
+  },
+  {
+   "kind": "follower",
+   "display": "Jenassa",
+   "key": "follower:jenassa"
+  },
+  {
+   "kind": "follower",
+   "display": "Inigo",
+   "key": "follower:inigo"
+  }
+ ],
+ "clips": [
+  {
+   "file": "synthetic/zira+1/0001.wav",
+   "text": "Lich Servant left",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:lichservant",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0002.wav",
+   "text": "Lich Servant left",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:lichservant",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0003.wav",
+   "text": "Lich Servant left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:lichservant",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0004.wav",
+   "text": "cast Lightning Bolt",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:lightningbolt"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0005.wav",
+   "text": "cast Lightning Bolt",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:lightningbolt"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0006.wav",
+   "text": "cast Lightning Bolt",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:lightningbolt"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0007.wav",
+   "text": "Creeping Cold",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:creepingcold"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0008.wav",
+   "text": "Creeping Cold",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:creepingcold"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0009.wav",
+   "text": "Creeping Cold",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:creepingcold"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0010.wav",
+   "text": "Empathic Agony",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:empathicagony"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0011.wav",
+   "text": "Empathic Agony",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:empathicagony"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0012.wav",
+   "text": "Empathic Agony",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:empathicagony"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0013.wav",
+   "text": "Breath of Arkay right",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:breathofarkay",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0014.wav",
+   "text": "Breath of Arkay right",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:breathofarkay",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0015.wav",
+   "text": "Breath of Arkay right",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:breathofarkay",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0016.wav",
+   "text": "cast Flames",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:flames"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0017.wav",
+   "text": "cast Flames",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:flames"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0018.wav",
+   "text": "cast Flames",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:flames"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0019.wav",
+   "text": "Wind Running",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:windrunning"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0020.wav",
+   "text": "Wind Running",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:windrunning"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0021.wav",
+   "text": "Wind Running",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:windrunning"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0022.wav",
+   "text": "Stoneflesh",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:stoneflesh"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0023.wav",
+   "text": "Stoneflesh",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:stoneflesh"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0024.wav",
+   "text": "Stoneflesh",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:stoneflesh"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0025.wav",
+   "text": "Candlelight both",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:candlelight",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0026.wav",
+   "text": "Candlelight both",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:candlelight",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0027.wav",
+   "text": "Candlelight both",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:candlelight",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0028.wav",
+   "text": "cast Bound Sword",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:boundsword"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0029.wav",
+   "text": "cast Bound Sword",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:boundsword"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0030.wav",
+   "text": "cast Bound Sword",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:boundsword"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0031.wav",
+   "text": "Conjure Herne",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjureherne"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0032.wav",
+   "text": "Conjure Herne",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjureherne"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0033.wav",
+   "text": "Conjure Herne",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjureherne"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0034.wav",
+   "text": "Conjure Flame Atronach",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjureflameatronach"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0035.wav",
+   "text": "Conjure Flame Atronach",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjureflameatronach"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0036.wav",
+   "text": "Conjure Flame Atronach",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjureflameatronach"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0037.wav",
+   "text": "Conjure Gateway Wraith left",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjuregatewaywraith",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0038.wav",
+   "text": "Conjure Gateway Wraith left",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjuregatewaywraith",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0039.wav",
+   "text": "Conjure Gateway Wraith left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjuregatewaywraith",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0040.wav",
+   "text": "cast Natural Barrier",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:naturalbarrier"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0041.wav",
+   "text": "cast Natural Barrier",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:naturalbarrier"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0042.wav",
+   "text": "cast Natural Barrier",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:naturalbarrier"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0043.wav",
+   "text": "Invisibility",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:invisibility"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0044.wav",
+   "text": "Invisibility",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:invisibility"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0045.wav",
+   "text": "Invisibility",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:invisibility"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0046.wav",
+   "text": "Sparks",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:sparks"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0047.wav",
+   "text": "Sparks",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:sparks"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0048.wav",
+   "text": "Sparks",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:sparks"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0049.wav",
+   "text": "Thundercrack right",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:thundercrack",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0050.wav",
+   "text": "Thundercrack right",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:thundercrack",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0051.wav",
+   "text": "Thundercrack right",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:thundercrack",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0052.wav",
+   "text": "cast Fabricate Object",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fabricateobject"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0053.wav",
+   "text": "cast Fabricate Object",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fabricateobject"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0054.wav",
+   "text": "cast Fabricate Object",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fabricateobject"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0055.wav",
+   "text": "Healing",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:healing"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0056.wav",
+   "text": "Healing",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:healing"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0057.wav",
+   "text": "Healing",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:healing"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0058.wav",
+   "text": "Ice Storm",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:icestorm"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0059.wav",
+   "text": "Ice Storm",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:icestorm"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0060.wav",
+   "text": "Ice Storm",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:icestorm"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0061.wav",
+   "text": "Thunderbolt both",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:thunderbolt",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0062.wav",
+   "text": "Thunderbolt both",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:thunderbolt",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0063.wav",
+   "text": "Thunderbolt both",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:thunderbolt",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0064.wav",
+   "text": "cast Ice Shiv",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:iceshiv"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0065.wav",
+   "text": "cast Ice Shiv",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:iceshiv"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0066.wav",
+   "text": "cast Ice Shiv",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:iceshiv"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0067.wav",
+   "text": "Stendarr's Aura",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:stendarrsaura"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0068.wav",
+   "text": "Stendarr's Aura",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:stendarrsaura"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0069.wav",
+   "text": "Stendarr's Aura",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:stendarrsaura"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0070.wav",
+   "text": "Conjure Frost Atronach",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjurefrostatronach"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0071.wav",
+   "text": "Conjure Frost Atronach",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjurefrostatronach"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0072.wav",
+   "text": "Conjure Frost Atronach",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjurefrostatronach"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0073.wav",
+   "text": "Corpse Explosion left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:corpseexplosion",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0074.wav",
+   "text": "Corpse Explosion left",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:corpseexplosion",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0075.wav",
+   "text": "Corpse Explosion left",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:corpseexplosion",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0076.wav",
+   "text": "cast Oakflesh",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:oakflesh"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0077.wav",
+   "text": "cast Oakflesh",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:oakflesh"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0078.wav",
+   "text": "cast Oakflesh",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:oakflesh"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0079.wav",
+   "text": "Mind Control",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:mindcontrol"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0080.wav",
+   "text": "Mind Control",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:mindcontrol"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0081.wav",
+   "text": "Mind Control",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:mindcontrol"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0082.wav",
+   "text": "Healing Hands",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:healinghands"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0083.wav",
+   "text": "Healing Hands",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:healinghands"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0084.wav",
+   "text": "Healing Hands",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:healinghands"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0085.wav",
+   "text": "Icy Spear right",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:icyspear",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0086.wav",
+   "text": "Icy Spear right",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:icyspear",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0087.wav",
+   "text": "Icy Spear right",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:icyspear",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0088.wav",
+   "text": "cast Frost Rune",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:frostrune"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0089.wav",
+   "text": "cast Frost Rune",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:frostrune"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0090.wav",
+   "text": "cast Frost Rune",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:frostrune"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0091.wav",
+   "text": "Hethoth's Grimoire",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:hethothsgrimoire"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0092.wav",
+   "text": "Hethoth's Grimoire",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:hethothsgrimoire"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0093.wav",
+   "text": "Hethoth's Grimoire",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:hethothsgrimoire"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0094.wav",
+   "text": "King's Heart",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:kingsheart"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0095.wav",
+   "text": "King's Heart",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:kingsheart"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0096.wav",
+   "text": "King's Heart",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:kingsheart"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0097.wav",
+   "text": "Frostbite both",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:frostbite",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0098.wav",
+   "text": "Frostbite both",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:frostbite",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0099.wav",
+   "text": "Frostbite both",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:frostbite",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0100.wav",
+   "text": "cast Fire Rune",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:firerune"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0101.wav",
+   "text": "cast Fire Rune",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:firerune"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0102.wav",
+   "text": "cast Fire Rune",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:firerune"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0103.wav",
+   "text": "Grand Healing",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:grandhealing"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0104.wav",
+   "text": "Grand Healing",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:grandhealing"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0105.wav",
+   "text": "Grand Healing",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:grandhealing"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0106.wav",
+   "text": "Conjure Storm Atronach",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjurestormatronach"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0107.wav",
+   "text": "Conjure Storm Atronach",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjurestormatronach"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0108.wav",
+   "text": "Conjure Storm Atronach",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:conjurestormatronach"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0109.wav",
+   "text": "Battlemage Vortex Storm left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:battlemagevortexstorm",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0110.wav",
+   "text": "Battlemage Vortex Storm left",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:battlemagevortexstorm",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0111.wav",
+   "text": "Battlemage Vortex Storm left",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:battlemagevortexstorm",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0112.wav",
+   "text": "cast Conjure Cat Totem",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:conjurecattotem"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0113.wav",
+   "text": "cast Conjure Cat Totem",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:conjurecattotem"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0114.wav",
+   "text": "cast Conjure Cat Totem",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:conjurecattotem"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0115.wav",
+   "text": "Acceleration Rune",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:accelerationrune"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0116.wav",
+   "text": "Acceleration Rune",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:accelerationrune"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0117.wav",
+   "text": "Acceleration Rune",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:accelerationrune"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0118.wav",
+   "text": "Battlemage Plasma Flux",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:battlemageplasmaflux"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0119.wav",
+   "text": "Battlemage Plasma Flux",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:battlemageplasmaflux"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0120.wav",
+   "text": "Battlemage Plasma Flux",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:battlemageplasmaflux"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0121.wav",
+   "text": "Reanimate Corpse right",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:reanimatecorpse",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0122.wav",
+   "text": "Reanimate Corpse right",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:reanimatecorpse",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0123.wav",
+   "text": "Reanimate Corpse right",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:reanimatecorpse",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0124.wav",
+   "text": "cast Valkyrie's Embrace",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:valkyriesembrace"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0125.wav",
+   "text": "cast Valkyrie's Embrace",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:valkyriesembrace"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0126.wav",
+   "text": "cast Valkyrie's Embrace",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:valkyriesembrace"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0127.wav",
+   "text": "Fast Healing",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:fasthealing"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0128.wav",
+   "text": "Fast Healing",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:fasthealing"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0129.wav",
+   "text": "Fast Healing",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:fasthealing"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0130.wav",
+   "text": "Ebonyflesh",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:ebonyflesh"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0131.wav",
+   "text": "Ebonyflesh",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:ebonyflesh"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0132.wav",
+   "text": "Ebonyflesh",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:ebonyflesh"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0133.wav",
+   "text": "Wyrd both",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:wyrd",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0134.wav",
+   "text": "Wyrd both",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:wyrd",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0135.wav",
+   "text": "Wyrd both",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:wyrd",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0136.wav",
+   "text": "cast Detect Life",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:detectlife"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0137.wav",
+   "text": "cast Detect Life",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:detectlife"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0138.wav",
+   "text": "cast Detect Life",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:detectlife"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0139.wav",
+   "text": "Death March",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:deathmarch"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0140.wav",
+   "text": "Death March",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:deathmarch"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0141.wav",
+   "text": "Death March",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:deathmarch"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0142.wav",
+   "text": "Deep Storage",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:deepstorage"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0143.wav",
+   "text": "Deep Storage",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:deepstorage"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0144.wav",
+   "text": "Deep Storage",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:deepstorage"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0145.wav",
+   "text": "Shadowbond left",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:shadowbond",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0146.wav",
+   "text": "Shadowbond left",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:shadowbond",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0147.wav",
+   "text": "Shadowbond left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:shadowbond",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0148.wav",
+   "text": "cast Apocalypse",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:apocalypse"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0149.wav",
+   "text": "cast Apocalypse",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:apocalypse"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0150.wav",
+   "text": "cast Apocalypse",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:apocalypse"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0151.wav",
+   "text": "Daedric Crescent",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:daedriccrescent"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0152.wav",
+   "text": "Daedric Crescent",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:daedriccrescent"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0153.wav",
+   "text": "Daedric Crescent",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:daedriccrescent"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0154.wav",
+   "text": "Waterbreathing",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:waterbreathing"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0155.wav",
+   "text": "Waterbreathing",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:waterbreathing"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0156.wav",
+   "text": "Waterbreathing",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:waterbreathing"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0157.wav",
+   "text": "Incinerate right",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:incinerate",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0158.wav",
+   "text": "Incinerate right",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:incinerate",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0159.wav",
+   "text": "Incinerate right",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:incinerate",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0160.wav",
+   "text": "cast Greater Ward",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:greaterward"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0161.wav",
+   "text": "cast Greater Ward",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:greaterward"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0162.wav",
+   "text": "cast Greater Ward",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:greaterward"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0163.wav",
+   "text": "Power of the Master",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:powerofthemaster"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0164.wav",
+   "text": "Power of the Master",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:powerofthemaster"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0165.wav",
+   "text": "Power of the Master",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:powerofthemaster"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0166.wav",
+   "text": "Pull From Eternity",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:pullfrometernity"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0167.wav",
+   "text": "Pull From Eternity",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:pullfrometernity"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0168.wav",
+   "text": "Pull From Eternity",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:pullfrometernity"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0169.wav",
+   "text": "Channel Energies both",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:channelenergies",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0170.wav",
+   "text": "Channel Energies both",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:channelenergies",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0171.wav",
+   "text": "Channel Energies both",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:channelenergies",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0172.wav",
+   "text": "cast Fracture",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fracture"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0173.wav",
+   "text": "cast Fracture",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fracture"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0174.wav",
+   "text": "cast Fracture",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fracture"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0175.wav",
+   "text": "Calm",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:calm"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0176.wav",
+   "text": "Calm",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:calm"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0177.wav",
+   "text": "Calm",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:calm"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0178.wav",
+   "text": "Bound Bow",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:boundbow"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0179.wav",
+   "text": "Bound Bow",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:boundbow"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0180.wav",
+   "text": "Bound Bow",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:boundbow"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0181.wav",
+   "text": "Close Wounds left",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:closewounds",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0182.wav",
+   "text": "Close Wounds left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:closewounds",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0183.wav",
+   "text": "Close Wounds left",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:closewounds",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0184.wav",
+   "text": "cast Carbonize",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:carbonize"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0185.wav",
+   "text": "cast Carbonize",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:carbonize"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0186.wav",
+   "text": "cast Carbonize",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:carbonize"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0187.wav",
+   "text": "Turn Undead",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:turnundead"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0188.wav",
+   "text": "Turn Undead",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:turnundead"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0189.wav",
+   "text": "Turn Undead",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:turnundead"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0190.wav",
+   "text": "Fury",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:fury"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0191.wav",
+   "text": "Fury",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:fury"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0192.wav",
+   "text": "Fury",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:fury"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0193.wav",
+   "text": "Muffle right",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:muffle",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0194.wav",
+   "text": "Muffle right",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:muffle",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0195.wav",
+   "text": "Muffle right",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:muffle",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0196.wav",
+   "text": "cast Milestones",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:milestones"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0197.wav",
+   "text": "cast Milestones",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:milestones"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0198.wav",
+   "text": "cast Milestones",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:milestones"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0199.wav",
+   "text": "Wall of Flames",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:wallofflames"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0200.wav",
+   "text": "Wall of Flames",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:wallofflames"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0201.wav",
+   "text": "Wall of Flames",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:wallofflames"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0202.wav",
+   "text": "Pacify",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:pacify"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0203.wav",
+   "text": "Pacify",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:pacify"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0204.wav",
+   "text": "Pacify",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:pacify"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0205.wav",
+   "text": "Dispel Magic both",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:dispelmagic",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0206.wav",
+   "text": "Dispel Magic both",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:dispelmagic",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0207.wav",
+   "text": "Dispel Magic both",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipSpell",
+    "target": "spell:dispelmagic",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0208.wav",
+   "text": "cast Fireball",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fireball"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0209.wav",
+   "text": "cast Fireball",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fireball"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0210.wav",
+   "text": "cast Fireball",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castSpell",
+    "target": "spell:fireball"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0211.wav",
+   "text": "hold Flames right",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:flames",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0212.wav",
+   "text": "hold Flames right",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:flames",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0213.wav",
+   "text": "hold Flames right",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:flames",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0214.wav",
+   "text": "hold Healing left",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:healing",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0215.wav",
+   "text": "hold Healing left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:healing",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0216.wav",
+   "text": "hold Healing left",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:healing",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0217.wav",
+   "text": "hold Sparks right",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:sparks",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0218.wav",
+   "text": "hold Sparks right",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:sparks",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0219.wav",
+   "text": "hold Sparks right",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:sparks",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0220.wav",
+   "text": "hold Frostbite both",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:frostbite",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0221.wav",
+   "text": "hold Frostbite both",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:frostbite",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0222.wav",
+   "text": "hold Frostbite both",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "holdSpell",
+    "target": "spell:frostbite",
+    "hand": "both"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0223.wav",
+   "text": "cast Heal Other on Lydia",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healother",
+    "follower": "follower:lydia"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0224.wav",
+   "text": "cast Heal Other on Lydia",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healother",
+    "follower": "follower:lydia"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0225.wav",
+   "text": "cast Heal Other on Lydia",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healother",
+    "follower": "follower:lydia"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0226.wav",
+   "text": "cast Fast Healing on Serana",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:fasthealing",
+    "follower": "follower:serana"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0227.wav",
+   "text": "cast Fast Healing on Serana",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:fasthealing",
+    "follower": "follower:serana"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0228.wav",
+   "text": "cast Fast Healing on Serana",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:fasthealing",
+    "follower": "follower:serana"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0229.wav",
+   "text": "cast Close Wounds on Mjoll",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:closewounds",
+    "follower": "follower:mjoll"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0230.wav",
+   "text": "cast Close Wounds on Mjoll",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:closewounds",
+    "follower": "follower:mjoll"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0231.wav",
+   "text": "cast Close Wounds on Mjoll",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:closewounds",
+    "follower": "follower:mjoll"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0232.wav",
+   "text": "cast Healing Hands on Inigo",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healinghands",
+    "follower": "follower:inigo"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0233.wav",
+   "text": "cast Healing Hands on Inigo",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healinghands",
+    "follower": "follower:inigo"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0234.wav",
+   "text": "cast Healing Hands on Inigo",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healinghands",
+    "follower": "follower:inigo"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0235.wav",
+   "text": "heal other lydia",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healother",
+    "follower": "follower:lydia"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0236.wav",
+   "text": "heal other lydia",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healother",
+    "follower": "follower:lydia"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0237.wav",
+   "text": "heal other lydia",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "castOnFollower",
+    "target": "spell:healother",
+    "follower": "follower:lydia"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0238.wav",
+   "text": "hun kal",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:callofvalor#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0239.wav",
+   "text": "hun kal",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:callofvalor#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0240.wav",
+   "text": "hun kal",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:callofvalor#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0241.wav",
+   "text": "zun haal viik",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:disarm#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0242.wav",
+   "text": "zun haal viik",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:disarm#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0243.wav",
+   "text": "zun haal viik",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:disarm#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0244.wav",
+   "text": "kaan",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:kynespeace#1",
+    "words": 1
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0245.wav",
+   "text": "kaan",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:kynespeace#1",
+    "words": 1
+   }
+  },
+  {
+   "file": "synthetic/david-1/0246.wav",
+   "text": "kaan",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:kynespeace#1",
+    "words": 1
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0247.wav",
+   "text": "tiid klo ul",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:slowtime#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0248.wav",
+   "text": "tiid klo ul",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:slowtime#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0249.wav",
+   "text": "tiid klo ul",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:slowtime#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-1/0250.wav",
+   "text": "rii vaaz",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:soultear#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0251.wav",
+   "text": "rii vaaz",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:soultear#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0252.wav",
+   "text": "rii vaaz",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:soultear#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/david-1/0253.wav",
+   "text": "mid vur",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:battlefury#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0254.wav",
+   "text": "mid vur",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:battlefury#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0255.wav",
+   "text": "mid vur",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:battlefury#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0256.wav",
+   "text": "ven gaar",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:cyclone#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/david-1/0257.wav",
+   "text": "ven gaar",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:cyclone#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0258.wav",
+   "text": "ven gaar",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:cyclone#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0259.wav",
+   "text": "feim zii",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:becomeethereal#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0260.wav",
+   "text": "feim zii",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:becomeethereal#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0261.wav",
+   "text": "feim zii",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:becomeethereal#2",
+    "words": 2
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0262.wav",
+   "text": "raan mir tah",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:animalallegiance#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0263.wav",
+   "text": "raan mir tah",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:animalallegiance#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0264.wav",
+   "text": "raan mir tah",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:animalallegiance#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0265.wav",
+   "text": "iiz slen nus",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:iceform#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0266.wav",
+   "text": "iiz slen nus",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:iceform#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0267.wav",
+   "text": "iiz slen nus",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:iceform#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0268.wav",
+   "text": "wuld nah kest",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:whirlwindsprint#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0269.wav",
+   "text": "wuld nah kest",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:whirlwindsprint#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0270.wav",
+   "text": "wuld nah kest",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:whirlwindsprint#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0271.wav",
+   "text": "strun",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:stormcall#1",
+    "words": 1
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0272.wav",
+   "text": "strun",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:stormcall#1",
+    "words": 1
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0273.wav",
+   "text": "strun",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:stormcall#1",
+    "words": 1
+   }
+  },
+  {
+   "file": "synthetic/david-1/0274.wav",
+   "text": "fus ro dah",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:unrelentingforce#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0275.wav",
+   "text": "fus ro dah",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:unrelentingforce#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0276.wav",
+   "text": "fus ro dah",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:unrelentingforce#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0277.wav",
+   "text": "wuld nah kest",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:whirlwindsprint#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0278.wav",
+   "text": "wuld nah kest",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:whirlwindsprint#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0279.wav",
+   "text": "wuld nah kest",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:whirlwindsprint#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0280.wav",
+   "text": "yol toor shul",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:firebreath#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0281.wav",
+   "text": "yol toor shul",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:firebreath#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0282.wav",
+   "text": "yol toor shul",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:firebreath#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0283.wav",
+   "text": "fo krah diin",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:frostbreath#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0284.wav",
+   "text": "fo krah diin",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:frostbreath#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0285.wav",
+   "text": "fo krah diin",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "shout",
+    "target": "shout:frostbreath#3",
+    "words": 3
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0286.wav",
+   "text": "Call of Valor",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:callofvalor"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0287.wav",
+   "text": "Call of Valor",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:callofvalor"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0288.wav",
+   "text": "Call of Valor",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:callofvalor"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0289.wav",
+   "text": "Unrelenting Force",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:unrelentingforce"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0290.wav",
+   "text": "Unrelenting Force",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:unrelentingforce"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0291.wav",
+   "text": "Unrelenting Force",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:unrelentingforce"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0292.wav",
+   "text": "Ice Form",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:iceform"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0293.wav",
+   "text": "Ice Form",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:iceform"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0294.wav",
+   "text": "Ice Form",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:iceform"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0295.wav",
+   "text": "Frost Breath",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:frostbreath"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0296.wav",
+   "text": "Frost Breath",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:frostbreath"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0297.wav",
+   "text": "Frost Breath",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:frostbreath"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0298.wav",
+   "text": "Dismay",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:dismay"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0299.wav",
+   "text": "Dismay",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:dismay"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0300.wav",
+   "text": "Dismay",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipShout",
+    "target": "shout:dismay"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0301.wav",
+   "text": "Dragonskin",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:dragonskin"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0302.wav",
+   "text": "Dragonskin",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:dragonskin"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0303.wav",
+   "text": "Dragonskin",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:dragonskin"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0304.wav",
+   "text": "Ancestor's Wrath",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:ancestorswrath"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0305.wav",
+   "text": "Ancestor's Wrath",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:ancestorswrath"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0306.wav",
+   "text": "Ancestor's Wrath",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:ancestorswrath"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0307.wav",
+   "text": "Battle Cry",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:battlecry"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0308.wav",
+   "text": "Battle Cry",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:battlecry"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0309.wav",
+   "text": "Battle Cry",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:battlecry"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0310.wav",
+   "text": "Histskin",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:histskin"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0311.wav",
+   "text": "Histskin",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:histskin"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0312.wav",
+   "text": "Histskin",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:histskin"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0313.wav",
+   "text": "Highborn",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:highborn"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0314.wav",
+   "text": "Highborn",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:highborn"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0315.wav",
+   "text": "Highborn",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipPower",
+    "target": "power:highborn"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0316.wav",
+   "text": "cast Command Animal",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:commandanimal"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0317.wav",
+   "text": "cast Command Animal",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:commandanimal"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0318.wav",
+   "text": "cast Command Animal",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:commandanimal"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0319.wav",
+   "text": "cast Adrenaline Rush",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:adrenalinerush"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0320.wav",
+   "text": "cast Adrenaline Rush",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:adrenalinerush"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0321.wav",
+   "text": "cast Adrenaline Rush",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:adrenalinerush"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0322.wav",
+   "text": "cast Voice of the Emperor",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:voiceoftheemperor"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0323.wav",
+   "text": "cast Voice of the Emperor",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:voiceoftheemperor"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0324.wav",
+   "text": "cast Voice of the Emperor",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "usePower",
+    "target": "power:voiceoftheemperor"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0325.wav",
+   "text": "Steel Sword",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:steelsword"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0326.wav",
+   "text": "Steel Sword",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:steelsword"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0327.wav",
+   "text": "Steel Sword",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:steelsword"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0328.wav",
+   "text": "Iron Sword",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:ironsword"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0329.wav",
+   "text": "Iron Sword",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:ironsword"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0330.wav",
+   "text": "Iron Sword",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:ironsword"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0331.wav",
+   "text": "Iron Dagger",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:irondagger"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0332.wav",
+   "text": "Iron Dagger",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:irondagger"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0333.wav",
+   "text": "Iron Dagger",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:irondagger"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0334.wav",
+   "text": "Steel Dagger",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:steeldagger"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0335.wav",
+   "text": "Steel Dagger",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:steeldagger"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0336.wav",
+   "text": "Steel Dagger",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:steeldagger"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0337.wav",
+   "text": "Hunting Bow",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:huntingbow"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0338.wav",
+   "text": "Hunting Bow",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:huntingbow"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0339.wav",
+   "text": "Hunting Bow",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:huntingbow"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0340.wav",
+   "text": "Long Bow",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:longbow"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0341.wav",
+   "text": "Long Bow",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:longbow"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0342.wav",
+   "text": "Long Bow",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:longbow"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0343.wav",
+   "text": "iron dagger left",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:irondagger",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0344.wav",
+   "text": "iron dagger left",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:irondagger",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0345.wav",
+   "text": "iron dagger left",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:irondagger",
+    "hand": "left"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0346.wav",
+   "text": "equip hunting bow",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:huntingbow"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0347.wav",
+   "text": "equip hunting bow",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:huntingbow"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0348.wav",
+   "text": "equip hunting bow",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "weapon:huntingbow"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0349.wav",
+   "text": "equip steel shield",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "shield:steelshield"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0350.wav",
+   "text": "equip steel shield",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "shield:steelshield"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0351.wav",
+   "text": "equip steel shield",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "shield:steelshield"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0352.wav",
+   "text": "equip iron arrow",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "ammo:ironarrow"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0353.wav",
+   "text": "equip iron arrow",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "ammo:ironarrow"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0354.wav",
+   "text": "equip iron arrow",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "equipItem",
+    "target": "ammo:ironarrow"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0355.wav",
+   "text": "equip steel helmet",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "armor:steelhelmet"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0356.wav",
+   "text": "equip steel helmet",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipItem",
+    "target": "armor:steelhelmet"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0357.wav",
+   "text": "equip steel helmet",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "equipItem",
+    "target": "armor:steelhelmet"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0358.wav",
+   "text": "unequip steel shield",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "unequipItem",
+    "target": "shield:steelshield"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0359.wav",
+   "text": "unequip steel shield",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "unequipItem",
+    "target": "shield:steelshield"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0360.wav",
+   "text": "unequip steel shield",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "unequipItem",
+    "target": "shield:steelshield"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0361.wav",
+   "text": "unequip iron sword",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "unequipItem",
+    "target": "weapon:ironsword"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0362.wav",
+   "text": "unequip iron sword",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "unequipItem",
+    "target": "weapon:ironsword"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0363.wav",
+   "text": "unequip iron sword",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "unequipItem",
+    "target": "weapon:ironsword"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0364.wav",
+   "text": "torch",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "torch"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0365.wav",
+   "text": "torch",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "torch"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0366.wav",
+   "text": "torch",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "torch"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0367.wav",
+   "text": "cast scroll of fireball",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "castScroll",
+    "target": "scroll:scrolloffireball"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0368.wav",
+   "text": "cast scroll of fireball",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "castScroll",
+    "target": "scroll:scrolloffireball"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0369.wav",
+   "text": "cast scroll of fireball",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "castScroll",
+    "target": "scroll:scrolloffireball"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0370.wav",
+   "text": "scroll of fast healing",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "equipScroll",
+    "target": "scroll:scrolloffasthealing"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0371.wav",
+   "text": "scroll of fast healing",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "equipScroll",
+    "target": "scroll:scrolloffasthealing"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0372.wav",
+   "text": "scroll of fast healing",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "equipScroll",
+    "target": "scroll:scrolloffasthealing"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0373.wav",
+   "text": "drink Potion of Minor Healing",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofminorhealing"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0374.wav",
+   "text": "drink Potion of Minor Healing",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofminorhealing"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0375.wav",
+   "text": "drink Potion of Minor Healing",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofminorhealing"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0376.wav",
+   "text": "drink Potion of Healing",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofhealing"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0377.wav",
+   "text": "drink Potion of Healing",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofhealing"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0378.wav",
+   "text": "drink Potion of Healing",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofhealing"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0379.wav",
+   "text": "drink Potion of Plentiful Magicka",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofplentifulmagicka"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0380.wav",
+   "text": "drink Potion of Plentiful Magicka",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofplentifulmagicka"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0381.wav",
+   "text": "drink Potion of Plentiful Magicka",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofplentifulmagicka"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0382.wav",
+   "text": "drink Potion of Vigorous Stamina",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofvigorousstamina"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0383.wav",
+   "text": "drink Potion of Vigorous Stamina",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofvigorousstamina"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0384.wav",
+   "text": "drink Potion of Vigorous Stamina",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "drinkPotion",
+    "target": "potion:potionofvigorousstamina"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0385.wav",
+   "text": "drink Restore Health",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restorehealth"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0386.wav",
+   "text": "drink Restore Health",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restorehealth"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0387.wav",
+   "text": "drink Restore Health",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restorehealth"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0388.wav",
+   "text": "drink Restore Magicka",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restoremagicka"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0389.wav",
+   "text": "drink Restore Magicka",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restoremagicka"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0390.wav",
+   "text": "drink Restore Magicka",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restoremagicka"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0391.wav",
+   "text": "drink Restore Stamina",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restorestamina"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0392.wav",
+   "text": "drink Restore Stamina",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restorestamina"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0393.wav",
+   "text": "drink Restore Stamina",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:restorestamina"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0394.wav",
+   "text": "drink Fortify Destruction",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:fortifydestruction"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0395.wav",
+   "text": "drink Fortify Destruction",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:fortifydestruction"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0396.wav",
+   "text": "drink Fortify Destruction",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "drinkEffect",
+    "target": "effect:fortifydestruction"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0397.wav",
+   "text": "eat Vegetable Soup",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "eat",
+    "target": "food:vegetablesoup"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0398.wav",
+   "text": "eat Vegetable Soup",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "eat",
+    "target": "food:vegetablesoup"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0399.wav",
+   "text": "eat Vegetable Soup",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "eat",
+    "target": "food:vegetablesoup"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0400.wav",
+   "text": "eat Sweetroll",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "eat",
+    "target": "food:sweetroll"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0401.wav",
+   "text": "eat Sweetroll",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "eat",
+    "target": "food:sweetroll"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0402.wav",
+   "text": "eat Sweetroll",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "eat",
+    "target": "food:sweetroll"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0403.wav",
+   "text": "eat Apple Pie",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "eat",
+    "target": "food:applepie"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0404.wav",
+   "text": "eat Apple Pie",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "eat",
+    "target": "food:applepie"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0405.wav",
+   "text": "eat Apple Pie",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "eat",
+    "target": "food:applepie"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0406.wav",
+   "text": "apply poison of paralysis right",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "applyPoison",
+    "target": "poison:poisonofparalysis",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0407.wav",
+   "text": "apply poison of paralysis right",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "applyPoison",
+    "target": "poison:poisonofparalysis",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0408.wav",
+   "text": "apply poison of paralysis right",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "applyPoison",
+    "target": "poison:poisonofparalysis",
+    "hand": "right"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0409.wav",
+   "text": "apply deadly poison",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "applyPoison",
+    "target": "poison:deadlypoison"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0410.wav",
+   "text": "apply deadly poison",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "applyPoison",
+    "target": "poison:deadlypoison"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0411.wav",
+   "text": "apply deadly poison",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "applyPoison",
+    "target": "poison:deadlypoison"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0412.wav",
+   "text": "Town Clothes",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:townclothes"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0413.wav",
+   "text": "Town Clothes",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:townclothes"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0414.wav",
+   "text": "Town Clothes",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:townclothes"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0415.wav",
+   "text": "Swim Gear",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:swimgear"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0416.wav",
+   "text": "Swim Gear",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:swimgear"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0417.wav",
+   "text": "Swim Gear",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:swimgear"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0418.wav",
+   "text": "Battle Armor",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:battlearmor"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0419.wav",
+   "text": "Battle Armor",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:battlearmor"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0420.wav",
+   "text": "Battle Armor",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:battlearmor"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0421.wav",
+   "text": "Sneak Suit",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:sneaksuit"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0422.wav",
+   "text": "Sneak Suit",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:sneaksuit"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0423.wav",
+   "text": "Sneak Suit",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:sneaksuit"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0424.wav",
+   "text": "wear swim gear",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:swimgear"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0425.wav",
+   "text": "wear swim gear",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:swimgear"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0426.wav",
+   "text": "wear swim gear",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "wearOutfit",
+    "target": "outfit:swimgear"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0427.wav",
+   "text": "previous outfit",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "previousOutfit"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0428.wav",
+   "text": "previous outfit",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "previousOutfit"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0429.wav",
+   "text": "previous outfit",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "previousOutfit"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0430.wav",
+   "text": "save outfit as dinner party",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "saveOutfit",
+    "freeText": "dinner party"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0431.wav",
+   "text": "save outfit as dinner party",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "saveOutfit",
+    "freeText": "dinner party"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0432.wav",
+   "text": "save outfit as dinner party",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "saveOutfit",
+    "freeText": "dinner party"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0433.wav",
+   "text": "save outfit",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "saveOutfit"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0434.wav",
+   "text": "save outfit",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "saveOutfit"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0435.wav",
+   "text": "save outfit",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "saveOutfit"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0436.wav",
+   "text": "Fish Mode",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:fishmode"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0437.wav",
+   "text": "Fish Mode",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:fishmode"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0438.wav",
+   "text": "Fish Mode",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:fishmode"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0439.wav",
+   "text": "Morning Routine",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:morningroutine"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0440.wav",
+   "text": "Morning Routine",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:morningroutine"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0441.wav",
+   "text": "Morning Routine",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:morningroutine"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0442.wav",
+   "text": "Battle Buffs",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:battlebuffs"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0443.wav",
+   "text": "Battle Buffs",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:battlebuffs"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0444.wav",
+   "text": "Battle Buffs",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:battlebuffs"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0445.wav",
+   "text": "Mage Armor Set",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:magearmorset"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0446.wav",
+   "text": "Mage Armor Set",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:magearmorset"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0447.wav",
+   "text": "Mage Armor Set",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "runRecital",
+    "target": "recital:magearmorset"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0448.wav",
+   "text": "end fish mode",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "endRecital",
+    "target": "recital:fishmode"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0449.wav",
+   "text": "end fish mode",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "endRecital",
+    "target": "recital:fishmode"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0450.wav",
+   "text": "end fish mode",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "endRecital",
+    "target": "recital:fishmode"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0451.wav",
+   "text": "end battle buffs",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "endRecital",
+    "target": "recital:battlebuffs"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0452.wav",
+   "text": "end battle buffs",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "endRecital",
+    "target": "recital:battlebuffs"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0453.wav",
+   "text": "end battle buffs",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "endRecital",
+    "target": "recital:battlebuffs"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0454.wav",
+   "text": "end oakflesh",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "endSpell",
+    "target": "spell:oakflesh"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0455.wav",
+   "text": "end oakflesh",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "endSpell",
+    "target": "spell:oakflesh"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0456.wav",
+   "text": "end oakflesh",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "endSpell",
+    "target": "spell:oakflesh"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0457.wav",
+   "text": "end waterbreathing",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "endSpell",
+    "target": "spell:waterbreathing"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0458.wav",
+   "text": "end waterbreathing",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "endSpell",
+    "target": "spell:waterbreathing"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0459.wav",
+   "text": "end waterbreathing",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "endSpell",
+    "target": "spell:waterbreathing"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0460.wav",
+   "text": "begin recital",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "beginRecital"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0461.wav",
+   "text": "begin recital",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "beginRecital"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0462.wav",
+   "text": "begin recital",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "beginRecital"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0463.wav",
+   "text": "seal recital as night watch",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "sealRecital",
+    "freeText": "night watch"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0464.wav",
+   "text": "seal recital as night watch",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "sealRecital",
+    "freeText": "night watch"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0465.wav",
+   "text": "seal recital as night watch",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "sealRecital",
+    "freeText": "night watch"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0466.wav",
+   "text": "seal recital",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "sealRecital"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0467.wav",
+   "text": "seal recital",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "sealRecital"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0468.wav",
+   "text": "seal recital",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "sealRecital"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk+0/0469.wav",
+   "text": "halt",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "halt"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0470.wav",
+   "text": "halt",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "halt"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0471.wav",
+   "text": "halt",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "halt"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0472.wav",
+   "text": "clear hands",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "clearHands"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0473.wav",
+   "text": "clear hands",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "clearHands"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0474.wav",
+   "text": "clear hands",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "clearHands"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+0/0475.wav",
+   "text": "release",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": {
+    "kind": "release"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0476.wav",
+   "text": "release",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "release"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0477.wav",
+   "text": "release",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "release"
+   }
+  },
+  {
+   "file": "synthetic/mark+2/0478.wav",
+   "text": "tinvaak rest",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": {
+    "kind": "pause"
+   }
+  },
+  {
+   "file": "synthetic/david-desk+2/0479.wav",
+   "text": "tinvaak rest",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": {
+    "kind": "pause"
+   }
+  },
+  {
+   "file": "synthetic/david-1/0480.wav",
+   "text": "tinvaak rest",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": {
+    "kind": "pause"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0481.wav",
+   "text": "tinvaak listen",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": {
+    "kind": "resume"
+   }
+  },
+  {
+   "file": "synthetic/zira+1/0482.wav",
+   "text": "tinvaak listen",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": {
+    "kind": "resume"
+   }
+  },
+  {
+   "file": "synthetic/mark+0/0483.wav",
+   "text": "tinvaak listen",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": {
+    "kind": "resume"
+   }
+  },
+  {
+   "file": "synthetic/zira-desk-2/0484.wav",
+   "text": "what are you doing tonight",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0485.wav",
+   "text": "what are you doing tonight",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0486.wav",
+   "text": "what are you doing tonight",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0487.wav",
+   "text": "okay let me check the map",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0488.wav",
+   "text": "okay let me check the map",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0489.wav",
+   "text": "okay let me check the map",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0490.wav",
+   "text": "i think we should go north",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0491.wav",
+   "text": "i think we should go north",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0492.wav",
+   "text": "i think we should go north",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0493.wav",
+   "text": "the weather is nice",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0494.wav",
+   "text": "the weather is nice",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0495.wav",
+   "text": "the weather is nice",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0496.wav",
+   "text": "pass me the salt please",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0497.wav",
+   "text": "pass me the salt please",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0498.wav",
+   "text": "pass me the salt please",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0499.wav",
+   "text": "did you see that dragon",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0500.wav",
+   "text": "did you see that dragon",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0501.wav",
+   "text": "did you see that dragon",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0502.wav",
+   "text": "hold on a second",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0503.wav",
+   "text": "hold on a second",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0504.wav",
+   "text": "hold on a second",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0505.wav",
+   "text": "that fireball was huge",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0506.wav",
+   "text": "that fireball was huge",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0507.wav",
+   "text": "that fireball was huge",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0508.wav",
+   "text": "i need some healing honestly",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0509.wav",
+   "text": "i need some healing honestly",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0510.wav",
+   "text": "i need some healing honestly",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0511.wav",
+   "text": "lets go fishing later",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0512.wav",
+   "text": "lets go fishing later",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0513.wav",
+   "text": "lets go fishing later",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0514.wav",
+   "text": "release the hounds",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0515.wav",
+   "text": "release the hounds",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0516.wav",
+   "text": "release the hounds",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0517.wav",
+   "text": "at the end of the day",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0518.wav",
+   "text": "at the end of the day",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0519.wav",
+   "text": "at the end of the day",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0520.wav",
+   "text": "wear something nice tomorrow",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0521.wav",
+   "text": "wear something nice tomorrow",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0522.wav",
+   "text": "wear something nice tomorrow",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0523.wav",
+   "text": "i want to drink some water",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0524.wav",
+   "text": "i want to drink some water",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0525.wav",
+   "text": "i want to drink some water",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0526.wav",
+   "text": "clear skies today",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0527.wav",
+   "text": "clear skies today",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0528.wav",
+   "text": "clear skies today",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0529.wav",
+   "text": "where did lydia go",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0530.wav",
+   "text": "where did lydia go",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0531.wav",
+   "text": "where did lydia go",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0532.wav",
+   "text": "this sword is too heavy",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0533.wav",
+   "text": "this sword is too heavy",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0534.wav",
+   "text": "this sword is too heavy",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0535.wav",
+   "text": "can you hear me now",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0536.wav",
+   "text": "can you hear me now",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0537.wav",
+   "text": "can you hear me now",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0538.wav",
+   "text": "i'm going to grab a snack",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0539.wav",
+   "text": "i'm going to grab a snack",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0540.wav",
+   "text": "i'm going to grab a snack",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0541.wav",
+   "text": "turn the volume down",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0542.wav",
+   "text": "turn the volume down",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0543.wav",
+   "text": "turn the volume down",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0544.wav",
+   "text": "how much gold do we have",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0545.wav",
+   "text": "how much gold do we have",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0546.wav",
+   "text": "how much gold do we have",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0547.wav",
+   "text": "brb two minutes",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0548.wav",
+   "text": "brb two minutes",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0549.wav",
+   "text": "brb two minutes",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0550.wav",
+   "text": "nice shot",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0551.wav",
+   "text": "nice shot",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0552.wav",
+   "text": "nice shot",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0553.wav",
+   "text": "oh no not again",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0554.wav",
+   "text": "oh no not again",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0555.wav",
+   "text": "oh no not again",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0556.wav",
+   "text": "follow me",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+0/0557.wav",
+   "text": "follow me",
+   "voice": "Microsoft David Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0558.wav",
+   "text": "follow me",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0559.wav",
+   "text": "what was that noise",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0560.wav",
+   "text": "what was that noise",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0561.wav",
+   "text": "what was that noise",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0562.wav",
+   "text": "i love this music",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0563.wav",
+   "text": "i love this music",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-1/0564.wav",
+   "text": "i love this music",
+   "voice": "Microsoft David",
+   "rate": -1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0565.wav",
+   "text": "save the game first",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+2/0566.wav",
+   "text": "save the game first",
+   "voice": "Microsoft Mark",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0567.wav",
+   "text": "save the game first",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  },
+  {
+   "file": "synthetic/david-desk+2/0568.wav",
+   "text": "begin when you are ready",
+   "voice": "Microsoft David Desktop",
+   "rate": 2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/mark+0/0569.wav",
+   "text": "begin when you are ready",
+   "voice": "Microsoft Mark",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0570.wav",
+   "text": "begin when you are ready",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk-2/0571.wav",
+   "text": "that was close",
+   "voice": "Microsoft Zira Desktop",
+   "rate": -2,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira-desk+0/0572.wav",
+   "text": "that was close",
+   "voice": "Microsoft Zira Desktop",
+   "rate": 0,
+   "expect": null
+  },
+  {
+   "file": "synthetic/zira+1/0573.wav",
+   "text": "that was close",
+   "voice": "Microsoft Zira",
+   "rate": 1,
+   "expect": null
+  }
+ ]
+}
