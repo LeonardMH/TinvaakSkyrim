@@ -18,9 +18,9 @@ add_rules("mode.debug", "mode.releasedbg")
 set_defaultmode("releasedbg")
 
 if is_plat("windows") then
-    -- CommonLibSSE-NG (GPL-3.0-or-later with exceptions; see THIRD_PARTY.md), built
-    -- from source. COMMONLIB_PREBUILT=1 would use the release's prebuilt library, but
-    -- that bundle needs a newer MSVC toolset than VS 2022 17.14.
+    -- CommonLibSSE-NG (GPL-3.0-or-later with exceptions; see THIRD_PARTY.md), built from
+    -- source. COMMONLIB_PREBUILT=1 links the release's prebuilt library instead (build.bat:
+    -- TINVAAK_COMMONLIB_PREBUILT=1); it needs the MSVC it was built with (VS 2026).
     includes("lib/commonlibsse-ng")
 end
 
