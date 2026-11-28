@@ -26,7 +26,7 @@ const std::array<WordInfo, kWordCount>& Table()
         { "hold", { "hold", "channel" } },
         { "release", { "release" } },
         { "equip", { "equip", "ready" } },
-        { "unequip", { "unequip", "remove" } },
+        { "unequip", { "unequip", "un equip", "remove" } },
         { "drink", { "drink", "quaff" } },
         { "eat", { "eat" } },
         { "apply", { "apply" } },

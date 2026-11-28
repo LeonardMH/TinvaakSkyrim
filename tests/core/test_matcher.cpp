@@ -303,3 +303,22 @@ TEST_CASE("matcher: renamed command words")
     w.SetForms(Word::Cast, {});  // empty restores the default
     CHECK(w.Forms(Word::Cast) == CommandWords::Defaults(Word::Cast));
 }
+
+TEST_CASE("matcher: leading and trailing filler words are skipped with a small penalty")
+{
+    auto v = SampleVocabulary();
+    auto r = M(v, "the fireball");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Fireball");
+    CHECK(r.score < 1.0);
+    r = M(v, "and to cast oakflesh");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::CastSpell);
+    r = M(v, "fireball left please");
+    REQUIRE(r.accepted);
+    CHECK(r.command->hand == Hand::Left);
+    // "an" is not a filler: "an equip" is usually a misheard "unequip".
+    r = M(v, "un equip steel shield");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::UnequipItem);
+}

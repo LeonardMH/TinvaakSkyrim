@@ -20,6 +20,16 @@ constexpr double kWordMin = 0.62;  // a command word must at least sound like it
 constexpr double kSlotMin = 0.45;
 constexpr std::size_t kSlotTopK = 3;
 constexpr std::size_t kMaxParses = 400;
+constexpr double kFillerPenalty = 0.03;
+
+// Words the recognizer adds at the edges of an utterance (from breath or noise), or that
+// people add. Never words that change a command ("an" can be a misheard "un-").
+bool IsLeadingFiller(std::string_view w)
+{
+    return w == "the" || w == "a" || w == "and" || w == "to" || w == "with" || w == "uh" || w == "um" ||
+           w == "so" || w == "oh" || w == "then" || w == "okay";
+}
+bool IsTrailingFiller(std::string_view w) { return w == "please" || w == "now"; }
 
 struct SlotHit {
     std::size_t entry;
@@ -312,15 +322,28 @@ std::vector<Candidate> ParseAll(const std::vector<Hypothesis>& hypotheses, const
         if (tokens.size() > kMaxTokens) {
             tokens.resize(kMaxTokens);
         }
-        SpanScorer scorer(tokens, vocab, words);
-        for (const auto& pattern : Patterns()) {
-            if (onlyResume && pattern.kind != CommandKind::Resume) {
-                continue;
-            }
-            std::vector<Candidate> found;
-            PatternSearch(pattern, tokens, scorer, vocab, found, h, hypotheses[h].confidence).Run();
-            for (auto& c : found) {
-                all.push_back(std::move(c));
+        // Variants with up to two leading and one trailing filler word removed.
+        std::size_t lead = 0;
+        while (lead < 2 && lead + 1 < tokens.size() && IsLeadingFiller(tokens[lead])) ++lead;
+        const bool trail = tokens.size() > lead + 1 && IsTrailingFiller(tokens.back());
+        for (std::size_t skip = 0; skip <= lead; ++skip) {
+            for (int dropTail = 0; dropTail <= (trail ? 1 : 0); ++dropTail) {
+                std::vector<std::string> variant(tokens.begin() + static_cast<std::ptrdiff_t>(skip),
+                                                 tokens.end() - dropTail);
+                const double penalty = kFillerPenalty * static_cast<double>(skip + static_cast<std::size_t>(dropTail));
+                SpanScorer scorer(variant, vocab, words);
+                for (const auto& pattern : Patterns()) {
+                    if (onlyResume && pattern.kind != CommandKind::Resume) {
+                        continue;
+                    }
+                    std::vector<Candidate> found;
+                    PatternSearch(pattern, variant, scorer, vocab, found, h, hypotheses[h].confidence).Run();
+                    for (auto& c : found) {
+                        c.score -= penalty;
+                        if (penalty > 0.0) c.exact = false;
+                        all.push_back(std::move(c));
+                    }
+                }
             }
         }
     }
