@@ -28,7 +28,7 @@ lib/             commonlibsse-ng submodule (alandtse/CommonLibSSE-NG, ng branch,
 tools/           fetch_deps.py, fetch_models.py (SHA-256 checked), package.py, deploy.py, setup_dev_profile.py, run_game_tests.py
 ```
 
-Build: xmake + MSVC (VS 2022 toolset), C++23, Windows x64. `build.bat [releasedbg|debug]`, then `deploy.bat`. `build.local.bat` (not in git) sets `TINVAAK_DEPLOY_DIR`.
+Build: xmake + MSVC from Visual Studio 2026 Build Tools, C++23, Windows x64. `build.bat [releasedbg|debug]`, then `deploy.bat`. CommonLibSSE-NG is compiled from source; its prebuilt release bundle is opt-in (`TINVAAK_COMMONLIB_PREBUILT=1`) because the game crashed at startup in 2 of 4 launches with it. `build.local.bat` (not in git) sets `TINVAAK_DEPLOY_DIR`.
 
 ## Michael's machine (bitforge, Windows)
 
@@ -47,6 +47,7 @@ Build: xmake + MSVC (VS 2022 toolset), C++23, Windows x64. `build.bat [releasedb
 - No `RE::` types or `windows.h` in `src/core`. Game-facing code goes through the game adapter interface, which tests fake.
 - Every `RE::` call runs on the game thread (SKSE task interface), null-checks its pointers, and logs and returns on failure. Never throw across the SKSE boundary.
 - No ESP and no Papyrus in the core. No simulated OS keypresses; where the engine has no direct call, feed its own input handlers by control name.
+- The plugin has one engine hook: `PlayerCharacter::Update` through its vtable (SE/AE slot 0xAD, VR 0xAF). Fed input is sent from there, because the shout handler ignores events fed from SKSE tasks, which run on job threads on 1.6.1170 (spike S3). Ask Michael before adding another hook.
 - Store forms as plugin file name + local form ID, never runtime form IDs. Light plugins (ESL) must work.
 - Keep VR in mind: no feature may depend only on the ImGui menu, the flat HUD or keyboard input.
 - Never copy code from Spell Hotbar NG or any GPL project into this MIT repo. Read for understanding, then write our own. Record every dependency and its license in `THIRD_PARTY.md` before merging it.

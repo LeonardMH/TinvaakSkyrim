@@ -52,32 +52,39 @@ M0 ran as part of the one-shot build (2026-11-27), not on a throwaway branch: ea
 
 ## S3: shouts
 
-**Decision: for now, shouts cast the spell for the spoken word count from the voice and start the game's recovery timer, without the shout animation. Proposed change (Michael's call): one vtable hook on `PlayerCharacter::Update` so the shout control can be fed from the main thread, with the animation.**
+**Decision: shouts go through the game's own shout control, fed from one engine hook on `PlayerCharacter::Update` (Michael approved the hook, 2026-11-28). Real shouts, with the animation, the game's word count and its recovery.**
 
-**What failed.** Feeding the shout control the way native casts feed the attack controls didn't work:
-- The game's `ShoutHandler` accepted every event (`CanProcess` true, `ProcessButton` called).
-- The voice slot held the shout and its words were taught and unlocked, both by form flags and by the console's own `TeachWord`/`UnlockWord`.
-- Even so, `IsShouting` never turned on and no recovery timer started, at any hold time.
+**Without the hook it failed.** Fed from SKSE tasks the way native casts feed the attack controls, the game's `ShoutHandler` accepted every event (`CanProcess` true, `ProcessButton` called), but `IsShouting` never turned on and no recovery started, at any hold time.
+- The voice slot held the shout, and its words were taught and unlocked both by form flags and by the console's `TeachWord`/`UnlockWord`.
+- Spell Hotbar NG feeds the same events from a `PlayerCharacter::Update` hook. SKSE tasks on 1.6.1170 run on rotating job threads (S8); the attack handler doesn't mind, the shout handler does.
 
-Spell Hotbar NG feeds the same events from a `PlayerCharacter::Update` hook, on the main thread. Our ticks run as SKSE tasks, which on 1.6.1170 run on rotating job threads (see S8). The attack handler doesn't mind that; the shout handler apparently does.
+**The hook.** One vtable hook on `PlayerCharacter::Update`, slot 0xAD on SE and AE and 0xAF on VR (CommonLib's `Actor::Update`), written at plugin load.
+- It calls the original update, then sends the input feed's button events with that frame's delta.
+- The 30 Hz plugin tick still runs the sequences; a mutex guards the presses between the two threads.
+- All fed controls go out from the update now, the attack controls too.
+- If the hook can't be written, the feed ticks from the plugin as before. Shouts then cast their word-count spell and start the recovery themselves (`dev.shoutViaInput` off does the same): no animation, and Whirlwind Sprint doesn't dash.
 
-**What works now** (`shouts` suite):
+**Result** (`shouts` and `shout_calibrate` suites, all passing):
 
-| Said | Spell cast | Recovery started |
+| Said | The game cast | Recovery it started |
 | --- | --- | --- |
 | "Fus" | Unrelenting Force, 1 word | 15 s |
 | "Fus Ro" | 2 words | 20 s |
 | "Fus Ro Dah" | 3 words | 45 s |
 
-- The recovery is the variation's time times the player's Shout Recovery multiplier, so perks and amulets apply.
-- The next "Fus" during it is refused with "Your voice is recovering (30 s)".
+- "Wuld Nah Kest": Whirlwind Sprint dashes (the player moved more than 150 units).
+- The next "Fus" during a recovery is refused with "Your voice is recovering".
 - "Unrelenting Force" (the name) equips the shout without firing it.
 
-**The gap.** Shouts whose effect comes from the animation don't work this way. Whirlwind Sprint's dash didn't move the player, though its recovery started. Shouts whose effect is the spell (Unrelenting Force, Fire Breath, Become Ethereal, Clear Skies and so on) should be unaffected, but only Unrelenting Force's word mapping and recovery were checked. Its push needs a target in front, which the test cell doesn't set up. Checklist item 3 covers this by eye.
+**Hold times** (`shout_calibrate`):
+- 0.35, 0.55 and 0.8 s all gave two words.
+- 0.9, 1.25 and 1.8 s all gave three.
 
-**Also found:**
-- **Words of power store their names for the dragon font**, with a digit per compound vowel ("D4" is Dah, "K1n" is Kaan, "V3k" is Viik). The vocabulary used them as is, so most shouts past their first word couldn't be matched. They are now decoded with a table read from the vanilla and DLC string files.
-- **Hold times.** For the input path (`dev.shoutViaInput`), the hold times stay settings (`shoutHold2Sec` 0.55, `shoutHold3Sec` 1.25). Their calibration script, `shout_calibrate`, runs only by name until that path works.
+The settings stay at 0.55 s and 1.25 s, in the middle of each range.
+
+**Changed with the hook:** a native cast with sheathed hands pressed too soon. The state reports drawn before the hands can cast, and an attack fed from the update lands in that gap. A draw from sheathed now waits 0.5 s.
+
+**Also found:** words of power store their names for the dragon font, with a digit per compound vowel ("D4" is Dah, "K1n" is Kaan, "V3k" is Viik). The vocabulary used them as is, so most shouts past their first word couldn't be matched. They are now decoded with a table read from the vanilla and DLC string files.
 
 ## S4: native casts and concentration
 
@@ -131,7 +138,7 @@ Not automated: a follower behind a wall or out of sight. Checklist item 7 covers
 
 ## S7: items and outfits
 
-**Decision: keep the design; equip immediately rather than through the game's equip queue.**
+**Decision: keep the design. Equip immediately rather than through the game's equip queue, and name a particular copy only when a fingerprint asks for one.**
 
 `items` and `outfits` suites, all passing:
 
@@ -151,7 +158,7 @@ The automated outfits have four pieces each, out of combat. A full swap in comba
 
 **Bugs found and fixed:**
 
-- **A crash in the game's equip code.** With a specific copy (the tempered sword, an enchanted ring), the plugin queued the equip with a pointer to that copy's extra data. By the time an AI job processed the queue, an earlier change had merged or freed that data, and it crashed in `Actor::AddWornItem`. Each script reloading a fresh save had hidden this; one long session showed it. All equips and unequips are now immediate, which also keeps them in order.
+- **A crash in the game's equip code** (`Actor::AddWornItem`), twice: once with the equip queued, once immediate, both times equipping the fixture's Steel Sword with that copy's extra data list named. The plugin named a copy on every equip, even when nobody asked for one. Now a copy is named only when a fingerprint asks for it (outfits and recitals record them); otherwise the game picks, as it does from its inventory menu. Unequips never name one. Equips are immediate, which also keeps them in order.
 - **Ammo never showed as worn** while the equip was queued. With immediate equips it does. Skyrim.esm also has four forms named "Iron Arrow"; the fixture now gives the standard one by form ID.
 - **A getter that writes.** CommonLib's `TESNPC::GetSpellList()` creates a spell list when the actor base has none. The vocabulary builder called it on every rebuild. It now reads the list directly and never creates one.
 
@@ -175,6 +182,10 @@ The automated outfits have four pieces each, out of combat. A full swap in comba
 - **No fixture save.** The first design saved the fixture and reloaded it before each script. Saving from test mode crashed in the game's save code in every run after the first three. It crashed writing a leveled list (a different one each time) that the Creation Club content's start-up scripts had added to, even 60 s after the new game started. The same crash came back with the earlier plugin build, so it isn't a code change. SKSE tasks, including UI tasks, run on job threads in game rather than on the main thread, where the game saves; a save from a UI task hung instead.
   - So each run now starts one new game. Scripts share that session, and test mode resets between them what a reload used to: recitals, outfits and the undo ledger, active effects of the fixture spells, hands, sheathing, the shout cooldown and actor values.
   - Tinvaak itself never saves; only test mode did.
+- **The Dev profile needs LeveledList Crash Fix.** Without it, the Creation Club start-up scripts' `LeveledItem.AddForm` crashed in Papyrus, and every save that wrote one of those lists crashed. Ultra already has it; `setup_dev_profile.py` now enables it.
+- **Saving from test mode still crashes at times**, with the fix or without it: from an SKSE task in the save's leveled-list code, from the player update in `PlayerCharacter::WriteToSaveGame`. `saveload.json` (a recital across a save and reload) runs only by name. It passed once and showed a real bug: after a load, "End <recital>" left the effects in place. The undo ledger matched effects by their saved elapsed time once, on the first tick, before the loaded effects were there. It now keeps trying for 10 s and allows for the game time since the load. That fix hasn't passed an automated run yet (the save crashed first); checklist item 6 covers it.
+- **Console commands from test mode crash at times** in Engine Fixes' allocator, so the fixture uses engine calls. The follower is moved to the player on a player update, because moving it from an SKSE task crashed in `Actor::MoveToHigh`. Only `coc` at the main menu still uses the console.
+- **Open: an intermittent exit at startup** since the switch to VS 2026 (2026-11-28). It happened 3 times in about 14 launches, and not in the dozens before. Two of the three were an access violation in `SkyrimSE.exe` (offset 0x14ddb9d) while Engine Fixes handled the data-loaded message, with Windows graphics-driver timeout events in the same second. The third left no crash report. It happened with CommonLib built from source and with the prebuilt bundle. Cause not found.
 - **Timing.** A full run (`--suite all`, 9 scripts, 127 checks) takes about 2 minutes:
   - the game is up 4–6 s after launch;
   - the main menu loads, the new game starts 5 s later, and the first script runs 13 s after the main menu;

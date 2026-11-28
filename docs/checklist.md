@@ -4,6 +4,8 @@ Automation covered what it can see: unit tests, the recognition harness on synth
 
 **Setup**
 
+- Known issue: since the VS 2026 switch the game sometimes closes during startup (3 times in about 14 test launches, cause not found yet). If it happens, launch again and tell me roughly how often.
+
 - Run Skyrim through MO2 with the **Tinvaak Dev** profile. The SKSE Menu Framework key in this profile is **F1**; Tinvaak is a section there.
 - Close MO2 before asking me to run the automated tests again (the runner refuses to start while it is open).
 - To run the automated in-game tests yourself, use a normal PowerShell window in the repo: `python tools\run_game_tests.py --suite all` (about 3 minutes; Skyrim opens in a small window and closes by itself).
@@ -33,7 +35,7 @@ Play normally with voice: equip, cast, shout, drink, wear outfits, run a recital
 ## 3. Animations and feel
 
 - "Cast Oakflesh" with weapons sheathed, then readied, then "Cast Stoneflesh left". **Pass:** the normal casting animation plays from that hand, and your previous hands come back afterwards.
-- Stand in front of an NPC and say "Fus", then "Fus Ro", then "Fus Ro Dah". This build has **no shout animation** (see S3 in `docs/spikes.md`): the shout goes off as a spell from your voice. **Pass:** the push gets stronger with each word, and the voice cooldown shows on the compass. Try Fire Breath or Become Ethereal if you have them. Whirlwind Sprint is known not to dash. **Your call:** is it worth one engine hook (`PlayerCharacter::Update`, VR-capable through CommonLib) to get the real shout and its animation back?
+- Stand in front of an NPC and say "Fus", then "Fus Ro", then "Fus Ro Dah". **Pass:** the shout animation plays, the push gets stronger with each word, and the voice cooldown shows on the compass. Then "Wuld Nah Kest": you dash. Try any other shouts you have.
 - "Hold Flames right", wait, "Release"; then "Hold Flames both". **Pass:** a continuous flame stream that stops on release or when magicka runs out.
 
 ## 4. Gamepad
