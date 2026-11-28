@@ -1,33 +1,141 @@
 {
-  "description": "S7 items: weapons with hand rules, shield, torch, ammo, unequip, potions by name and effect, food, poison, scrolls.",
-  "steps": [
-    { "say": "clear hands" },
-    { "say": "iron dagger" },
-    { "expect": { "right": "weapon:Iron Dagger" } },
-    { "say": "iron dagger" },
-    { "expect": { "left": "weapon:Iron Dagger" }, "label": "second copy goes to the left hand" },
-    { "say": "steel shield" },
-    { "expect": { "left": "armor:Steel Shield" } },
-    { "say": "unequip steel shield" },
-    { "expect": { "left": "none" } },
-    { "say": "torch" },
-    { "expect": { "left": "light:Torch" } },
-    { "say": "hunting bow" },
-    { "expect": { "right": "weapon:Hunting Bow" } },
-    { "say": "equip iron arrow" },
-    { "expect": { "worn": "ammo:Iron Arrow" } },
-    { "say": "iron dagger right" },
-    { "say": "apply weak poison right" },
-    { "expect": { "poisoned": "right" }, "label": "poison on the right-hand weapon" },
-    { "expect": { "count": { "item": "poison:Weak Poison", "eq": 2 } } },
-    { "setAV": { "av": "Health", "value": 120 } },
-    { "say": "drink restore health" },
-    { "expect": { "magicka": { "gt": 0 } } },
-    { "say": "drink potion of minor magicka" },
-    { "expect": { "count": { "item": "potion:Potion of Minor Magicka", "eq": 1 } } },
-    { "say": "eat vegetable soup" },
-    { "expect": { "count": { "item": "food:Vegetable Soup", "eq": 1 } } },
-    { "say": "cast scroll of fireball" },
-    { "expect": { "count": { "item": "scroll:Scroll of Fireball", "eq": 2 } } }
-  ]
+ "description": "S7 items: weapons with hand rules, shield, torch, ammo, unequip, potions by name and effect, food, poison, scrolls.",
+ "steps": [
+  {
+   "say": "clear hands"
+  },
+  {
+   "say": "iron dagger"
+  },
+  {
+   "expect": {
+    "right": "weapon:Iron Dagger"
+   }
+  },
+  {
+   "say": "iron dagger"
+  },
+  {
+   "expect": {
+    "left": "weapon:Iron Dagger"
+   },
+   "label": "second copy goes to the left hand"
+  },
+  {
+   "say": "steel shield"
+  },
+  {
+   "expect": {
+    "left": "armor:Steel Shield"
+   }
+  },
+  {
+   "say": "unequip steel shield"
+  },
+  {
+   "expect": {
+    "left": "none"
+   }
+  },
+  {
+   "say": "torch"
+  },
+  {
+   "expect": {
+    "leftName": "Torch"
+   }
+  },
+  {
+   "say": "hunting bow"
+  },
+  {
+   "expect": {
+    "right": "weapon:Hunting Bow"
+   }
+  },
+  {
+   "say": "equip iron arrow"
+  },
+  {
+   "expect": {
+    "worn": "ammo:Iron Arrow"
+   }
+  },
+  {
+   "snapshot": "inv"
+  },
+  {
+   "say": "iron dagger right"
+  },
+  {
+   "say": "apply weak poison right"
+  },
+  {
+   "expect": {
+    "poisoned": "right"
+   },
+   "label": "poison on the right-hand weapon"
+  },
+  {
+   "expect": {
+    "countDelta": {
+     "item": "poison:Weak Poison",
+     "since": "inv",
+     "eq": -1
+    }
+   }
+  },
+  {
+   "setAV": {
+    "av": "Health",
+    "value": 120
+   }
+  },
+  {
+   "say": "drink restore health"
+  },
+  {
+   "expect": {
+    "magicka": {
+     "gt": 0
+    }
+   }
+  },
+  {
+   "say": "drink potion of minor magicka"
+  },
+  {
+   "expect": {
+    "countDelta": {
+     "item": "potion:Potion of Minor Magicka",
+     "since": "inv",
+     "eq": -1
+    }
+   }
+  },
+  {
+   "say": "eat vegetable soup"
+  },
+  {
+   "expect": {
+    "countDelta": {
+     "item": "food:Vegetable Soup",
+     "since": "inv",
+     "eq": -1
+    }
+   }
+  },
+  {
+   "say": "cast scroll of fireball"
+  },
+  {
+   "expect": {
+    "countDelta": {
+     "item": "scroll:Scroll of Fireball",
+     "since": "inv",
+     "eq": -1
+    }
+   }
+  }
+ ]
 }

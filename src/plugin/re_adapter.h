@@ -97,6 +97,7 @@ private:
     std::optional<Sequence> sequence_;
     bool concentrating_ = false;
     Hand concentrationHand_ = Hand::Right;
+    double concentrationAt_ = 0.0;
     float hold2_ = 0.55f;
     float hold3_ = 1.25f;
 };

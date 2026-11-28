@@ -40,7 +40,13 @@ M0 ran as part of the one-shot build (2026-11-27), not on a throwaway branch: ea
 
 ## S2: listener under MO2 with Defender on
 
-_Pending._
+**Decision: keep the design.** The plugin starts `TinvaakListener.exe` itself, inside a kill-on-close job object, from the real path of its own DLL.
+
+- Under MO2 2.5.2 (usvfs 0.5.6.1) with Windows Defender real-time protection on, the listener started and completed its handshake 1.1 s after the plugin loaded, every run. Defender raised nothing.
+- The plugin resolves its DLL's real location with `GetFinalPathNameByHandleW`, so the listener and models are found in `mods\Tinvaak (dev)` whether or not the child process sees MO2's virtual file system.
+- The listener exits with the game (job object, plus a parent-process check) and when the pipe closes. No orphan `TinvaakListener.exe` was left after any run.
+- Outside the game, a Python client on the same pipe protocol got `Hello` in 0.89 s, and injected clips decoded in 25–33 ms, each with a biased and an unbiased hypothesis.
+- Crash and restart: see the `listener` suite results below.
 
 ## S3: shouts
 
@@ -64,7 +70,16 @@ _Pending._
 
 ## S8: Tinvaak Dev profile and automated test mode
 
-_Pending._
+**Decision: works unattended.** `python tools/run_game_tests.py --suite <names>|all` builds nothing; it deploys, launches, waits for the report, closes the game, and restores everything.
+
+- **Profile.** `tools/setup_dev_profile.py` creates `profiles\Tinvaak Dev`: 10 mods (SKSE, Address Library, Menu Framework, Engine Fixes, CrashLogger, vanilla textures and masters, Apocalypse, `Tinvaak (dev)`), local saves and INIs, windowed 1280x720, `bAlwaysActive=1`, no intro. It reads Ultra and writes nothing there.
+- **Launch.** `ModOrganizer.exe -p "Tinvaak Dev" "moshortcut://:LoreRim"` runs headless. RootBuilder deploys SKSE into Stock Game and clears it again when the game exits, and MO2 exits on its own.
+- **MO2 side effects, both undone by the runner:**
+  - MO2 rewrites `selected_profile` to the launched profile. The runner restores the Ultra line.
+  - RootBuilder syncs `overwrite\Root\d3dx9_42.log` and CrashLogger writes `overwrite\skse\plugins\CrashLogger.ini`. The runner restores the first and moves the second to `out\game-runs\<time>\overwrite-captures`.
+- **Fixture.** From the main menu, test mode runs `coc QASmoke`, then grants spells (resolved through the spell tome that teaches them, because several NPC spells share player spell names), two shouts with their words unlocked, items (one Steel Sword tempered to 1.2), and Lydia, moved over by her own reference. It saves `TinvaakFixture` and reloads it before each later script. Placing a second copy of Lydia with `PlaceObjectAtMe` crashed in `Actor::MoveToHigh`, so the fixture moves her instead.
+- **Timing.** The smoke suite ran 6 s after launch, built the fixture and finished in 32 s of game time.
+- **Bug found by the first launch.** CommonLib's `InitInfo::logRotate` is a count of files, not a size. Passing 5 MB made spdlog throw inside the `noexcept` `SKSE::Init`, which terminated the game with no crash log. It is now 2 (rotated at each launch).
 
 ## S9: VR input
 

@@ -60,7 +60,10 @@ void OpenLog(const std::filesystem::path& dir, bool echo)
     if (std::filesystem::exists(g_log.path, ec) && std::filesystem::file_size(g_log.path, ec) > kMaxLogBytes) {
         RotateLocked();
     } else {
-        g_log.file.open(g_log.path, std::ios::out | std::ios::trunc);
+        // Append: a restarted listener must not erase why the last one stopped.
+        g_log.file.open(g_log.path, std::ios::out | std::ios::app);
+        g_log.written = std::filesystem::exists(g_log.path, ec) ? std::filesystem::file_size(g_log.path, ec) : 0;
+        g_log.file << "----" << std::endl;
     }
 }
 

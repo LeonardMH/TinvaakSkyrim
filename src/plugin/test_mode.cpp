@@ -143,6 +143,20 @@ RE::Actor* Follower()
     return nullptr;
 }
 
+std::string OpenMenus()
+{
+    std::string out;
+    auto* ui = RE::UI::GetSingleton();
+    if (!ui) return out;
+    for (auto& [name, entry] : ui->menuMap) {
+        if (name.c_str() && ui->IsMenuOpen(name.c_str())) {
+            if (!out.empty()) out += ", ";
+            out += name.c_str();
+        }
+    }
+    return out;
+}
+
 struct StepRecord {
     std::size_t index = 0;
     std::string kind;
@@ -162,6 +176,7 @@ struct ScriptRecord {
 struct Snapshot {
     float magicka = 0.0f;
     float followerHealth = 0.0f;
+    std::map<RE::FormID, int> counts;
     std::map<RE::ActorValue, float> xp;
 };
 
@@ -428,6 +443,21 @@ struct TestMode::Impl {
             const int n = game.ItemCount(ToRef(form));
             if (m.contains("eq") && n != m["eq"].get<int>()) return std::format("{} x{}, wanted {}", NameOf(form), n, m["eq"].get<int>());
         }
+        if (e.contains("countDelta")) {
+            const auto& m = e["countDelta"];
+            auto* form = Resolve(m.value("item", std::string{}));
+            const auto it = snapshots.find(m.value("since", std::string{}));
+            if (!form || it == snapshots.end()) return "cannot resolve item or snapshot";
+            const int before = it->second.counts.contains(form->GetFormID()) ? it->second.counts.at(form->GetFormID()) : 0;
+            const int delta = game.ItemCount(ToRef(form)) - before;
+            if (delta != m.value("eq", 0)) return std::format("{} changed by {}, wanted {}", NameOf(form), delta, m.value("eq", 0));
+        }
+        for (const char* key : { "rightName", "leftName" }) {
+            if (!e.contains(key)) continue;
+            auto* now = p->GetEquippedObject(std::string_view(key) == "leftName");
+            const auto want = e[key].get<std::string>();
+            if (NameOf(now) != want) return std::format("{} is '{}', wanted '{}'", key, NameOf(now), want);
+        }
         if (e.contains("shoutCooldown")) {
             const auto& m = e["shoutCooldown"];
             if (m.contains("gt") && !(status.shoutCooldown > m["gt"].get<float>())) return std::format("shout cooldown {:.1f}, not > {}", status.shoutCooldown, m["gt"].dump());
@@ -539,6 +569,9 @@ struct TestMode::Impl {
         Snapshot s;
         s.magicka = Controller::Get().Game().GetStatus().magicka;
         if (auto* f = Follower(); f && f->AsActorValueOwner()) s.followerHealth = f->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
+        if (auto* p = Player()) {
+            for (auto& [obj, n] : p->GetInventoryCounts()) s.counts[obj->GetFormID()] = n;
+        }
         for (auto av : { RE::ActorValue::kAlteration, RE::ActorValue::kConjuration, RE::ActorValue::kDestruction,
                          RE::ActorValue::kIllusion, RE::ActorValue::kRestoration }) {
             s.xp[av] = SkillXp(av);
@@ -559,7 +592,8 @@ struct TestMode::Impl {
         }
         const double inStep = now - stepAt;
         if (inStep > s.value("timeout", kStepTimeoutSec)) {
-            Record(s, false, "timed out");
+            Record(s, false, "timed out; open menus: " + OpenMenus());
+            loadIssued = false;
             return true;
         }
         if (s.contains("say")) {
@@ -609,7 +643,10 @@ struct TestMode::Impl {
             const bool idle = !game.IsBusy() && !c.Exec().Runner().Running();
             if (idle && inStep > 0.3) return true;
             if (inStep > s["waitIdle"].get<double>()) {
-                Record(s, false, "still busy");
+                const auto st = game.GetStatus();
+                Record(s, false, std::format("still busy: runner state {}, adapter busy {}, staggered {}, menu {} [{}], paused {}, magicka {:.0f}, clock {:.1f}",
+                                             static_cast<int>(c.Exec().Runner().GetState()), game.IsBusy(), st.staggered,
+                                             st.inBlockingMenu, OpenMenus(), RE::UI::GetSingleton()->GameIsPaused(), st.magicka, game.Now()));
                 return true;
             }
             return false;
@@ -701,7 +738,9 @@ struct TestMode::Impl {
                 if (auto* mgr = RE::BGSSaveLoadManager::GetSingleton()) mgr->Save(s["saveGame"].get<std::string>().c_str());
                 waitUntil = now + 3.0;
             }
-            return now >= waitUntil;
+            if (now < waitUntil) return false;
+            Record(s, true, "save requested; open menus: " + OpenMenus());
+            return true;
         }
         if (s.contains("loadGame")) {
             if (!loadIssued) {
@@ -870,6 +909,25 @@ void TestMode::Tick()
             m.snapshots.clear();
             m.lastResult.reset();
             logs::info("TEST MODE: running {}", rec.name);
+            // What the player can say right now, for debugging failed matches.
+            if (auto snap = Controller::Get().Vocab()) {
+                json v = json::array();
+                for (const auto& e : snap->vocab->Entries()) {
+                    v.push_back({ { "kind", ToString(e.kind) }, { "display", e.display }, { "key", e.key }, { "spoken", e.spoken } });
+                }
+                persist::WriteFileAtomic(Controller::Get().GetPaths().skseLogDir / "TinvaakVocabulary.json", v.dump(1));
+            }
+            // Shout words as the game sees them.
+            for (const auto& name : m.fixture.value("shouts", json::array())) {
+                auto* form = Resolve("shout:" + name.get<std::string>());
+                auto* shout = form ? form->As<RE::TESShout>() : nullptr;
+                if (!shout) continue;
+                for (int i = 0; i < 3; ++i) {
+                    auto* w = shout->variations[i].word;
+                    const std::uint32_t flags = w ? w->GetFormFlags() : 0u;
+                    logs::info("shout {} word {}: '{}' flags {:08X}", NameOf(shout), i + 1, w ? NameOf(w) : std::string("(none)"), flags);
+                }
+            }
         }
         m.Go(P::Running);
         break;

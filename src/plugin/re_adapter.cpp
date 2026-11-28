@@ -77,9 +77,11 @@ std::uint64_t TokenOf(const RE::ActiveEffect* ae)
     return (static_cast<std::uint64_t>(ae->spell->GetFormID()) << 16) | ae->usUniqueID;
 }
 
+// Present on the actor. Inactive effects count: a weaker armor spell under a stronger one is
+// inactive but still there, and "End <spell>" must remove it too.
 bool IsLive(const RE::ActiveEffect* ae)
 {
-    return ae && !ae->flags.any(RE::ActiveEffect::Flag::kInactive, RE::ActiveEffect::Flag::kDispelled);
+    return ae && !ae->flags.any(RE::ActiveEffect::Flag::kDispelled);
 }
 
 // The inventory copy to use: one matching the fingerprint, else worn or favorited, else the most valuable.
@@ -140,10 +142,22 @@ void GameAdapter::Tick(double realDeltaSec)
         feed_.Tick(dt);
         RunSequence();
     }
-    // Concentration ends when magicka runs out or the player is knocked about.
+    // Concentration ends when magicka runs out, when the player is knocked about, or when the
+    // game itself stopped the cast (the hand's caster is no longer charging or casting).
     if (concentrating_) {
         const auto st = GetStatus();
-        if (st.magicka <= 1.0f || st.staggered || st.dead) {
+        bool casterIdle = false;
+        if (!sequence_ && clock_ - concentrationAt_ > 1.5) {
+            if (auto* p = Player()) {
+                const auto hand = concentrationHand_ == Hand::Left ? Hand::Left : Hand::Right;
+                if (auto* caster = p->GetMagicCaster(Source(hand))) {
+                    using S = RE::MagicCaster::State;
+                    const auto state = caster->state.get();
+                    casterIdle = state != S::kCharging && state != S::kCasting && state != S::kUnk04;
+                }
+            }
+        }
+        if (st.magicka <= 1.0f || st.staggered || st.dead || casterIdle) {
             StopConcentration();
         }
     }
@@ -379,6 +393,7 @@ ActionResult GameAdapter::StartConcentration(const FormRef& ref, Hand hand)
     RunSequence();
     concentrating_ = true;
     concentrationHand_ = hand;
+    concentrationAt_ = clock_;
     return ActionResult::Ok();
 }
 
@@ -551,10 +566,14 @@ ActionResult GameAdapter::EquipItem(const FormRef& item, Hand hand, const std::s
     if (obj->Is(RE::FormType::Weapon) || obj->Is(RE::FormType::Scroll) || obj->Is(RE::FormType::Light)) {
         slot = HandSlot(hand);
     }
-    if (hand == Hand::Left && copy.extra && copy.extra->HasType(RE::ExtraDataType::kWorn) && copy.count < 2) {
-        return ActionResult::Fail("Only one " + NameOf(obj));
+    if (hand == Hand::Left && copy.extra && copy.extra->HasType(RE::ExtraDataType::kWorn)) {
+        // The copy found is the one in the right hand: use another one (the game picks it).
+        if (copy.count < 2) return ActionResult::Fail("Only one " + NameOf(obj));
+        copy.extra = nullptr;
     }
-    eq->EquipObject(p, obj, copy.extra, 1, slot, true, false, true, false);
+    // Ammo equips as a stack.
+    const int count = obj->Is(RE::FormType::Ammo) ? std::max(copy.count, 1) : 1;
+    eq->EquipObject(p, obj, copy.extra, count, slot, true, false, true, false);
     return ActionResult::Ok();
 }
 
