@@ -15,6 +15,11 @@ constexpr double kTeachTimeoutMs = 25000.0;
 constexpr std::size_t kMinPttSamples = kSampleRate / 5;  // 200 ms
 constexpr std::size_t kMaxPttSamples = kSampleRate * 10;
 constexpr std::size_t kMuteCheckSamples = kSampleRate * 2;  // ask Windows after 2 s of exact zeros
+// A segment whose speech part never gets above -60 dBFS is not speech. Headsets with a noise
+// gate (the G733 is one) send exact zeros once the room goes quiet, about a second after the
+// last word, and the voice detector can read a third of a second of those zeros as more speech;
+// the recognizer writes "and" for it.
+constexpr float kSilentPeak = 0.001f;
 }  // namespace
 
 Pipeline::~Pipeline() { Stop(); }
@@ -149,6 +154,31 @@ void Pipeline::EmitUtterance(const EngineResult& r, const char* source, double e
 void Pipeline::HandleSegment(std::vector<float> pcm, const char* source, double endMs)
 {
     if (!engine_ || pcm.empty()) return;
+    const bool fromMic = std::string_view(source) != "clip";
+    // Loudness (dBFS, without the pre-roll) and the gap since the previous segment ended.
+    std::string note;
+    {
+        const std::size_t skip = std::min<std::size_t>(pcm.size() / 2, kSampleRate * 3 / 10);
+        double e = 0.0;
+        float peak = 0.0f;
+        for (std::size_t i = skip; i < pcm.size(); ++i) {
+            e += static_cast<double>(pcm[i]) * pcm[i];
+            peak = std::max(peak, std::abs(pcm[i]));
+        }
+        const double rms = std::sqrt(e / static_cast<double>(std::max<std::size_t>(1, pcm.size() - skip)));
+        const auto db = [](double v) { return v > 0.0 ? 20.0 * std::log10(v) : -120.0; };
+        if (fromMic && peak < kSilentPeak) {
+            Info("[{}] {:.2f}s segment dropped: silent ({:.0f} dB peak)", source,
+                 static_cast<double>(pcm.size()) / kSampleRate, db(peak));
+            return;
+        }
+        note = std::format(", {:.0f} dB rms, {:.0f} dB peak", db(rms), db(peak));
+        const double start = endMs - static_cast<double>(pcm.size() - skip) * 1000.0 / kSampleRate;
+        if (lastSegmentEndMs_ > 0.0 && std::string_view(source) == "mic") {
+            note += std::format(", {:.2f}s after the last", std::max(0.0, start - lastSegmentEndMs_) / 1000.0);
+        }
+        if (std::string_view(source) == "mic") lastSegmentEndMs_ = endMs;
+    }
     // Teach takes the next utterances and returns what the recognizer wrote for them, both the
     // biased and the plain decode (play matches both), with each take reported as it comes.
     {
@@ -178,25 +208,6 @@ void Pipeline::HandleSegment(std::vector<float> pcm, const char* source, double 
             if (done) emit_(*done);
             return;  // the audio is dropped here: nothing is written to disk
         }
-    }
-    // Loudness (dBFS, without the pre-roll) and the gap since the previous segment ended.
-    std::string note;
-    {
-        const std::size_t skip = std::min<std::size_t>(pcm.size() / 2, kSampleRate * 3 / 10);
-        double e = 0.0;
-        float peak = 0.0f;
-        for (std::size_t i = skip; i < pcm.size(); ++i) {
-            e += static_cast<double>(pcm[i]) * pcm[i];
-            peak = std::max(peak, std::abs(pcm[i]));
-        }
-        const double rms = std::sqrt(e / static_cast<double>(std::max<std::size_t>(1, pcm.size() - skip)));
-        const auto db = [](double v) { return v > 0.0 ? 20.0 * std::log10(v) : -120.0; };
-        note = std::format(", {:.0f} dB rms, {:.0f} dB peak", db(rms), db(peak));
-        const double start = endMs - static_cast<double>(pcm.size() - skip) * 1000.0 / kSampleRate;
-        if (lastSegmentEndMs_ > 0.0 && std::string_view(source) == "mic") {
-            note += std::format(", {:.2f}s after the last", std::max(0.0, start - lastSegmentEndMs_) / 1000.0);
-        }
-        if (std::string_view(source) == "mic") lastSegmentEndMs_ = endMs;
     }
     const auto r = engine_->Decode(pcm);
     EmitUtterance(r, source, endMs, note);
