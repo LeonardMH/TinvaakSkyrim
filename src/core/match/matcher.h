@@ -45,6 +45,7 @@ struct Candidate {
     std::size_t hypothesis = 0;
     std::string matchedForm;  // spoken form of the main slot value, or the command words
     bool partialName = false; // the main slot value matched only its name's leading words
+    bool commandWord = false; // the parse starts with a command word ("dispel" + a name)
 };
 
 struct MatchResult {

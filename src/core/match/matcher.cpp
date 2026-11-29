@@ -206,6 +206,7 @@ struct Partial {
     Command command;
     std::string matchedForm;
     bool partialName = false;
+    bool commandWord = false;
 };
 
 class PatternSearch {
@@ -243,6 +244,7 @@ private:
                 c.hypothesis = hypothesis_;
                 c.matchedForm = acc.matchedForm;
                 c.partialName = acc.partialName;
+                c.commandWord = acc.commandWord;
                 out_.push_back(std::move(c));
             }
             return;
@@ -274,6 +276,7 @@ private:
                     if (next.matchedForm.empty()) {
                         next.matchedForm = std::string(WordKey(el.word));
                     }
+                    if (pos == 0) next.commandWord = true;
                     Step(elem + 1, pos + len, next);
                 }
             }
@@ -533,6 +536,18 @@ MatchResult Match(const std::vector<Hypothesis>& hypotheses, const Vocabulary& v
             return IsStrictCommand(c.command.kind) && c.score < baseThreshold + settings.strictBonus;
         });
     }
+    // "Dispel Waterwalking" is "dispel" + Waterwalking, and also the name of the power Requiem
+    // gives while Waterwalking is on. When a command word and a name read the same words exactly,
+    // the command word wins (an explicit verb wins clashes), whatever the kinds' clash order.
+    auto verbBeatsName = [](const Candidate& verb, const Candidate& name) {
+        return verb.exact && name.exact && verb.commandWord && !name.commandWord && std::abs(verb.score - name.score) < 1e-9;
+    };
+    for (std::size_t i = 1; i < candidates.size() && std::abs(candidates[i].score - candidates[0].score) < 1e-9; ++i) {
+        if (verbBeatsName(candidates[i], candidates[0])) {
+            std::rotate(candidates.begin(), candidates.begin() + static_cast<std::ptrdiff_t>(i), candidates.begin() + static_cast<std::ptrdiff_t>(i) + 1);
+            break;
+        }
+    }
     const auto& best = candidates.front();
     // Runner-up: the best different command, ignoring exact ties on the same spoken form
     // (a name clash, already settled by clash order). Two names reached through the same leading
@@ -540,8 +555,9 @@ MatchResult Match(const std::vector<Hypothesis>& hypotheses, const Vocabulary& v
     const Candidate* runnerUp = nullptr;
     for (std::size_t i = 1; i < candidates.size(); ++i) {
         const auto& c = candidates[i];
-        const bool clashTie = std::abs(c.score - best.score) < 1e-9 && c.matchedForm == best.matchedForm &&
-                              !(best.partialName && c.partialName);
+        const bool clashTie = (std::abs(c.score - best.score) < 1e-9 && c.matchedForm == best.matchedForm &&
+                               !(best.partialName && c.partialName)) ||
+                              verbBeatsName(best, c);
         if (!clashTie) {
             runnerUp = &c;
             break;

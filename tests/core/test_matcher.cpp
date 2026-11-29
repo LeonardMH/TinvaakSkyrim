@@ -183,6 +183,22 @@ TEST_CASE("matcher: what Michael's open-mic play turned up")
     REQUIRE(r.accepted);
     CHECK(Target(r) == "Moon Monk's Mask - Nahfahlaar's Flame");
 
+    // Requiem gives a "Dispel Waterwalking" power while Waterwalking is on. Saying that is "dispel"
+    // + Waterwalking and the power's name, both exactly: the command word wins, and ends it.
+    v.Add(E(EntryKind::Power, "Dispel Waterwalking", 0xA0F, "Requiem - Magic Redone.esp"));
+    v.Finalize({}, {});
+    r = Match({ { "dispel waterwalking", 0.6f }, { "dispel water rocking", 0.5f } }, v, CommandWords{}, MatchSettings{});
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EndSpell);
+    CHECK(Target(r) == "Waterwalking");
+    // Without "dispel" among the end words, the words are only the power's name.
+    CommandWords endOnly;
+    endOnly.SetForms(Word::End, { "end" });
+    r = M(v, "dispel waterwalking", {}, endOnly);
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipPower);
+    CHECK(M(v, "end waterwalking").command->kind == CommandKind::EndSpell);
+
     // The "and" a breath leaves after a command is noise, whatever the plain decode made of it.
     r = Match({ { "and", 0.4f }, { "iiz", 0.3f } }, v, CommandWords{}, MatchSettings{});
     CHECK_FALSE(r.accepted);
