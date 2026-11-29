@@ -38,6 +38,56 @@ M0 ran as part of the one-shot build (2026-11-27), not on a throwaway branch: ea
 
 **If the real-voice run falls short:** teach the problem names (Teach writes aliases), raise the hotword score, or try `zipformer-en-2023-06-26` (307 MB download, more accurate, slower).
 
+## S1, second pass: Michael's voice and open-mic play (2026-11-28)
+
+**Decision: keep `zipformer-small` with hotwords.** No bigger model does better on Michael's own recordings; the misses from his play were mostly the matcher's, and are fixed.
+
+**Models on his recordings** (92 commands and 24 chatter phrases from his own spells and items, `recordings/personal`; 99 shout takes, `recordings/shouts`; no aliases; same matcher for every model):
+
+| Model | Commands | Shout takes | False triggers | Decode p50 | Hotwords |
+| --- | --- | --- | --- | --- | --- |
+| zipformer-small (shipped) | 81 / 92 (88.0%) | 32 / 99 | 0 / 24 | 41 ms | yes |
+| zipformer-en-2023-06-26 | 76 (82.6%) | 35 | 0 | 51 ms | yes |
+| zipformer GigaSpeech 2023-12-12 | 71 (77.2%) | 29 | 0 | 52 ms | yes |
+| Parakeet TDT 110M int8 (NeMo) | 79 (85.9%) | 28 | 0 | 37 ms | no |
+| Parakeet TDT 0.6B v2 int8 (NeMo) | 81 (88.0%) | 40 | 0 | 132 ms | no |
+| Moonshine base | 60 (65.2%) | 34 | 0 | 39 ms | no |
+| Moonshine tiny | 51 (55.4%) | 20 | 0 | 19 ms | no |
+
+- Parakeet 0.6B ties on names and gets 8 more shout takes, at three times the decode time and a 650 MB encoder.
+- Running zipformer-small and Parakeet 0.6B together could at best reach 83 / 92 and 49 / 99 (clips either one gets right). That is not worth two models' memory and CPU next to the game.
+- With his taught and learned aliases, zipformer-small gets 86 / 92 (93.5%).
+- The listener can load NeMo transducers now (`"modelType": "nemo_transducer"`, `"decoding": "greedy_search"` in `model.json`), for later comparisons.
+
+**Open-mic play in Ultra** (about 75 minutes, 145 utterances, `Tinvaak.log` and `TinvaakListener.log`). What went wrong, and the fix:
+
+- **A stray "and".** 51 times, about a second after a command, the listener got a third of a second of sound and the recognizer wrote "and" (once "but", once "here"). It also followed rejected commands, so it isn't the game's sound effects. Injected clips never produce it, so it comes from the microphone: a breath, or the G733's noise gate closing. Once, the plain decode of it fired Ice Form.
+  - Fix: an utterance whose main transcript is only such words is noise, whatever the other hypothesis says.
+  - The listener log now has each segment's loudness and its gap from the previous one, to tell breath from speech if the filter isn't enough.
+- **"Dispel Waterwalking" didn't catch.** Double Metaphone's alternate codes make "waterwalking" and "featherwalking" both FTRLKNK, so End Featherwalking scored 0.98 against End Waterwalking's 1.0. Michael has both spells.
+  - Fix: a match through one alternate code counts 0.95, through two 0.8.
+  - End Featherwalking now scores 0.90, a clear margin.
+- **Bare paired names.** "Silent Steps", said exactly, scored 0.61: leading words of a name only counted after a command word.
+  - Fix: a bare name may now leave off a trailing "on self" or "on target"; the self version wins, as after a command word.
+- **"dual" heard as "do", "end" as "in".** "Fiery Grasp do" equipped the right hand only, and "in the candlelight" was rejected.
+  - Fix: command words can have matching-only forms ("do", "dew", "doo", "duel" for "dual"; "in" for "end"). They are never recognizer hints, which would pull other speech toward them.
+- **Renamed items.** A copy's own name ("Mask of the Flame Monk (2.5)") was only matched with "two five" said.
+  - Fix: custom names get the same short forms as display names.
+- **The plugin log** now has one line per utterance: both hypotheses, the decision, and the runner-up.
+  - Before, rejections were only on the in-game Log page.
+  - This session's plain-decode hypotheses are lost, which is why some in-game results (two "Dispel Waterwalking" rejections, two "Dispel Candlelight" with no response at all) can't be fully explained.
+- **Vocabulary churn.** The 5 s check found a "change" almost every time (904 rebuilds in 75 minutes, same 505 entries). Each rebuild resent the hints, logged and rewrote `vocabulary.json`.
+  - Fix: now only when the content really changed.
+
+Replaying the session's 145 transcripts through the old and the new matcher (main hypothesis only; the plain one wasn't logged):
+
+- 9 transcripts that were rejected or went to the wrong hand now work.
+- The 7 "Dispel Waterwalking" and "Dispel Candlelight" that failed in game match on their main transcript in both versions, so the plain one broke them. It can no longer tie Featherwalking unless it is heard exactly.
+- Nothing that worked stopped working.
+- The synthetic set and his recordings score exactly as before, still with no false triggers.
+
+What a better matcher can't fix: the recognizer writing "by the walking" for Featherwalking, "claimed foot" for Flame Cloak, or "Bruce" for Iiz. Those need Teach, Meant… on the Log page, or a recognizer that knows Dovahzul. Shouts remain the weakest kind.
+
 ## S2: listener under MO2 with Defender on
 
 **Decision: keep the design.** The plugin starts `TinvaakListener.exe` itself, inside a kill-on-close job object, from the real path of its own DLL.
