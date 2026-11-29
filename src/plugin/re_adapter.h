@@ -102,6 +102,9 @@ private:
     bool concentrating_ = false;
     Hand concentrationHand_ = Hand::Right;
     double concentrationAt_ = 0.0;
+    double concentrationPressAt_ = -1.0;  // when the buttons went down (< 0: not yet)
+    bool concentrationSeenBusy_ = false;  // a hand's caster has started the cast
+    int concentrationStates_ = -1;        // both casters' states, for logging changes
     float concentrationCost_ = 0.0f;  // per second
     float hold2_ = 0.55f;
     float hold3_ = 1.25f;

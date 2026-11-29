@@ -158,24 +158,56 @@ void GameAdapter::Tick(double realDeltaSec)
         RunSequence();
     }
     // Concentration ends when magicka runs out, when the player is knocked about, or when the
-    // game itself stopped the cast (the hand's caster is no longer charging or casting).
+    // game itself stopped the cast. A hand's caster is busy while it starts, charges or casts; a
+    // dual cast can run on one hand's caster only, so a both-hands hold is busy while either is.
+    // The game takes a moment to start the cast after the buttons go down (longer with casting
+    // animation mods), so the hold ends on an idle caster only once one was seen busy, or when
+    // none has started 3 s after the press.
     if (concentrating_) {
         const auto st = GetStatus();
-        bool casterIdle = false;
-        if (!sequence_ && clock_ - concentrationAt_ > 1.5) {
+        std::string why;
+        if (!sequence_ && concentrationPressAt_ >= 0.0) {
             if (auto* p = Player()) {
-                const auto hand = concentrationHand_ == Hand::Left ? Hand::Left : Hand::Right;
-                if (auto* caster = p->GetMagicCaster(Source(hand))) {
-                    using S = RE::MagicCaster::State;
-                    const auto state = caster->state.get();
-                    casterIdle = state != S::kCharging && state != S::kCasting && state != S::kUnk04;
+                using S = RE::MagicCaster::State;
+                const auto stateOf = [&](Hand h) {
+                    auto* caster = p->GetMagicCaster(Source(h));
+                    return caster ? static_cast<int>(caster->state.get()) : -1;
+                };
+                const auto isBusy = [](int state) {
+                    return state == static_cast<int>(S::kUnk01) || state == static_cast<int>(S::kUnk02) ||
+                           state == static_cast<int>(S::kUnk04) || state == static_cast<int>(S::kCharging) ||
+                           state == static_cast<int>(S::kCasting);
+                };
+                const int right = stateOf(Hand::Right);
+                const int left = stateOf(Hand::Left);
+                if (right * 16 + left != concentrationStates_) {
+                    concentrationStates_ = right * 16 + left;
+                    logs::info("concentration: caster states right {}, left {} ({:.2f} s after the press)", right, left,
+                               clock_ - concentrationPressAt_);
+                }
+                bool busy = false;
+                if (concentrationHand_ == Hand::Both) {
+                    busy = isBusy(right) || isBusy(left);
+                } else {
+                    busy = isBusy(concentrationHand_ == Hand::Left ? left : right);
+                }
+                if (busy) {
+                    concentrationSeenBusy_ = true;
+                } else if (concentrationSeenBusy_) {
+                    why = "the game ended the cast";
+                } else if (clock_ - concentrationPressAt_ > 3.0) {
+                    why = "the cast never started";
                 }
             }
         }
         // The game stops a concentration cast a little above zero; holding the button keeps the
         // caster busy, so compare against a fraction of the per-second cost.
         const float floor = std::max(2.0f, concentrationCost_ * 0.25f);
-        if (st.magicka <= floor || st.staggered || st.dead || casterIdle) {
+        if (st.magicka <= floor) why = std::format("magicka {:.0f}, at the floor {:.0f}", st.magicka, floor);
+        if (st.staggered) why = "staggered or knocked down";
+        if (st.dead) why = "dead";
+        if (!why.empty()) {
+            logs::info("concentration: released after {:.2f} s ({})", clock_ - concentrationAt_, why);
             StopConcentration();
         }
     }
@@ -430,6 +462,9 @@ ActionResult GameAdapter::StartConcentration(const FormRef& ref, Hand hand)
     concentrating_ = true;
     concentrationHand_ = hand;
     concentrationAt_ = clock_;
+    concentrationPressAt_ = -1.0;
+    concentrationSeenBusy_ = false;
+    concentrationStates_ = -1;
     concentrationCost_ = Player() ? spell->CalculateMagickaCost(Player()) : 0.0f;
     return ActionResult::Ok();
 }
@@ -493,6 +528,7 @@ void GameAdapter::RunSequence()
             pressHand(s.hold);
         }
         if (s.kind == Sequence::Kind::Concentration) {
+            concentrationPressAt_ = clock_;
             sequence_.reset();  // held until StopConcentration
             return;
         }
