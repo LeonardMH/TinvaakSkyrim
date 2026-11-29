@@ -60,6 +60,7 @@ struct VocabEntry {
     std::uint32_t handle = 0;  // runtime handle (followers); never persisted
     int words = 0;             // Dovahzul: number of words this entry fires
     bool twoHanded = false;
+    std::optional<bool> concentration;    // spells: a concentration spell ("hold" takes only these); unknown: either
     std::vector<std::string> extraForms;  // extra spoken forms supplied by the builder (Dovahzul, nicknames)
 
     // Filled in by Vocabulary::Finalize.

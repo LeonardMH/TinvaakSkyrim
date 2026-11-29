@@ -36,6 +36,6 @@
     { "wait": 6 },
     { "say": "release", "result": "fail", "hud": "Nothing to release", "label": "stopped by itself when magicka ran out" },
     { "setAV": { "av": "Magicka", "value": 400 } },
-    { "say": "hold oakflesh", "result": "fail", "hud": "not a concentration spell" }
+    { "say": "hold oakflesh", "result": "rejected", "label": "hold takes only concentration spells" }
   ]
 }

@@ -617,3 +617,31 @@ TEST_CASE("vocabulary: dragon-script word names decode to Latin")
     CHECK(Vocabulary::DecodeDragonScript("Fus") == "Fus");
     CHECK(Vocabulary::DecodeDragonScript("Call Of The Wild") == "Call Of The Wild");
 }
+
+namespace {
+
+Vocabulary HoldVocabulary()
+{
+    Vocabulary v;
+    auto flames = E(EntryKind::Spell, "Flames", 0x012FCD);
+    flames.concentration = true;
+    auto accelerate = E(EntryKind::Spell, "Accelerate on Self", 0x000901, "Requiem.esp");
+    accelerate.concentration = false;
+    v.Add(flames);
+    v.Add(accelerate);
+    v.Finalize({}, {});
+    return v;
+}
+
+}  // namespace
+
+TEST_CASE("matcher: hold takes only concentration spells")
+{
+    const auto v = HoldVocabulary();
+    auto r = M(v, "hold flames both");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::HoldSpell);
+    // From Michael's play: a stray word read as "hold" before a spell that can't be held.
+    r = M(v, "hold accelerate both");
+    if (r.command) CHECK(r.command->kind != CommandKind::HoldSpell);
+}

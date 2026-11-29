@@ -312,6 +312,8 @@ private:
             for (std::size_t end = pos + 1; end <= maxEnd; ++end) {
                 for (const auto& hit : scorer_.SlotHits(el.slot, pos, end, partial, preferTarget)) {
                     const auto& entry = vocab_.Entries()[hit.entry];
+                    // "hold" starts a concentration cast; any other spell would only fail.
+                    if (pattern_.kind == CommandKind::HoldSpell && entry.concentration == false) continue;
                     Partial next = acc;
                     const auto len = static_cast<double>(end - pos);
                     next.weighted += hit.score * len;

@@ -80,7 +80,10 @@ std::shared_ptr<Vocabulary> BuildVocabulary(GameAdapter& game, const Settings& s
         using T = RE::MagicSystem::SpellType;
         switch (s->GetSpellType()) {
         case T::kSpell:
-            if (auto* e = add(EntryKind::Spell, s, name)) e->twoHanded = s->IsTwoHanded();
+            if (auto* e = add(EntryKind::Spell, s, name)) {
+                e->twoHanded = s->IsTwoHanded();
+                e->concentration = s->GetCastingType() == RE::MagicSystem::CastingType::kConcentration;
+            }
             break;
         case T::kPower:
         case T::kLesserPower:

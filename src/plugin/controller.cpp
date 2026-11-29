@@ -516,6 +516,7 @@ void Controller::WriteVocabularyFile(const Vocabulary& vocab)
         if (e.form.Valid()) j["form"] = e.form;
         if (e.words) j["words"] = e.words;
         if (e.twoHanded) j["twoHanded"] = true;
+        if (e.concentration) j["concentration"] = *e.concentration;
         if (!e.extraForms.empty()) j["extraForms"] = e.extraForms;
         entries.push_back(std::move(j));
     }

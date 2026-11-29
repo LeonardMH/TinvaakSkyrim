@@ -95,6 +95,7 @@ Vocabulary VocabularyFromJson(const nlohmann::json& entries, const AliasTable& a
         else if (auto f = FormRef::FromKey(e.key)) e.form = *f;
         e.words = j.value("words", 0);
         e.twoHanded = j.value("twoHanded", false);
+        if (j.contains("concentration") && j["concentration"].is_boolean()) e.concentration = j["concentration"].get<bool>();
         e.handle = j.value("handle", 0u);
         if (j.contains("extraForms") && j["extraForms"].is_array()) {
             for (const auto& f : j["extraForms"]) {
