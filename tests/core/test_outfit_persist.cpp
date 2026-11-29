@@ -88,6 +88,7 @@ TEST_CASE("settings: defaults, round trip, lenient load, clamping")
     Settings s;
     s.mode = ListenMode::PushToTalk;
     s.pushToTalk = { InputDevice::Gamepad, 0x1000 };
+    s.pushToTalkToggle = true;
     s.words.SetForms(Word::Cast, { "invoke" });
     s.lore.books = { F(0xED5D3) };
     s.followers.nicknames["follower:skyrim.esm|0x0A2C94"] = { "housecarl" };
@@ -107,6 +108,7 @@ TEST_CASE("settings: defaults, round trip, lenient load, clamping")
     CHECK(back.hud.fadeSec == doctest::Approx(5.0f));
     CHECK(back.mode == ListenMode::PushToTalk);
     CHECK(back.pushToTalk == s.pushToTalk);
+    CHECK(back.pushToTalkToggle);
     CHECK(back.words.Forms(Word::Cast) == std::vector<std::string>{ "invoke" });
     CHECK(back.lore.books.size() == 1);
     CHECK(back.followers.nicknames.size() == 1);

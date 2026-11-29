@@ -91,6 +91,7 @@ struct Settings {
     bool voiceEnabled = true;
     ListenMode mode = ListenMode::OpenMic;
     Binding pushToTalk;
+    bool pushToTalkToggle = false;  // the key turns listening on and off instead of being held
     Binding mute;
     std::string micDevice;          // empty: system default
     float vadSensitivity = 0.5f;    // 0..1, higher hears quieter speech

@@ -54,7 +54,7 @@ Play normally with voice: equip, cast, shout, drink, wear outfits, run a recital
 
 Plug in a controller. Shout and native-cast by voice while using it. Bind push-to-talk to a controller button (General page, Bind), switch to Push-to-talk, hold the button and speak.
 
-**Pass:** the same results as with keyboard and mouse; push-to-talk only hears you while the button is held.
+**Pass:** the same results as with keyboard and mouse; push-to-talk only hears you while the button is held. Then choose **Press to toggle** under the key: one press turns listening on (the dot says Listening), you can say several commands, and the next press turns it off ("Listening off").
 
 ## 5. HUD and menus
 

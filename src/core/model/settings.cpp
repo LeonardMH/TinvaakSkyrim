@@ -135,6 +135,7 @@ void to_json(nlohmann::json& j, const Settings& s)
         { "voiceEnabled", s.voiceEnabled },
         { "mode", Name(s.mode, kModes) },
         { "pushToTalk", s.pushToTalk },
+        { "pushToTalkToggle", s.pushToTalkToggle },
         { "mute", s.mute },
         { "micDevice", s.micDevice },
         { "vadSensitivity", s.vadSensitivity },
@@ -180,6 +181,7 @@ void from_json(const nlohmann::json& in, Settings& s)
     Get(j, "voiceEnabled", s.voiceEnabled);
     s.mode = Parse(j, "mode", kModes, s.mode);
     if (j.contains("pushToTalk")) s.pushToTalk = j["pushToTalk"].get<Binding>();
+    Get(j, "pushToTalkToggle", s.pushToTalkToggle);
     if (j.contains("mute")) s.mute = j["mute"].get<Binding>();
     Get(j, "micDevice", s.micDevice);
     Get(j, "vadSensitivity", s.vadSensitivity);

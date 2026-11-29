@@ -559,6 +559,9 @@ struct TestMode::Impl {
             const bool ready = c.Listener().GetState() == Supervisor::State::Ready;
             if ((e["listener"] == "ready") != ready) return "listener: " + c.Listener().StatusText();
         }
+        if (e.contains("listening") && e["listening"].get<bool>() != c.ListeningActive()) {
+            return std::format("listening is {}", c.ListeningActive() ? "on" : "off");
+        }
         auto wornCheck = [&](const char* key, bool want) -> std::optional<std::string> {
             if (!e.contains(key)) return std::nullopt;
             auto* form = Resolve(e[key].get<std::string>());
@@ -885,6 +888,18 @@ struct TestMode::Impl {
         }
         if (s.contains("snapshot")) {
             TakeSnapshot(s["snapshot"].get<std::string>());
+            return true;
+        }
+        if (s.contains("press")) {
+            // Press and release a bound key ("ptt" or "mute"), as the input sink would.
+            const auto which = s["press"].get<std::string>();
+            const Binding b = which == "mute" ? c.GetSettings().mute : c.GetSettings().pushToTalk;
+            if (!b.Bound()) {
+                Record(s, false, which + " is not bound");
+                return true;
+            }
+            c.OnBinding(b, true);
+            c.OnBinding(b, false);
             return true;
         }
         if (s.contains("setting")) {

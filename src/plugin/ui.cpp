@@ -233,6 +233,16 @@ void __stdcall General()
     if (I::RadioButton(T("Push-to-talk"), &mode, 1)) changed = true;
     s.mode = static_cast<ListenMode>(mode);
     changed |= BindingRow(c, T("Push-to-talk key"), "ptt", s.pushToTalk);
+    if (s.mode == ListenMode::PushToTalk) {
+        I::Indent();
+        int style = s.pushToTalkToggle ? 1 : 0;
+        if (I::RadioButton(T("Hold to talk"), &style, 0)) changed = true;
+        I::SameLine();
+        if (I::RadioButton(T("Press to toggle"), &style, 1)) changed = true;
+        s.pushToTalkToggle = style == 1;
+        Help(T("Toggle: press the key to start listening, press it again to stop. While on, it listens like open mic."));
+        I::Unindent();
+    }
     changed |= BindingRow(c, T("Mute key"), "mute", s.mute);
     changed |= I::SliderFloat(T("Sensitivity"), &s.vadSensitivity, 0.0f, 1.0f, "%.2f");
     Help(T("Higher hears quieter speech, and more background noise."));

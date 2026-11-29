@@ -41,7 +41,7 @@ Open mic is the default: just speak. Some examples:
 
 Every command word can be renamed, and each name can have extra spoken forms. Use the **Vocabulary** page's **Teach** button to record how you say an odd mod name.
 
-Push-to-talk and mute can be bound to any key, mouse button (other than left and right), gamepad button or VR controller button (General page: press **Bind**, then the key; Esc cancels, Delete clears). Both are unbound until you set them.
+Push-to-talk and mute can be bound to any key, mouse button (other than left and right), gamepad button or VR controller button (General page: press **Bind**, then the key; Esc cancels, Delete clears). Both are unbound until you set them. The push-to-talk key either works while held (**Hold to talk**: say one command, let go) or as a switch (**Press to toggle**: press to start listening, press again to stop; while on, it listens as open mic does).
 
 ## Privacy
 

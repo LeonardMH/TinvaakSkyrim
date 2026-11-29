@@ -318,7 +318,11 @@ bool Controller::CaptureBindingInput(RE::INPUT_DEVICE device, std::uint32_t code
 
 void Controller::OnButton(RE::INPUT_DEVICE device, std::uint32_t code, bool down)
 {
-    const Binding b{ DeviceOf(device), code };
+    OnBinding(Binding{ DeviceOf(device), code }, down);
+}
+
+void Controller::OnBinding(const Binding& b, bool down)
+{
     if (!b.Bound()) return;
     if (settings_.mute.Bound() && b == settings_.mute && down) {
         muted_ = !muted_;
@@ -326,7 +330,14 @@ void Controller::OnButton(RE::INPUT_DEVICE device, std::uint32_t code, bool down
         UpdateListening();
     }
     if (settings_.mode == ListenMode::PushToTalk && settings_.pushToTalk.Bound() && b == settings_.pushToTalk) {
-        if (pttHeld_ != down) {
+        if (settings_.pushToTalkToggle) {
+            // Toggle: each press turns listening on or off; while on, it listens like open mic.
+            if (down) {
+                pttHeld_ = !pttHeld_;
+                ShowHud(pttHeld_ ? "Listening" : "Stopped listening", true);
+                UpdateListening();
+            }
+        } else if (pttHeld_ != down) {
             pttHeld_ = down;
             supervisor_.Send(ipc::PushToTalk{ down });
         }
@@ -531,12 +542,18 @@ void Controller::UpdateListening(bool force)
     if (!reason) {
         if (auto* p = Player(); !p || p->IsDead()) reason = "no living player";
     }
+    const bool toggle = settings_.mode == ListenMode::PushToTalk && settings_.pushToTalkToggle;
+    if (toggle != lastToggle_) {
+        lastToggle_ = toggle;  // switching between hold and toggle starts with the key up / listening off
+        pttHeld_ = false;
+    }
+    if (!reason && toggle && !pttHeld_) reason = "toggled off";
     const bool active = reason == nullptr;
     if (const std::string now = reason ? reason : ""; now != listeningReason_) {
         logs::info("listening: {}", active ? std::string("on") : "off (" + now + ")");
         listeningReason_ = now;
     }
-    const bool ptt = settings_.mode == ListenMode::PushToTalk;
+    const bool ptt = settings_.mode == ListenMode::PushToTalk && !toggle;
     listeningActive_ = active;
     if (!force && sentListening_ && active == lastActive_ && ptt == lastPtt_ && settings_.vadSensitivity == lastSensitivity_) {
         return;

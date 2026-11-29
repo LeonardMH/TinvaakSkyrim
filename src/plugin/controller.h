@@ -70,6 +70,7 @@ public:
     void OnPlayerEquip(RE::FormID object, bool equipped);
     void OnPlayerContainerChanged();
     void OnButton(RE::INPUT_DEVICE device, std::uint32_t code, bool down);
+    void OnBinding(const Binding& b, bool down);  // a bound key or button went down or up
 
     // Recognition (any thread)
     void HandleUtterance(const ipc::Utterance& u);
@@ -186,6 +187,7 @@ private:
 
     std::atomic<bool> listeningActive_{ false };
     std::atomic<bool> pttHeld_{ false };
+    bool lastToggle_ = false;
     std::atomic<bool> muted_{ false };
     std::atomic<bool> paused_{ false };
     std::atomic<float> micLevel_{ 0.0f };

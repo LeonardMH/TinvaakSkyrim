@@ -111,6 +111,9 @@ void __stdcall Render()
         } else if (c.Exec().ListeningPaused()) {
             label = "Paused";
             dot = Rgba(200, 170, 60, 0.9f);
+        } else if (c.GetSettings().mode == ListenMode::PushToTalk && c.GetSettings().pushToTalkToggle) {
+            label = c.PushToTalkHeld() ? "Listening" : "Listening off";
+            dot = c.PushToTalkHeld() ? Rgba(80, 200, 120, 0.95f) : Rgba(150, 150, 150, 0.6f);
         } else if (c.GetSettings().mode == ListenMode::PushToTalk) {
             label = c.PushToTalkHeld() ? "Push-to-talk" : "Push-to-talk (released)";
             dot = c.PushToTalkHeld() ? Rgba(80, 200, 120, 0.95f) : Rgba(150, 150, 150, 0.6f);
