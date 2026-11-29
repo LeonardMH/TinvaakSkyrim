@@ -21,13 +21,20 @@ double CodeSimilarity(const phonetics::MetaphoneCodes& a, const phonetics::Metap
     if (a.primary.empty() || b.primary.empty()) {
         return 0.0;
     }
+    // Alternate codes are the less likely readings ("w" as "f", "th" as "t"). Two words that
+    // agree only through both alternates rarely sound alike: "waterwalking" and "featherwalking"
+    // are both FTRLKNK that way. A match through one alternate counts a little less, through
+    // two a lot less.
     double best = 0.0;
-    for (const auto* x : { &a.primary, &a.alternate }) {
-        for (const auto* y : { &b.primary, &b.alternate }) {
-            if (x->empty() || y->empty()) {
+    const std::string* xs[] = { &a.primary, &a.alternate };
+    const std::string* ys[] = { &b.primary, &b.alternate };
+    for (int i = 0; i < 2; ++i) {
+        for (int j = 0; j < 2; ++j) {
+            if (xs[i]->empty() || ys[j]->empty()) {
                 continue;
             }
-            best = std::max(best, *x == *y ? 1.0 : EditSimilarity(*x, *y));
+            const double weight = i + j == 0 ? 1.0 : (i + j == 1 ? 0.95 : 0.8);
+            best = std::max(best, weight * (*xs[i] == *ys[j] ? 1.0 : EditSimilarity(*xs[i], *ys[j])));
         }
     }
     return best;

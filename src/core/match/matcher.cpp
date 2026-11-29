@@ -35,6 +35,20 @@ bool IsLeadingFiller(std::string_view w)
 }
 bool IsTrailingFiller(std::string_view w) { return w == "please" || w == "now"; }
 
+// What the recognizer writes for a breath or a headset's noise gate after a command: "and",
+// most often, about a second after the command ends. An utterance that is only such words is
+// noise, whatever the other hypothesis of it says. Words a short shout can be heard as ("so"
+// for "Su", "oh" for "Fo") are not here.
+bool OnlyNoiseWords(const std::string& text)
+{
+    const auto words = text::SplitWords(text::Normalize(text));
+    if (words.empty()) return false;
+    return std::ranges::all_of(words, [](const std::string& w) {
+        return w == "and" || w == "but" || w == "here" || w == "the" || w == "a" || w == "uh" || w == "um" ||
+               w == "hm" || w == "hmm" || w == "mm" || w == "huh";
+    });
+}
+
 // A name's leading words alone score this much of a full match, so the whole name wins a tie
 // and a partial never counts as an exact transcript.
 constexpr double kPartialFactor = 0.9;
@@ -75,7 +89,7 @@ public:
         }
         const auto heard = match::MakePhrase(tokens_, b, e);
         double best = 0.0;
-        for (const auto& form : words_.Forms(w)) {
+        for (const auto& form : words_.MatchForms(w)) {
             auto it = formPhrases_.find(form);
             if (it == formPhrases_.end()) {
                 it = formPhrases_.emplace(form, match::MakePhrase(form)).first;
@@ -106,9 +120,10 @@ public:
     }
 
     // Top entries for a slot on tokens [b, e). With partial, a name's leading words count too
-    // (only after a command word: "cast ebonyflesh", never a bare "iron"). Of a pair of names
-    // that differ only in "on self" / "on target", the leading words mean the self one, or the
-    // target one when preferTarget (casting on a follower).
+    // (only after a command word: "cast ebonyflesh", never a bare "iron"). A bare name may still
+    // leave off a trailing "on self" or "on target" ("silent steps"). Of a pair of names that
+    // differ only in "on self" / "on target", the leading words mean the self one, or the target
+    // one when preferTarget (casting on a follower).
     const std::vector<SlotHit>& SlotHits(SlotKind slot, std::size_t b, std::size_t e, bool partial = false,
                                          bool preferTarget = false)
     {
@@ -134,8 +149,9 @@ public:
                 const double s = match::PhraseSimilarity(heard, entry.phrases[f]);
                 if (s > hit.score) hit = { idx, s, f, false };
             }
-            if (partial) {
+            {
                 for (std::size_t f = 0; f < entry.partials.size(); ++f) {
+                    if (!partial && entry.partials[f].qualifier == NameQualifier::None) continue;
                     const auto& cand = entry.partials[f].phrase;
                     if (!comparable(cand)) continue;
                     const double s = kPartialFactor * match::PhraseSimilarity(heard, cand);
@@ -146,9 +162,7 @@ public:
                 hits.push_back(hit);
             }
         }
-        if (partial) {
-            DropPairedPartials(hits, preferTarget ? NameQualifier::Target : NameQualifier::Self);
-        }
+        DropPairedPartials(hits, preferTarget ? NameQualifier::Target : NameQualifier::Self);
         std::ranges::sort(hits, [](const SlotHit& x, const SlotHit& y) { return x.score > y.score; });
         if (hits.size() > kSlotTopK) {
             hits.resize(kSlotTopK);
@@ -501,6 +515,10 @@ MatchResult Match(const std::vector<Hypothesis>& hypotheses, const Vocabulary& v
                   const MatchSettings& settings)
 {
     MatchResult result;
+    if (!hypotheses.empty() && OnlyNoiseWords(hypotheses.front().text)) {
+        result.reason = "noise";
+        return result;
+    }
     auto candidates = ParseAll(hypotheses, vocab, words, settings.onlyResume);
     if (candidates.empty()) {
         result.reason = settings.onlyResume ? "paused" : "no match";

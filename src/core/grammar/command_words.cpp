@@ -16,6 +16,18 @@ struct WordInfo {
     std::vector<std::string> defaults;
 };
 
+// How the recognizer often writes a default form ("dual" as "do"). These count when matching,
+// while that form is in use, but are never sent to the recognizer as hints: a hint "do" would
+// pull every utterance toward it.
+const std::vector<std::pair<std::string_view, std::vector<std::string>>>& Misheard()
+{
+    static const std::vector<std::pair<std::string_view, std::vector<std::string>>> table = {
+        { "dual", { "duel", "do", "dew", "doo" } },
+        { "end", { "in" } },
+    };
+    return table;
+}
+
 const std::array<WordInfo, kWordCount>& Table()
 {
     static const std::array<WordInfo, kWordCount> table = { {
@@ -70,6 +82,21 @@ void CommandWords::ResetToDefaults()
 {
     for (std::size_t i = 0; i < kWordCount; ++i) {
         forms_[i] = Table()[i].defaults;
+        UpdateMatchForms(i);
+    }
+}
+
+void CommandWords::UpdateMatchForms(std::size_t i)
+{
+    auto& out = matchForms_[i];
+    out = forms_[i];
+    for (const auto& f : forms_[i]) {
+        for (const auto& [form, heard] : Misheard()) {
+            if (form != f) continue;
+            for (const auto& h : heard) {
+                if (std::ranges::find(out, h) == out.end()) out.push_back(h);
+            }
+        }
     }
 }
 
@@ -83,6 +110,7 @@ void CommandWords::SetForms(Word w, const std::vector<std::string>& forms)
         }
     }
     forms_[static_cast<std::size_t>(w)] = clean.empty() ? Defaults(w) : clean;
+    UpdateMatchForms(static_cast<std::size_t>(w));
 }
 
 std::vector<std::string> CommandWords::AllForms() const

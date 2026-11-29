@@ -254,11 +254,19 @@ void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>
         }
     }
 
-    // Automatic short forms, only when unique among all spoken forms.
+    // Automatic short forms, only when unique among all spoken forms. A copy's custom name gets
+    // them too ("Mask of the Flame Monk (2.5)" is also "mask of the flame monk").
     std::map<std::string, std::vector<std::size_t>> shortCandidates;
     for (std::size_t i = 0; i < entries_.size(); ++i) {
-        for (auto& s : ShortForms(entries_[i].display)) {
-            shortCandidates[s].push_back(i);
+        std::vector<std::string> names{ entries_[i].display };
+        if (entries_[i].kind != EntryKind::Dovahzul) {
+            names.insert(names.end(), entries_[i].extraForms.begin(), entries_[i].extraForms.end());
+        }
+        for (const auto& name : names) {
+            for (auto& s : ShortForms(name)) {
+                auto& owners = shortCandidates[s];
+                if (std::ranges::find(owners, i) == owners.end()) owners.push_back(i);
+            }
         }
     }
     for (auto& [form, owners] : shortCandidates) {

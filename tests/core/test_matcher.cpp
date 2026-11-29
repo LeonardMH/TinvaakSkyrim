@@ -109,9 +109,86 @@ TEST_CASE("matcher: leading words of a name after a command word; on self by def
     CHECK(Target(M(v, "cast healing")) == "Healing");
     // Two names that start the same way: no guess.
     CHECK_FALSE(M(v, "cast lesser").accepted);
-    // A bare word needs the whole name, so chatter doesn't equip things.
-    CHECK_FALSE(M(v, "ebonyflesh").accepted);
+    // A bare word needs the whole name, so chatter doesn't equip things, except that a bare name
+    // may leave off "on self" ("Silent Steps", as Michael said it in Ultra).
     CHECK_FALSE(M(v, "iron").accepted);
+    CHECK_FALSE(M(v, "lesser").accepted);
+    r = M(v, "ebonyflesh");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipSpell);
+    CHECK(Target(r) == "Ebonyflesh on Self");
+    CHECK(Target(M(v, "ebonyflesh left")) == "Ebonyflesh on Self");
+    CHECK(Target(M(v, "frostbite")) == "Frostbite on Target");
+}
+
+TEST_CASE("matcher: what Michael's open-mic play turned up")
+{
+    Vocabulary v;
+    v.Add(E(EntryKind::Spell, "Waterwalking", 0xA01));
+    v.Add(E(EntryKind::Spell, "Featherwalking", 0xA02));
+    v.Add(E(EntryKind::Spell, "Waterbreathing", 0xA03));
+    v.Add(E(EntryKind::Spell, "Candlelight", 0xA04));
+    v.Add(E(EntryKind::Spell, "Magelight", 0xA05));
+    v.Add(E(EntryKind::Spell, "Fireball", 0xA06));
+    v.Add(E(EntryKind::Spell, "Firebolt", 0xA07));
+    v.Add(E(EntryKind::Spell, "Fiery Grasp", 0xA08));
+    v.Add(E(EntryKind::Spell, "Dispel on Self", 0xA09));
+    v.Add(E(EntryKind::Spell, "Dispel Magic", 0xA0A));
+    v.Add(E(EntryKind::Spell, "Silent Steps on Self", 0xA0B));
+    v.Add(E(EntryKind::Spell, "Silent Steps on Target", 0xA0C));
+    VocabEntry mask = E(EntryKind::Armor, "Moon Monk's Mask - Nahfahlaar's Flame", 0xA0D);
+    mask.extraForms = { "Mask of the Flame Monk (2.5)" };  // his own name for that copy
+    v.Add(mask);
+    VocabEntry iiz = E(EntryKind::Dovahzul, "Ice Form", 0xA0E);
+    iiz.key += "#1";
+    iiz.words = 1;
+    iiz.extraForms = { "Iiz" };
+    v.Add(iiz);
+    v.Finalize({}, {});
+
+    // "Waterwalking" and "Featherwalking" agree only in their alternate sound codes: not close.
+    auto r = M(v, "dispel waterwalking");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EndSpell);
+    CHECK(Target(r) == "Waterwalking");
+    CHECK(r.margin > MatchSettings{}.margin);  // it was 0.016
+    r = Match({ { "dispel waterwalking", 0.5f }, { "dispel water walking", 0.6f } }, v, CommandWords{}, MatchSettings{});
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Waterwalking");
+    CHECK(Target(M(v, "dispel candlelight")) == "Candlelight");
+
+    // The recognizer writes "end" as "in" and "dual" as "do": both still count.
+    r = M(v, "in the candlelight");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EndSpell);
+    r = M(v, "fiery grasp do");
+    REQUIRE(r.accepted);
+    CHECK(r.command->hand == Hand::Both);
+    r = M(v, "fireball do");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Fireball");
+    CHECK(r.command->hand == Hand::Both);
+    // ...but those are never recognizer hints.
+    const auto hints = CommandWords{}.AllForms();
+    CHECK(std::ranges::find(hints, "do") == hints.end());
+    CHECK(std::ranges::find(hints, "in") == hints.end());
+
+    // A bare paired name means its self version.
+    r = M(v, "silent steps");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Silent Steps on Self");
+
+    // A copy's own name works without its trailing "(2.5)".
+    r = M(v, "equip mask of the flame monk");
+    REQUIRE(r.accepted);
+    CHECK(Target(r) == "Moon Monk's Mask - Nahfahlaar's Flame");
+
+    // The "and" a breath leaves after a command is noise, whatever the plain decode made of it.
+    r = Match({ { "and", 0.4f }, { "iiz", 0.3f } }, v, CommandWords{}, MatchSettings{});
+    CHECK_FALSE(r.accepted);
+    CHECK(r.reason == "noise");
+    CHECK_FALSE(M(v, "but").accepted);
+    CHECK(M(v, "iiz").accepted);
 }
 
 TEST_CASE("matcher: recognizer slips from Michael's voice test")

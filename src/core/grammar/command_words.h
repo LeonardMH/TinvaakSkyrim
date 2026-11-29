@@ -51,6 +51,8 @@ public:
     CommandWords();  // defaults
 
     [[nodiscard]] const std::vector<std::string>& Forms(Word w) const { return forms_[static_cast<std::size_t>(w)]; }
+    // Forms plus how the recognizer often writes them ("do" for "dual"); for matching, not hints.
+    [[nodiscard]] const std::vector<std::string>& MatchForms(Word w) const { return matchForms_[static_cast<std::size_t>(w)]; }
     // Replaces the spoken forms (each normalized; empties dropped). An empty list restores the default.
     void SetForms(Word w, const std::vector<std::string>& forms);
     void ResetToDefaults();
@@ -64,7 +66,10 @@ public:
     friend void from_json(const nlohmann::json& j, CommandWords& w);
 
 private:
+    void UpdateMatchForms(std::size_t i);
+
     std::array<std::vector<std::string>, kWordCount> forms_;
+    std::array<std::vector<std::string>, kWordCount> matchForms_;
 };
 
 }  // namespace tvk
