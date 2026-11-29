@@ -295,4 +295,46 @@ int RunHarness(const HarnessArgs& args)
     return 0;
 }
 
+int RunMatch(const std::vector<std::string>& phrases, const std::filesystem::path& vocabulary,
+             const std::filesystem::path& aliases)
+{
+    std::ifstream vf(vocabulary);
+    if (!vf) {
+        Error("cannot open vocabulary {}", PathUtf8(vocabulary));
+        return 2;
+    }
+    auto vj = nlohmann::json::parse(vf, nullptr, false);
+    if (vj.is_object() && vj.contains("vocabulary")) vj = vj["vocabulary"];  // a harness manifest
+    AliasTable table;
+    if (!aliases.empty()) {
+        std::ifstream af(aliases);
+        if (af) table = persist::AliasesFromJson(nlohmann::json::parse(af, nullptr, false));
+    }
+    const Vocabulary vocab = VocabularyFromJson(vj, table);
+    const CommandWords words;
+    for (const auto& phrase : phrases) {
+        // "a | b" is two hypotheses (the listener sends the biased and the plain decode).
+        std::vector<Hypothesis> hyps;
+        for (std::size_t from = 0;;) {
+            const auto bar = phrase.find('|', from);
+            hyps.push_back({ phrase.substr(from, bar == std::string::npos ? std::string::npos : bar - from), 1.0f });
+            if (bar == std::string::npos) break;
+            from = bar + 1;
+        }
+        const auto m = Match(hyps, vocab, words, MatchSettings{});
+        std::printf("\n\"%s\"\n  %s", phrase.c_str(), m.accepted ? "ACCEPTED" : "rejected");
+        if (m.command) std::printf(": %s", m.command->Describe().c_str());
+        std::printf("  (score %.3f, margin %.3f, bar %.3f)", m.score, m.margin, m.threshold);
+        if (!m.reason.empty()) std::printf("  reason: %s", m.reason.c_str());
+        std::printf("\n");
+        const auto all = ParseAll(hyps, vocab, words);
+        for (std::size_t i = 0; i < all.size() && i < 8; ++i) {
+            const auto& c = all[i];
+            std::printf("  %zu. %-48s %.3f%s%s prio %d  form \"%s\"\n", i + 1, c.command.Describe().c_str(), c.score,
+                        c.exact ? " exact" : "", c.partialName ? " partial" : "", c.priority, c.matchedForm.c_str());
+        }
+    }
+    return 0;
+}
+
 }  // namespace tvk::listener

@@ -45,7 +45,7 @@ public:
         const auto& m = cfg.model;
         auto file = [&](const char* key) { return PathUtf8(cfg.modelDir / m.value(key, std::string{})); };
         const std::string tokens = file("tokens");
-        std::string encoder, decoder, joiner, merged, bpeVocab;
+        std::string encoder, decoder, joiner, merged, bpeVocab, modelType, decoding;
 
         SherpaOnnxOfflineRecognizerConfig rc{};
         rc.feat_config.sample_rate = 16000;
@@ -62,13 +62,17 @@ public:
             rc.model_config.transducer.encoder = encoder.c_str();
             rc.model_config.transducer.decoder = decoder.c_str();
             rc.model_config.transducer.joiner = joiner.c_str();
-            if (m.contains("bpeVocab")) {
+            // NeMo models (Parakeet) say "modelType": "nemo_transducer"; icefall zipformers leave it out.
+            modelType = m.value("modelType", std::string{});
+            if (!modelType.empty()) rc.model_config.model_type = modelType.c_str();
+            decoding = m.value("decoding", std::string("modified_beam_search"));
+            if (m.contains("bpeVocab") && decoding == "modified_beam_search") {
                 bpeVocab = file("bpeVocab");
                 rc.model_config.modeling_unit = "bpe";
                 rc.model_config.bpe_vocab = bpeVocab.c_str();
                 supportsBias_ = true;
             }
-            rc.decoding_method = "modified_beam_search";
+            rc.decoding_method = decoding.c_str();
             rc.max_active_paths = cfg.maxActivePaths;
             rc.hotwords_score = cfg.hotwordsScore;
             upperHotwords_ = m.value("hotwordsCase", std::string("upper")) == "upper";

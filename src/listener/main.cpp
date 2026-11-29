@@ -74,6 +74,8 @@ void Usage()
         "       record yourself saying each phrase of a manifest, writing OUT_DIR/manifest.json\n"
         "  --mic-check [--device NAME] [--seconds N]\n"
         "       open the microphone as the plugin does and print its levels (nothing is saved)\n"
+        "  --match PHRASE [PHRASE ...] --vocab VOCABULARY.json [--aliases FILE]\n"
+        "       show how phrases match a vocabulary (the plugin writes SKSE\\Tinvaak\\vocabulary.json)\n"
         "  --list-devices   list microphones\n"
         "  --version");
 }
@@ -382,6 +384,13 @@ int wmain(int argc, wchar_t** argv)
             return RunRecord(r);
         }
         if (a.Has("--mic-check")) return RunMicCheck(a);
+        if (a.Has("--match")) {
+            std::vector<std::string> phrases = a.named.at("--match");
+            phrases.insert(phrases.end(), a.positional.begin(), a.positional.end());
+            std::filesystem::path aliases;
+            if (a.Has("--aliases")) aliases = FromUtf8(a.Get("--aliases"));
+            return RunMatch(phrases, std::filesystem::path(FromUtf8(a.Get("--vocab"))), aliases);
+        }
     } catch (const std::exception& e) {
         Error("fatal: {}", e.what());
         return 1;

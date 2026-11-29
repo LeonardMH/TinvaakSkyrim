@@ -29,4 +29,9 @@ int RunHarness(const HarnessArgs& args);
 // A vocabulary from a manifest's "vocabulary" array (shared with the plugin's test mode).
 [[nodiscard]] Vocabulary VocabularyFromJson(const nlohmann::json& entries, const AliasTable& aliases = {});
 
+// Explains how one phrase matches: the result the plugin would act on, and the best parses.
+// For checking a vocabulary.json (the plugin writes one for each character) without the game.
+int RunMatch(const std::vector<std::string>& phrases, const std::filesystem::path& vocabulary,
+             const std::filesystem::path& aliases);
+
 }  // namespace tvk::listener
