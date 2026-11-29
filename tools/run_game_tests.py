@@ -374,6 +374,12 @@ def main() -> int:
             if f.exists():
                 shutil.copy2(f, user_backup / f.name)
                 kept.append(f.name)
+    # The game rotates Tinvaak.log at each launch (keeping two old ones), and Ultra writes to the
+    # same folder: keep the logs from before this run, which may be from Michael's own play.
+    logs_before = run_dir / "logs-before"
+    for log in sorted(SKSE_DIR.glob("Tinvaak*.log")):
+        logs_before.mkdir(exist_ok=True)
+        shutil.copy2(log, logs_before / log.name)
 
     testrun = {
         "scripts": [str(s) for s in scripts],
