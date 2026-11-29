@@ -97,9 +97,11 @@ Vocabulary VocabularyFromJson(const nlohmann::json& entries, const AliasTable& a
         e.twoHanded = j.value("twoHanded", false);
         if (j.contains("concentration") && j["concentration"].is_boolean()) e.concentration = j["concentration"].get<bool>();
         e.handle = j.value("handle", 0u);
-        if (j.contains("extraForms") && j["extraForms"].is_array()) {
-            for (const auto& f : j["extraForms"]) {
-                if (f.is_string()) e.extraForms.push_back(f.get<std::string>());
+        for (const char* field : { "extraForms", "weakForms" }) {
+            if (!j.contains(field) || !j[field].is_array()) continue;
+            auto& out = std::string_view(field) == "weakForms" ? e.weakForms : e.extraForms;
+            for (const auto& f : j[field]) {
+                if (f.is_string()) out.push_back(f.get<std::string>());
             }
         }
         if (e.key.empty()) e.key = std::string(ToString(e.kind)) + ":" + e.display;

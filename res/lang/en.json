@@ -1,4 +1,5 @@
 {
+ "\"Force\", \"force balance\", \"force balance push\" for Fus Ro Dah, as the game writes under each word. Left out where another name says the same.": "\"Force\", \"force balance\", \"force balance push\" for Fus Ro Dah, as the game writes under each word. Left out where another name says the same.",
  "A transformation fully reverts only if its own script cleans up when the effect ends.": "A transformation fully reverts only if its own script cleans up when the effect ends.",
  "Acceptance threshold": "Acceptance threshold",
  "Accepted": "Accepted",
@@ -95,6 +96,7 @@
  "Save to library": "Save to library",
  "Score": "Score",
  "Sensitivity": "Sensitivity",
+ "Shouts by the English meaning of their words": "Shouts by the English meaning of their words",
  "Size": "Size",
  "Skill XP from quick casts": "Skill XP from quick casts",
  "Skip if active (s)": "Skip if active (s)",

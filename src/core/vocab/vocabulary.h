@@ -62,6 +62,9 @@ struct VocabEntry {
     bool twoHanded = false;
     std::optional<bool> concentration;    // spells: a concentration spell ("hold" takes only these); unknown: either
     std::vector<std::string> extraForms;  // extra spoken forms supplied by the builder (Dovahzul, nicknames)
+    // Spoken forms that give way: each is left out when any other entry already has it, and when
+    // two entries have the same one. The English meanings of shout words ("force balance").
+    std::vector<std::string> weakForms;
 
     // Filled in by Vocabulary::Finalize.
     std::vector<std::string> spoken;              // all normalized spoken forms

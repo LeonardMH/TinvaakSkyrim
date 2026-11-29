@@ -215,6 +215,9 @@ void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>
             for (auto& f : e.extraForms) {
                 prior.extraForms.push_back(std::move(f));
             }
+            for (auto& f : e.weakForms) {
+                prior.weakForms.push_back(std::move(f));
+            }
             continue;
         }
         seen.emplace(dedupeKey, kept.size());
@@ -274,6 +277,24 @@ void Vocabulary::Finalize(const AliasTable& aliases, const std::set<std::string>
             entries_[owners.front()].spoken.push_back(form);
             fullForms[form].push_back(owners.front());
         }
+    }
+
+    // Weak forms last, and only where nothing else says the same words.
+    std::map<std::string, std::vector<std::size_t>> weakOwners;
+    for (std::size_t i = 0; i < entries_.size(); ++i) {
+        for (const auto& f : entries_[i].weakForms) {
+            auto form = text::Normalize(f);
+            if (form.empty()) continue;
+            auto& owners = weakOwners[form];
+            if (std::ranges::find(owners, i) == owners.end()) owners.push_back(i);
+        }
+    }
+    for (auto& [form, owners] : weakOwners) {
+        if (owners.size() != 1 || fullForms.contains(form)) continue;
+        auto& e = entries_[owners.front()];
+        if (std::ranges::find(e.spoken, form) != e.spoken.end()) continue;
+        e.spoken.push_back(form);
+        fullForms[form].push_back(owners.front());
     }
 
     // Clashes: the same spoken form on more than one entry that one phrase could reach.

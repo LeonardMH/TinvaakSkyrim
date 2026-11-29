@@ -146,6 +146,7 @@ void to_json(nlohmann::json& j, const Settings& s)
         { "recitalCastMode", Name(s.recitalCastMode, kCast) },
         { "potionPolicy", Name(s.potionPolicy, kPotions) },
         { "commandWords", s.words },
+        { "shoutEnglishWords", s.shoutEnglishWords },
         { "balance",
           { { "voiceCostMult", s.balance.voiceCostMult },
             { "recitalCostMult", s.balance.recitalCostMult },
@@ -192,6 +193,7 @@ void from_json(const nlohmann::json& in, Settings& s)
     s.recitalCastMode = Parse(j, "recitalCastMode", kCast, s.recitalCastMode);
     s.potionPolicy = Parse(j, "potionPolicy", kPotions, s.potionPolicy);
     if (auto it = j.find("commandWords"); it != j.end()) s.words = it->get<CommandWords>();
+    Get(j, "shoutEnglishWords", s.shoutEnglishWords);
     if (auto it = j.find("balance"); it != j.end() && it->is_object()) {
         Get(*it, "voiceCostMult", s.balance.voiceCostMult);
         Get(*it, "recitalCostMult", s.balance.recitalCostMult);

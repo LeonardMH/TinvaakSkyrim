@@ -618,6 +618,47 @@ TEST_CASE("vocabulary: dragon-script word names decode to Latin")
     CHECK(Vocabulary::DecodeDragonScript("Call Of The Wild") == "Call Of The Wild");
 }
 
+TEST_CASE("vocabulary: shouts by the English meaning of their words, giving way to other names")
+{
+    Vocabulary v;
+    v.Add(E(EntryKind::Spell, "Fear", 0x04DEEA));
+    v.Add(E(EntryKind::Shout, "Animal Allegiance", 0x05D16C));
+    auto dov = [&](std::string shout, std::uint32_t id, int words, std::string said, std::string english) {
+        auto e = Dov(std::move(shout), id, words, std::move(said));
+        e.weakForms = { std::move(english) };
+        v.Add(std::move(e));
+    };
+    dov("Unrelenting Force", 0x013E07, 1, "fus", "Force");
+    dov("Unrelenting Force", 0x013E07, 2, "fus ro", "Force Balance");
+    dov("Unrelenting Force", 0x013E07, 3, "fus ro dah", "Force Balance Push");
+    dov("Dismay", 0x03CD34, 1, "faas", "Fear");                       // the Fear spell keeps "fear"
+    dov("Animal Allegiance", 0x05D16C, 2, "raan mir", "Animal Allegiance");  // the shout's name equips
+    dov("Shout A", 0x000801, 1, "aaa", "Storm");                      // two shouts, one English word:
+    dov("Shout B", 0x000802, 1, "bbb", "Storm");                      // neither keeps it
+    v.Finalize({}, {});
+
+    auto r = M(v, "force balance push");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::Shout);
+    CHECK(r.command->target->words == 3);
+    r = M(v, "force");
+    REQUIRE(r.accepted);
+    CHECK(r.command->target->words == 1);
+    r = M(v, "fear");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipSpell);
+    r = M(v, "animal allegiance");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::EquipShout);
+    for (const auto& e : v.Entries()) {
+        CHECK(std::ranges::find(e.spoken, "storm") == e.spoken.end());
+    }
+    CHECK(v.Clashes().empty());
+    // The English forms are hints for the recognizer too.
+    const auto hints = v.BiasPhrases();
+    CHECK(std::ranges::find(hints, "force balance") != hints.end());
+}
+
 namespace {
 
 Vocabulary HoldVocabulary()

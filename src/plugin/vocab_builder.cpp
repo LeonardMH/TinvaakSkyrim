@@ -92,18 +92,24 @@ std::shared_ptr<Vocabulary> BuildVocabulary(GameAdapter& game, const Settings& s
         }
     });
 
-    // Shouts: the name equips; the unlocked words fire.
+    // Shouts: the name equips; the unlocked words fire, said in Dovahzul or by what they mean in
+    // English (the translation the game shows under each word: "force balance push"). English
+    // forms give way to any other name that says the same ("fear" stays the Fear spell).
     ForEachKnownShout(p, [&](RE::TESShout* shout) {
         const auto name = NameOf(shout);
         if (name.empty()) return;
         add(EntryKind::Shout, shout, name);
-        std::string words;
+        std::string words, english;
+        bool englishOk = settings.shoutEnglishWords;
         for (int i = 0; i < 3; ++i) {
             auto* word = shout->variations[i].word;
             if (!word || !(word->GetFormFlags() & RE::TESForm::RecordFlags::kUnlocked)) break;
             const auto w = Vocabulary::DecodeDragonScript(NameOf(word));  // "D4" is "Dah"
             if (w.empty()) break;
             words += (words.empty() ? "" : " ") + w;
+            const char* meaning = word->translation.c_str();
+            if (!meaning || !*meaning) englishOk = false;
+            if (englishOk) english += (english.empty() ? "" : " ") + std::string(meaning);
             VocabEntry e;
             e.kind = EntryKind::Dovahzul;
             e.form = ToRef(shout);
@@ -111,6 +117,7 @@ std::shared_ptr<Vocabulary> BuildVocabulary(GameAdapter& game, const Settings& s
             e.display = name;
             e.words = i + 1;
             e.extraForms = { words };
+            if (englishOk) e.weakForms = { english };
             vocab->Add(std::move(e));
         }
     });

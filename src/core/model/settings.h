@@ -102,6 +102,7 @@ struct Settings {
     CastMode recitalCastMode = CastMode::Quick;
     PotionPolicy potionPolicy = PotionPolicy::SmallestThatCovers;
     CommandWords words;
+    bool shoutEnglishWords = true;  // shouts also by the English meaning of their words ("force balance push")
     BalanceSettings balance;
     LoreUnlockSettings lore;
     FollowerSettings followers;

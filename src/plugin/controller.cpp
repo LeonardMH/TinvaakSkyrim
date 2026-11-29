@@ -518,6 +518,7 @@ void Controller::WriteVocabularyFile(const Vocabulary& vocab)
         if (e.twoHanded) j["twoHanded"] = true;
         if (e.concentration) j["concentration"] = *e.concentration;
         if (!e.extraForms.empty()) j["extraForms"] = e.extraForms;
+        if (!e.weakForms.empty()) j["weakForms"] = e.weakForms;
         entries.push_back(std::move(j));
     }
     persist::WriteFileAtomic(paths_.userDir / "vocabulary.json", entries.dump(1));

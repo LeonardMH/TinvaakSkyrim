@@ -290,6 +290,8 @@ void __stdcall VocabularyPage()
     }
     const auto& v = *snap->vocab;
     I::Text("%zu %s, %zu %s", v.Entries().size(), T("entries"), v.BiasPhrases().size(), T("spoken forms"));
+    if (I::Checkbox(T("Shouts by the English meaning of their words"), &c.GetSettings().shoutEnglishWords)) c.SettingsChanged();
+    Help(T("\"Force\", \"force balance\", \"force balance push\" for Fus Ro Dah, as the game writes under each word. Left out where another name says the same."));
     if (c.Teaching()) {
         I::TextColored(I::ImVec4{ 0.45f, 0.8f, 0.55f, 1.0f }, "%s", T("Teaching: say what the screen shows (the menu can stay open)."));
         I::SameLine();
