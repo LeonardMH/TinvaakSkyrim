@@ -1,0 +1,191 @@
+{
+  "description": "S3 calibration: which hold times of the fed shout control give two and three words. Failures here are information, not bugs. Not in 'all'; run by name after changing the hold times.",
+  "steps": [
+    {
+      "setAV": {
+        "av": "ShoutRecoveryMult",
+        "value": 0.01,
+        "base": true
+      }
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold2Sec": 0.35
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "within": 2,
+      "label": "2 words at 0.35 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold2Sec": 0.55
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "within": 2,
+      "label": "2 words at 0.55 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold2Sec": 0.8
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "within": 2,
+      "label": "2 words at 0.8 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold3Sec": 0.9
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "within": 2,
+      "label": "3 words at 0.9 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold3Sec": 1.25
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "within": 2,
+      "label": "3 words at 1.25 s"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "setting": {
+        "dev": {
+          "shoutHold3Sec": 1.8
+        }
+      }
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "within": 2,
+      "label": "3 words at 1.8 s"
+    },
+    {
+      "setAV": {
+        "av": "ShoutRecoveryMult",
+        "value": 1.0,
+        "base": true
+      }
+    }
+  ],
+  "skipInAll": true
+}

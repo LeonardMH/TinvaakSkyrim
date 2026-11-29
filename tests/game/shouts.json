@@ -1,0 +1,144 @@
+{
+  "description": "S3 shouts: 1, 2 and 3 words by Dovahzul through the game's shout control (fed from the player update hook), the recovery each starts, Whirlwind Sprint's dash, and equip by name.",
+  "steps": [
+    {
+      "setAV": {
+        "av": "ShoutRecoveryMult",
+        "value": 1.0,
+        "base": true
+      }
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 1
+        }
+      },
+      "within": 3,
+      "label": "1 word: the game's own shout"
+    },
+    {
+      "expect": {
+        "shoutCooldownFor": {
+          "shout": "shout:Unrelenting Force",
+          "words": 1
+        }
+      },
+      "label": "1 word: its recovery"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "within": 3,
+      "label": "2 words: the game's own shout"
+    },
+    {
+      "expect": {
+        "shoutCooldownFor": {
+          "shout": "shout:Unrelenting Force",
+          "words": 2
+        }
+      },
+      "label": "2 words: its recovery"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "clearCasts": true
+    },
+    {
+      "say": "fus ro dah"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "shoutCast": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "within": 3,
+      "label": "3 words: the game's own shout"
+    },
+    {
+      "expect": {
+        "shoutCooldownFor": {
+          "shout": "shout:Unrelenting Force",
+          "words": 3
+        }
+      },
+      "label": "3 words: its recovery"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "snapshot": "w1"
+    },
+    {
+      "say": "wuld nah kest"
+    },
+    {
+      "waitIdle": 10
+    },
+    {
+      "expect": {
+        "moved": {
+          "since": "w1",
+          "gt": 150
+        }
+      },
+      "label": "Whirlwind Sprint dashes"
+    },
+    {
+      "say": "fus",
+      "result": "fail",
+      "hud": "Your voice is recovering",
+      "label": "the recovery blocks the next shout"
+    },
+    {
+      "clearCooldown": true
+    },
+    {
+      "say": "unrelenting force"
+    },
+    {
+      "expect": {
+        "voice": "shout:Unrelenting Force"
+      },
+      "label": "shout name equips without firing"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+@echo off
+rem Copy to build.local.bat (git-ignored) and adjust.
+rem Where deploy.bat copies the mod files (an MO2 mod folder or a game Data folder).
+set "TINVAAK_DEPLOY_DIR=C:\Modlists\LoreRim\mods\Tinvaak (dev)"
+rem Which recognizer model deploy.bat ships (a folder name under models\).
+set "TINVAAK_MODEL=sherpa-onnx-zipformer-small-en-2023-06-26"
+rem Uncomment to compile CommonLibSSE-NG from source for releasedbg builds too, instead of
+rem linking its prebuilt release bundle (debug builds always compile it).
+rem set "TINVAAK_COMMONLIB_PREBUILT=0"

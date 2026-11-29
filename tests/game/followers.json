@@ -1,0 +1,53 @@
+{
+ "description": "S5 follower casts by name without aiming; refusals.",
+ "steps": [
+  {
+   "expect": {
+    "vocabulary": "Lydia"
+   },
+   "within": 12,
+   "label": "the follower is in the vocabulary"
+  },
+  {
+   "setting": {
+    "singleCastMode": "quick"
+   }
+  },
+  {
+   "damageFollower": 60
+  },
+  {
+   "snapshot": "f1"
+  },
+  {
+   "say": "cast heal other on lydia"
+  },
+  {
+   "wait": 2
+  },
+  {
+   "expect": {
+    "followerHealed": {
+     "since": "f1",
+     "gt": 10
+    }
+   },
+   "within": 3,
+   "label": "aimed heal reached the follower"
+  },
+  {
+   "say": "cast courage on lydia",
+   "label": "Courage only affects targets up to level 9, so no effect check"
+  },
+  {
+   "say": "cast oakflesh on lydia",
+   "result": "fail",
+   "hud": "only be cast on yourself"
+  },
+  {
+   "say": "cast fireball on lydia",
+   "result": "fail",
+   "hud": "would harm"
+  }
+ ]
+}

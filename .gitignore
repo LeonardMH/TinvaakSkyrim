@@ -1,0 +1,31 @@
+# build output
+build/
+.xmake/
+compile_commands.json
+*.pdb
+*.obj
+
+# local settings
+build.local.bat
+
+# fetched binaries and models (tools/fetch_deps.py, tools/fetch_models.py)
+lib/sherpa-onnx/
+models/
+
+# audio clips and recognition results (manifests are committed)
+tests/harness/**/*.wav
+tests/harness/results/
+tests/harness/synthetic/
+
+# packaging and run output
+dist/
+out/
+
+# editors
+.vs/
+.vscode/
+*.user
+__pycache__/
+
+# your own voice recordings and prompt lists (tools/make_voice_test.py, --record)
+recordings/

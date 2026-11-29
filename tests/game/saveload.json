@@ -1,0 +1,62 @@
+{
+  "description": "Recitals survive a save and reload, and End <recital> still finds the effects after it. Not in 'all': saving from test mode crashes at times (in the save's leveled-list code from an SKSE task, in PlayerCharacter::WriteToSaveGame from the player update). Players save through the game itself; Michael's checklist item 6 covers it.",
+  "skipInAll": true,
+  "steps": [
+    {
+      "setting": {
+        "singleCastMode": "quick"
+      }
+    },
+    {
+      "setAV": {
+        "av": "Magicka",
+        "value": 400
+      }
+    },
+    {
+      "say": "begin recital"
+    },
+    {
+      "say": "cast oakflesh"
+    },
+    {
+      "say": "seal recital as morning routine"
+    },
+    {
+      "dispelAll": "spell:Oakflesh"
+    },
+    {
+      "say": "morning routine"
+    },
+    {
+      "waitIdle": 15
+    },
+    {
+      "saveGame": "TinvaakRecitalTest"
+    },
+    {
+      "loadGame": "TinvaakRecitalTest"
+    },
+    {
+      "expect": {
+        "recitals": 1
+      },
+      "label": "the recital survived save and reload"
+    },
+    {
+      "expect": {
+        "active": "spell:Oakflesh"
+      }
+    },
+    {
+      "say": "end morning routine"
+    },
+    {
+      "expect": {
+        "notActive": "spell:Oakflesh"
+      },
+      "within": 2,
+      "label": "undo still precise after reload"
+    }
+  ]
+}

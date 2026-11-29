@@ -1,0 +1,19 @@
+{
+  "description": "Push-to-talk as a toggle: one press turns listening on (it then listens like open mic), the next turns it off.",
+  "steps": [
+    { "waitListener": 60 },
+    { "setting": { "mode": "pushToTalk", "pushToTalkToggle": true, "pushToTalk": { "device": "keyboard", "code": 49 } } },
+    { "wait": 0.5 },
+    { "expect": { "listening": false }, "label": "toggle mode starts with listening off" },
+    { "press": "ptt", "label": "press the key" },
+    { "expect": { "listening": true }, "label": "one press turns listening on" },
+    { "clip": "synthetic/zira-desk+0/0077.wav", "expectKind": "castSpell", "label": "a command while it is on" },
+    { "clip": "synthetic/mark+0/0472.wav", "expectKind": "clearHands", "label": "and another, without pressing again" },
+    { "press": "ptt", "label": "press it again" },
+    { "expect": { "listening": false }, "label": "the second press turns it off" },
+    { "setting": { "pushToTalkToggle": false } },
+    { "wait": 0.5 },
+    { "expect": { "listening": true }, "label": "hold mode: the listener is on, gated by the key" },
+    { "setting": { "mode": "openMic" } }
+  ]
+}

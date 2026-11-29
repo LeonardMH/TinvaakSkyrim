@@ -1,0 +1,118 @@
+{
+  "cell": "QASmoke",
+  "magicka": 400,
+  "health": 300,
+  "spells": [
+    "Flames",
+    "Fireball",
+    "Frostbite",
+    "Sparks",
+    "Healing",
+    "Close Wounds",
+    "Heal Other",
+    "Healing Hands",
+    "Fast Healing",
+    "Oakflesh",
+    "Stoneflesh",
+    "Candlelight",
+    "Courage",
+    "Conjure Familiar"
+  ],
+  "shouts": [
+    "Skyrim.esm|0x013E07",
+    "Skyrim.esm|0x02F7BA"
+  ],
+  "items": [
+    {
+      "item": "weapon:Iron Dagger",
+      "count": 2
+    },
+    {
+      "item": "weapon:Steel Sword",
+      "count": 1
+    },
+    {
+      "item": "weapon:Steel Sword",
+      "count": 1,
+      "temper": 1.2
+    },
+    {
+      "item": "weapon:Hunting Bow",
+      "count": 1
+    },
+    {
+      "item": "Skyrim.esm|0x01397D",
+      "count": 50
+    },
+    {
+      "item": "armor:Steel Shield",
+      "count": 1
+    },
+    {
+      "item": "light:Torch",
+      "count": 3
+    },
+    {
+      "item": "armor:Iron Armor",
+      "count": 1
+    },
+    {
+      "item": "armor:Iron Helmet",
+      "count": 1
+    },
+    {
+      "item": "armor:Iron Gauntlets",
+      "count": 1
+    },
+    {
+      "item": "armor:Iron Boots",
+      "count": 1
+    },
+    {
+      "item": "armor:Hide Armor",
+      "count": 1
+    },
+    {
+      "item": "armor:Hide Helmet",
+      "count": 1
+    },
+    {
+      "item": "armor:Hide Bracers",
+      "count": 1
+    },
+    {
+      "item": "armor:Hide Boots",
+      "count": 1
+    },
+    {
+      "item": "potion:Potion of Minor Healing",
+      "count": 3
+    },
+    {
+      "item": "potion:Potion of Healing",
+      "count": 2
+    },
+    {
+      "item": "potion:Potion of Minor Magicka",
+      "count": 2
+    },
+    {
+      "item": "poison:Weak Poison",
+      "count": 3
+    },
+    {
+      "item": "food:Vegetable Soup",
+      "count": 2
+    },
+    {
+      "item": "food:Sweet Roll",
+      "count": 2
+    },
+    {
+      "item": "scroll:Scroll of Fireball",
+      "count": 3
+    }
+  ],
+  "follower": "",
+  "followerRef": "Skyrim.esm|0x0A2C94"
+}

@@ -1,0 +1,28 @@
+{
+  "description": "Maintain mode: a maintained spell is cast when it isn't on and comes back after a dispel, dual cast with the perk; \"end\" stops it.",
+  "steps": [
+    { "setting": { "maintain": { "enabled": true, "inCombat": false, "whileSneaking": false, "castMode": "native", "refreshSec": 10 } } },
+    { "setAV": { "av": "Magicka", "value": 400 } },
+    { "dispelAll": "spell:Oakflesh" },
+    { "say": "maintain flames", "result": "fail", "hud": "concentration spell", "label": "concentration spells can't be maintained" },
+    { "say": "maintain oakflesh", "hud": "Maintaining Oakflesh", "label": "maintain takes a self buff" },
+    { "wait": 4 },
+    { "expect": { "active": "spell:Oakflesh" }, "label": "maintain casts the spell when it isn't on" },
+    { "wait": 2, "label": "a check 3 s after the cast finds it on; the next is up to 5 s later" },
+    { "dispelAll": "spell:Oakflesh" },
+    { "wait": 8 },
+    { "expect": { "active": "spell:Oakflesh" }, "label": "a dispelled maintained spell comes back" },
+    { "wait": 4 },
+    { "console": "player.addperk 153CD" },
+    { "setAV": { "av": "Magicka", "value": 400 } },
+    { "dispelAll": "spell:Oakflesh" },
+    { "wait": 8 },
+    { "expect": { "hud": "Recast Oakflesh, dual cast" }, "label": "with the dual casting perk the recast is a dual cast" },
+    { "expect": { "active": "spell:Oakflesh" }, "label": "the dual cast lands" },
+    { "console": "player.removeperk 153CD" },
+    { "say": "end oakflesh", "hud": "no longer maintained", "label": "end dispels and stops maintaining" },
+    { "wait": 7 },
+    { "expect": { "notActive": "spell:Oakflesh" }, "label": "an ended spell stays off" },
+    { "say": "end oakflesh", "result": "fail", "hud": "isn't active", "label": "a second end has nothing to do" }
+  ]
+}

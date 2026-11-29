@@ -1,0 +1,21 @@
+{
+  "description": "S7 outfits: save, wear, previous outfit, and the right copy among duplicates.",
+  "steps": [
+    { "equip": { "armor1": "armor:Iron Armor", "armor2": "armor:Iron Helmet", "armor3": "armor:Iron Gauntlets", "armor4": "armor:Iron Boots" } },
+    { "wait": 1 },
+    { "say": "save outfit as battle armor" },
+    { "expect": { "outfits": 1 } },
+    { "equip": { "a1": "armor:Hide Armor", "a2": "armor:Hide Helmet", "a3": "armor:Hide Bracers", "a4": "armor:Hide Boots" } },
+    { "wait": 1 },
+    { "say": "save outfit as hide set" },
+    { "expect": { "outfits": 2 } },
+    { "wait": 1 },
+    { "say": "battle armor" },
+    { "expect": { "worn": "armor:Iron Armor", "notWorn": "armor:Hide Armor" }, "within": 3, "label": "wear an outfit by its name" },
+    { "expect": { "worn": "armor:Iron Boots" } },
+    { "say": "previous outfit" },
+    { "expect": { "worn": "armor:Hide Armor", "notWorn": "armor:Iron Armor" }, "within": 3, "label": "previous outfit" },
+    { "say": "wear battle armor" },
+    { "expect": { "worn": "armor:Iron Helmet" }, "within": 3 }
+  ]
+}

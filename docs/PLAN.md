@@ -558,6 +558,25 @@ The biggest risk is recognition accuracy on fantasy names, which is why spike S1
 - VR-ready design; VR testers verify before release. LE is never supported.
 - Claude Code may create the Tinvaak Dev MO2 profile in the LoreRim instance and launch Skyrim through it for automated tests.
 
+## Changes from the one-shot build
+
+M0, M1, M2 and the cheap parts of M3 were built in one push on `feat/m0-m2-one-shot` (2026-11-27), and the automated layers pass: 64 unit test cases and 127 in-game checks. One decision waits on Michael: quick-cast XP. Where this section and an earlier one disagree, this section wins. Results and evidence are in `docs/spikes.md`; what automation can't check is in `docs/checklist.md`.
+
+| Area | Change | Status |
+| --- | --- | --- |
+| Milestone gates | No waits between M0, M1 and M2, at Michael's request. Spikes ran as automated tests on the feature branch, not a throwaway branch. The normal gates apply again from here. | Done |
+| License | CommonLibSSE-NG has been GPL-3.0-or-later with a modding exception since v5.0.0, and moved to `alandtse/CommonLibSSE-NG`; pinned at v16.13.0. Tinvaak's source stays MIT; the shipped `Tinvaak.dll` is a GPL combined work; `TinvaakListener.exe` stays MIT. This replaces "MIT" for CommonLib in the Dependencies table. | Decided by Michael |
+| Toolset | MSVC from Visual Studio 2026 Build Tools instead of VS 2022, so release builds link CommonLibSSE-NG's prebuilt bundle (built with that MSVC) instead of compiling it. Debug builds still compile CommonLib from source. | Decided by Michael |
+| S1 recognizer | First pass on synthetic Windows voices: zipformer-small int8 with per-utterance hotwords got 87.0% right commands and 0 of 90 false triggers, at 246 MB. That is under the 95% bar; Michael's real-voice run decides. | Waiting on Michael |
+| Recognizer API | sherpa-onnx v2.0.3 sets hotwords per stream and returns 1-best only, so the listener sends a biased and an unbiased hypothesis. | Done |
+| Executor | The executor and recital runner live in `core` behind `IGameAdapter`, so unit tests drive them with a fake game. | Done |
+| Word names | Words of power store their names for the dragon font, with digits for vowel pairs ("D4" is Dah). The vocabulary decodes them. | Done |
+| Shouts (S3) | Fed from SKSE tasks, the shout handler never shouts. One vtable hook on `PlayerCharacter::Update` (slot 0xAD, VR 0xAF) now sends all fed input from the player update: real shouts with the animation, the game's word count and recovery, and Whirlwind Sprint dashes. Without the hook, shouts fall back to casting the word-count spell. This replaces "no engine hooks"; adding another needs Michael's OK. | Decided by Michael |
+| Threads | On 1.6.1170, SKSE tasks run on job threads. Equips are immediate instead of queued (a queued equip crashed), and test mode never saves the game. | Done |
+| Quick-cast XP (S6) | Costs match hand casts. XP doesn't out of combat: Oakflesh gave 0 by hand and 311 by voice. Options: keep it, give it only in combat, or give none. | Needs Michael's decision |
+| Test mode | Tinvaak Dev profile plus `tools/run_game_tests.py`: one new game per run, no fixture save. Run it from a normal PowerShell window (MO2 needs job breakaway). Save and reload are checked by hand. | Done |
+| Deferred | VR `--settings` window, FOMOD, Nexus page, runs on 1.5.97, 1.6.640 and 1.7.x, VR sign-off, code signing, Ordinator-specific rules. | M3 |
+
 ## Sources
 
 Local inspection of bitforge on 2026-11-27: LoreRim MO2 instance (profile Ultra, `modlist.txt`, `loadorder.txt`, plugin headers), SkyrimSE.exe version, SKSE logs, SKSE Menu Framework INI files, and the Spell Hotbar NG source at `C:\dev\SpellHotbarNG` (build setup, menu API header, casting approach; read only, not copied).

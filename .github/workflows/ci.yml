@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: "3.1.2"
+      - name: Fetch binary dependencies
+        run: python tools/fetch_deps.py
+      - name: Configure
+        # On GitHub Actions CommonLibSSE-NG fetches its SHA-256 checked prebuilt
+        # library for the pinned release tag, which matches the runner's MSVC.
+        run: xmake f -p windows -a x64 -m releasedbg -y
+      - name: Build
+        run: xmake build -y
+      - name: Unit tests
+        run: xmake run tinvaak_tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tinvaak-windows-releasedbg
+          path: |
+            build/windows/x64/releasedbg/Tinvaak.dll
+            build/windows/x64/releasedbg/Tinvaak.pdb
+            build/windows/x64/releasedbg/TinvaakListener.exe
+            build/windows/x64/releasedbg/TinvaakListener.pdb
+            build/windows/x64/releasedbg/*.dll
+
+  linux-core:
+    # Keeps src/core and src/shared honest: no Windows or game dependencies.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GCC 14
+        run: sudo apt-get update && sudo apt-get install -y g++-14
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: "3.1.2"
+      - name: Configure
+        run: xmake f -p linux -m releasedbg --cc=gcc-14 --cxx=g++-14 -y
+      - name: Build core tests
+        run: xmake build -y tinvaak_tests
+      - name: Unit tests
+        run: xmake run tinvaak_tests

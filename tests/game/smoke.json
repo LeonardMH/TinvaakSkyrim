@@ -1,0 +1,25 @@
+{
+  "description": "S2/S8: the plugin loads, the listener starts under MO2, the vocabulary is built, bare names equip like the favorites hotkey.",
+  "steps": [
+    { "waitListener": 60 },
+    { "expect": { "listener": "ready" }, "label": "listener ready under MO2" },
+    { "expect": { "hudHidden": false }, "label": "the HUD shows in game, after the main menu and the loading screen" },
+    { "wait": 2 },
+    { "expect": { "vocabulary": "Fireball" }, "within": 10, "label": "vocabulary has Fireball" },
+    { "expect": { "vocabulary": "Unrelenting Force" }, "label": "vocabulary has the shout" },
+    { "say": "fireball" },
+    { "expect": { "right": "spell:Fireball" } },
+    { "say": "fireball" },
+    { "expect": { "left": "spell:Fireball" }, "label": "second time goes to the left hand" },
+    { "say": "flames left" },
+    { "expect": { "left": "spell:Flames" } },
+    { "say": "clear hands" },
+    { "expect": { "right": "none", "left": "none" } },
+    { "say": "tinvaak rest" },
+    { "say": "fireball", "result": "rejected" },
+    { "say": "tinvaak listen" },
+    { "say": "oakflesh both" },
+    { "expect": { "right": "spell:Oakflesh", "left": "spell:Oakflesh" } },
+    { "say": "what a lovely evening it is", "result": "rejected" }
+  ]
+}

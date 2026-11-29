@@ -1,0 +1,114 @@
+{
+  "description": "Recitals: record by voice, seal, run, undo precisely, run again. Save and reload are in saveload.json.",
+  "steps": [
+    {
+      "setting": {
+        "singleCastMode": "quick"
+      }
+    },
+    {
+      "say": "begin recital"
+    },
+    {
+      "say": "cast oakflesh"
+    },
+    {
+      "say": "cast candlelight"
+    },
+    {
+      "say": "seal recital as morning routine"
+    },
+    {
+      "expect": {
+        "recitals": 1
+      }
+    },
+    {
+      "dispelAll": "spell:Oakflesh"
+    },
+    {
+      "dispelAll": "spell:Candlelight"
+    },
+    {
+      "setAV": {
+        "av": "Magicka",
+        "value": 400
+      }
+    },
+    {
+      "say": "morning routine"
+    },
+    {
+      "waitIdle": 15
+    },
+    {
+      "expect": {
+        "active": "spell:Oakflesh"
+      },
+      "within": 3
+    },
+    {
+      "expect": {
+        "active": "spell:Candlelight"
+      }
+    },
+    {
+      "say": "cast stoneflesh"
+    },
+    {
+      "say": "end morning routine"
+    },
+    {
+      "expect": {
+        "notActive": "spell:Oakflesh"
+      },
+      "within": 2,
+      "label": "end <recital> removed what it applied"
+    },
+    {
+      "expect": {
+        "active": "spell:Stoneflesh"
+      },
+      "label": "and nothing else"
+    },
+    {
+      "note": "Stoneflesh would make the rerun's Oakflesh inactive, and the casts so far used most of the magicka."
+    },
+    {
+      "dispelAll": "spell:Stoneflesh"
+    },
+    {
+      "setAV": {
+        "av": "Magicka",
+        "value": 400
+      }
+    },
+    {
+      "say": "morning routine"
+    },
+    {
+      "waitIdle": 15
+    },
+    {
+      "expect": {
+        "active": "spell:Oakflesh"
+      },
+      "within": 3,
+      "label": "the recital runs again"
+    },
+    {
+      "say": "end morning routine"
+    },
+    {
+      "expect": {
+        "notActive": "spell:Oakflesh"
+      },
+      "within": 2,
+      "label": "and ends again"
+    },
+    {
+      "say": "halt",
+      "result": "fail"
+    }
+  ]
+}

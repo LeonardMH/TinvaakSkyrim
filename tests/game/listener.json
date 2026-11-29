@@ -1,0 +1,14 @@
+{
+  "description": "S2 listener supervision: crash and restart; the real audio path with recorded clips.",
+  "steps": [
+    { "waitListener": 60 },
+    { "clip": "synthetic/zira-desk+0/0077.wav", "expectKind": "castSpell", "label": "audio clip through the listener" },
+    { "waitIdle": 15 },
+    { "clip": "synthetic/zira+1/0325.wav", "expectKind": "equipItem" },
+    { "clip": "synthetic/mark+0/0485.wav", "expectKind": "none", "within": 6, "label": "chatter triggers nothing" },
+    { "killListener": true },
+    { "wait": 3 },
+    { "waitListener": 60 },
+    { "clip": "synthetic/mark+0/0472.wav", "expectKind": "clearHands", "label": "works again after a restart" }
+  ]
+}
