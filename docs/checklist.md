@@ -89,3 +89,12 @@ Only if you want to. Enable `Tinvaak (dev)` in Ultra yourself; I never touch Ult
 ## 9. Windows Defender
 
 **Pass:** no warning when the listener first starts. If Defender complains, tell me exactly what it said.
+
+## 10. New after your second play session (2026-11-28), in Ultra
+
+- **Holds with both hands.** "Hold Featherwalking both", wait ten seconds, "Release". **Pass:** the cast keeps going until you say release (or magicka runs out). If it lets go early, `Tinvaak.log` now says why, on a line starting `concentration: released`, with the casters' states just before it.
+- **Maintain.** "Maintain Featherfall" and "Maintain Greater Fortify Attributes" (or whatever you keep up), then play. **Pass:** each is cast again a few seconds before it runs out, with the hand animation, and a dual cast when you have the perk and the magicka (the HUD says "Recast Featherfall, dual cast"). Nothing is recast in combat or while sneaking. "End Featherfall" removes it and it stays off. The **Maintain** page lists both with what each is waiting for; check its switches (in combat, sneaking, how early, native or quick).
+- **Cast both.** "Cast Featherfall both". **Pass:** a dual cast with the perk.
+- **English shout words.** "Force", "Force Balance", "Force Balance Push"; then the English words of a few other shouts you know (they're under each word on the Magic menu's shout page). **Pass:** each fires with that many words. A word that's also another name ("Fear" is a spell and Dismay's first word) means the other name.
+- **The stray "and".** Nothing to do: just check, after a session, that `Tinvaak.log` has no `heard "AND"` lines. `TinvaakListener.log` should show `segment dropped: silent` about a second after most commands instead (your headset's noise gate sends exact silence, and the voice detector took a third of a second of it for speech).
+- **HUD on transitions.** Quit to the main menu, load a save, go through a door. **Pass:** the listening indicator and the result line are gone on the main menu and every loading screen, like the game's own HUD, and come back in game. The General page's preview still shows them while it's open.

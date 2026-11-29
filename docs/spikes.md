@@ -64,7 +64,12 @@ M0 ran as part of the one-shot build (2026-11-27), not on a throwaway branch: ea
 - **A stray "and".** 51 times, about a second after a command, the listener got a third of a second of sound and the recognizer wrote "and" (once "but", once "here"). It also followed rejected commands, so it isn't the game's sound effects. Injected clips never produce it, so it comes from the microphone: a breath, or the G733's noise gate closing. Once, the plain decode of it fired Ice Form.
   - Fix: an utterance whose main transcript is only such words is noise, whatever the other hypothesis says.
   - The listener log now has each segment's loudness and its gap from the previous one, to tell breath from speech if the filter isn't enough.
-- **"Dispel Waterwalking" didn't catch.** Double Metaphone's alternate codes make "waterwalking" and "featherwalking" both FTRLKNK, so End Featherwalking scored 0.98 against End Waterwalking's 1.0. Michael has both spells.
+  - Cause, from those log lines the next session: the segments are exact digital silence (-120 dB peak after the pre-roll). The G733's noise gate closes about a second after the last word and sends exact zeros, and the voice detector reads a third of a second of them as speech.
+  - Fix: the listener drops a microphone segment whose speech part never reaches -60 dBFS, before decoding it. 20 of that session's 25 noise rejections were such segments. The other 5 ("but", "and | here") had sound in them, and the noise filter still catches those.
+- **"Dispel Waterwalking" didn't catch.** Two causes:
+  - Requiem gives a lesser power named "Dispel Waterwalking" while Waterwalking is on. The words were exactly "dispel" + Waterwalking and exactly that power's name, a tie, so ambiguous. (Found the next day, from the new log lines.)
+    - Fix: when a command word plus a name and a bare name read the same words exactly, the command word wins, as the clash order already says.
+  - Double Metaphone's alternate codes make "waterwalking" and "featherwalking" both FTRLKNK, so End Featherwalking scored 0.98 against End Waterwalking's 1.0. Michael has both spells.
   - Fix: a match through one alternate code counts 0.95, through two 0.8.
   - End Featherwalking now scores 0.90, a clear margin.
 - **Bare paired names.** "Silent Steps", said exactly, scored 0.61: leading words of a name only counted after a command word.
@@ -73,6 +78,7 @@ M0 ran as part of the one-shot build (2026-11-27), not on a throwaway branch: ea
   - Fix: command words can have matching-only forms ("do", "dew", "doo", "duel" for "dual"; "in" for "end"). They are never recognizer hints, which would pull other speech toward them.
 - **Renamed items.** A copy's own name ("Mask of the Flame Monk (2.5)") was only matched with "two five" said.
   - Fix: custom names get the same short forms as display names.
+- **Command words trimmed during play.** At 17:12 the "end", "both", "left", "right", "drink" and "wear" rows on the Command words page were cut to their first form, so "dispel" and "dual" stopped working; from then on "Dispel Waterwalking" only equipped the power. Most likely an edit on that page (each row saved separately), testing whether extra forms confused the matcher; the page round-trips forms correctly. **Default** on each row restores them.
 - **The plugin log** now has one line per utterance: both hypotheses, the decision, and the runner-up.
   - Before, rejections were only on the in-game Log page.
   - This session's plain-decode hypotheses are lost, which is why some in-game results (two "Dispel Waterwalking" rejections, two "Dispel Candlelight" with no response at all) can't be fully explained.
@@ -82,11 +88,25 @@ M0 ran as part of the one-shot build (2026-11-27), not on a throwaway branch: ea
 Replaying the session's 145 transcripts through the old and the new matcher (main hypothesis only; the plain one wasn't logged):
 
 - 9 transcripts that were rejected or went to the wrong hand now work.
-- The 7 "Dispel Waterwalking" and "Dispel Candlelight" that failed in game match on their main transcript in both versions, so the plain one broke them. It can no longer tie Featherwalking unless it is heard exactly.
+- The 7 "Dispel Waterwalking" and "Dispel Candlelight" that failed in game match on their main transcript in both versions: the Requiem power (17:05, 17:10) and the trimmed command words (from 17:12) explain them.
 - Nothing that worked stopped working.
 - The synthetic set and his recordings score exactly as before, still with no false triggers.
 
 What a better matcher can't fix: the recognizer writing "by the walking" for Featherwalking, "claimed foot" for Flame Cloak, or "Bruce" for Iiz. Those need Teach, Meant… on the Log page, or a recognizer that knows Dovahzul. Shouts remain the weakest kind.
+
+**Third session, the same evening** (Ultra, about 80 minutes, the build before the "Dispel" tie-break; logs kept in `out/play-2026-11-28-evening/`). 65 utterances:
+
+- 33 accepted, 25 noise (now mostly dropped in the listener, above), 3 bits of conversation rejected, so no false triggers, and 4 misses.
+- **Misses**, all the recognizer's: "there came to light" (Candlelight), "about a rocking both" (Waterwalking both), "for minora" (Warming Aura), "let it mask of the flame monk" ("equip").
+- **"Dispel Waterwalking" equipped Requiem's power** twice: the command words were still trimmed, and this build had no tie-break.
+- **"shiel accelerate both" became "Hold Accelerate on Self"**, refused as not a concentration spell; the next try, "accelerate both", worked.
+  - Fix: the vocabulary now knows which spells are concentration spells, and "hold" only takes those.
+- **"Hold Featherwalking both" let go almost at once.** The cast started, then stopped. A hold ended once the right hand's caster wasn't charging or casting, from 1.5 s after the command, so a dual cast, or a slow draw and cast animation, could end it early, and the log didn't say why. See S4.
+
+Two requests from that session, built since:
+
+- **Shouts by the English meaning of their words.** The game doesn't show the Dovahzul spelling in the shout menu, only the dragon script and an English translation under each word (the word of power's TNAM). "Force", "Force Balance", "Force Balance Push" now fire Unrelenting Force with that many words. These forms give way to any other name that says the same words ("Fear" stays the Fear spell, not Dismay's first word; "Animal Allegiance" stays the shout's name, which equips). They are recognizer hints too. A switch on the Vocabulary page turns them off. His shout recordings are Dovahzul, so they don't measure this yet.
+- **Maintain mode.** "Maintain <spell> [hand]" keeps a self buff up: it is cast again shortly before it runs out (10 s, or a quarter of the duration for short spells), with the hand animation, dual cast when a perk and the magicka allow it, else from one hand. Michael's call: out of combat only by default, with a switch for combat; I also held it off while sneaking, since a cast makes noise, with its own switch. "End <spell>" removes the effect and stops maintaining it. Recasts wait for recitals, recording, holds and busy hands, and a spell that twice doesn't take effect waits a minute.
 
 ## S2: listener under MO2 with Defender on
 
@@ -149,6 +169,15 @@ The settings stay at 0.55 s and 1.25 s, in the middle of each range.
 - "Release" with no hold, and "Hold Oakflesh" (not a concentration spell), are refused with a message.
 
 **Changed during the spike:** the plugin ended a hold only at zero magicka and could believe it was still holding after the stream had stopped. It now also ends the hold when magicka falls below max(2, a quarter of the per-second cost), on stagger or death, and when the caster is no longer charging or casting.
+
+**Changed after Michael's play (2026-11-28):** "Hold Featherwalking both" let go almost at once in Ultra. The idle check looked only at the right hand's caster, and started 1.5 s after the command, before a slow draw and cast had begun. Now:
+
+- A both-hands hold counts as busy while either hand's caster is.
+- The idle check starts from the button press, and ends a hold only after a caster was seen busy, or if none starts within 3 s.
+- `Tinvaak.log` gives the reason for every release, with the casters' states as they change.
+- The suite now also holds Flames with both hands, with and without the Destruction Dual Casting perk, and checks that the drain is still going 2.5 s in.
+
+The new log lines show the cause. Without the perk, both casters go none, start, pre-start, casting (states 0, 1, 4, 6) within 0.6 s of the press. With it, the dual cast runs on the left hand's caster alone: the right stays at 0 throughout. So the old check, which watched only the right hand, ended a dual-cast hold at its first look; Michael has the perk in Ultra. Both holds now pass.
 
 Animations, gamepad and VR controllers are on the checklist (items 3 and 4).
 

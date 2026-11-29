@@ -28,18 +28,22 @@ Open mic is the default: just speak. Some examples:
 | "Fireball" | Equip Fireball like the favorites hotkey (right hand; say it again for the left) |
 | "Fireball left", "Flames both" | Equip to that hand |
 | "Cast Oakflesh" | Cast once, then put back what you were holding |
+| "Cast Oakflesh both" | Dual cast, if you have the perk (otherwise one cast from each hand) |
 | "Cast Heal Other on Lydia" | Cast on a follower by name, no aiming |
 | "Hold Flames right" … "Release" | Concentration spells |
-| "Fus Ro Dah" | Shout with that many words |
+| "Fus Ro Dah", or "Force Balance Push" | Shout with that many words, in Dovahzul or by what the words mean (the English the game writes under each word) |
 | "Steel Sword", "Equip Hunting Bow", "Torch" | Equip items |
 | "Drink restore health", "Eat Sweetroll", "Apply Weak Poison right" | Potions, food, poisons |
 | "Save outfit as Town Clothes", "Town Clothes", "Previous outfit" | Outfits |
 | "Begin recital" … cast, drink, change … "Seal recital as Morning Routine" | Record a recital |
 | "Morning Routine", "Halt", "End Morning Routine" | Run, stop, and undo exactly what it applied |
-| "End Featherfall" | Remove one spell's effects |
+| "Maintain Featherfall" | Keep it up: Tinvaak casts it again shortly before it runs out, out of combat (dual cast when it can) |
+| "End Featherfall" | Remove one spell's effects, and stop maintaining it |
 | "Tinvaak rest" / "Tinvaak listen" | Pause and resume listening |
 
-Every command word can be renamed, and each name can have extra spoken forms. Use the **Vocabulary** page's **Teach** button to record how you say an odd mod name.
+Every command word can be renamed, and each name can have extra spoken forms. Use the **Vocabulary** page's **Teach** button to record how you say an odd mod name. A shout's English words give way to any other name that sounds the same: "Fear" stays the Fear spell, not Dismay. The Vocabulary page can turn the English words off.
+
+Maintained spells belong to each character. The **Maintain** page lists them with what each is waiting for, and sets whether recasts also happen in combat or while sneaking (both off by default), how early they happen, and whether they use the hand animation (needed for dual casting) or a quick cast. Recasts wait while a recital runs or is being recorded, and a spell that doesn't take effect twice in a row waits a minute before the next try.
 
 Push-to-talk and mute can be bound to any key, mouse button (other than left and right), gamepad button or VR controller button (General page: press **Bind**, then the key; Esc cancels, Delete clears). Both are unbound until you set them. The push-to-talk key either works while held (**Hold to talk**: say one command, let go) or as a switch (**Press to toggle**: press to start listening, press again to stop; while on, it listens as open mic does).
 
@@ -61,7 +65,7 @@ Some antivirus products are suspicious of a game spawning a helper that opens th
 
 ## Data
 
-Global settings, aliases and the shared recital/outfit library are stored in `Documents\My Games\Skyrim Special Edition\SKSE\Tinvaak\`. Recitals and outfits belong to each character and are stored in the SKSE co-save next to your saves.
+Global settings, aliases and the shared recital/outfit library are stored in `Documents\My Games\Skyrim Special Edition\SKSE\Tinvaak\`. Recitals, outfits and maintained spells belong to each character and are stored in the SKSE co-save next to your saves.
 
 ## Known gaps
 
