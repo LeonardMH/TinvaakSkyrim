@@ -469,6 +469,26 @@ void Controller::RebuildVocabulary()
         std::lock_guard lock(vocabMutex_);
         vocab_ = snap;
     }
+    // The 5 s check often rebuilds an identical vocabulary (a mod's token items come and go):
+    // then the listener, the log and vocabulary.json are left alone.
+    std::string content;
+    for (const auto& e : vocab->Entries()) {
+        content += e.key;
+        content += '|';
+        content += std::to_string(e.handle);
+        for (const auto& s : e.spoken) {
+            content += '|';
+            content += s;
+        }
+        content += ';';
+    }
+    for (const auto& p : phrases) {
+        content += p;
+        content += '|';
+    }
+    const auto hash = std::hash<std::string>{}(content);
+    if (hash == vocabContentHash_) return;
+    vocabContentHash_ = hash;
     supervisor_.Send(ipc::SetVocabulary{ generation_, phrases });
     logs::info("vocabulary {}: {} entries, {} phrases, {} clashes ({:.1f} ms)", generation_, vocab->Entries().size(),
                phrases.size(), vocab->Clashes().size(), (SteadySeconds() - t0) * 1000.0);

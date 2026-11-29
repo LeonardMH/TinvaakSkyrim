@@ -159,6 +159,7 @@ private:
     mutable std::mutex vocabMutex_;
     std::shared_ptr<const VocabSnapshot> vocab_;
     std::uint32_t generation_ = 0;
+    std::size_t vocabContentHash_ = 0;
     std::uint64_t vocabSignature_ = 0;
     double lastSignatureCheck_ = 0.0;
     std::atomic<bool> vocabDirty_{ true };
