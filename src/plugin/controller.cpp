@@ -259,6 +259,14 @@ void Controller::OnMenu(std::string_view menu, bool opening)
         gameLoaded_ = false;
         TestMode::Get().OnMainMenu();
     }
+    std::uint32_t bit = 0;
+    if (menu == RE::MainMenu::MENU_NAME) bit = 1;
+    else if (menu == RE::LoadingMenu::MENU_NAME) bit = 2;
+    else if (menu == RE::CreditsMenu::MENU_NAME) bit = 4;
+    if (bit != 0) {
+        if (opening) hidingMenus_.fetch_or(bit);
+        else hidingMenus_.fetch_and(~bit);
+    }
     UpdateListening();
 }
 

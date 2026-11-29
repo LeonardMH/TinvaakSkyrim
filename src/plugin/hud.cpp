@@ -101,6 +101,9 @@ void __stdcall Render()
     const float w = io->DisplaySize.x;
     const float h = io->DisplaySize.y;
     const bool preview = SteadySeconds() < g_previewUntil.load();
+    // Like the game's own HUD: nothing on the main menu or loading screens (the settings page's
+    // preview still shows where the elements sit).
+    if (c.HudHidden() && !preview) return;
 
     if (hud.indicator.show && (c.GetSettings().voiceEnabled || preview)) {
         const char* label = "Listening";

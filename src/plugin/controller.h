@@ -101,6 +101,9 @@ public:
     [[nodiscard]] bool ListeningActive() const noexcept { return listeningActive_; }
     [[nodiscard]] bool PushToTalkHeld() const noexcept { return pttHeld_; }
     [[nodiscard]] bool Muted() const noexcept { return muted_; }
+    // The game shows none of its own HUD: no game loaded yet, or the main menu, a loading screen
+    // or the credits are up. The overlay hides too. Read from the render thread.
+    [[nodiscard]] bool HudHidden() const noexcept { return !gameLoaded_ || hidingMenus_ != 0; }
     [[nodiscard]] float MicLevel() const noexcept { return micLevel_; }
     [[nodiscard]] bool SpeechActive() const noexcept { return speechActive_; }
     [[nodiscard]] double LastUtteranceAgo() const;
@@ -193,7 +196,8 @@ private:
     std::atomic<float> micLevel_{ 0.0f };
     std::atomic<bool> speechActive_{ false };
     std::atomic<double> lastUtteranceAt_{ -1e9 };
-    bool gameLoaded_ = false;
+    std::atomic<bool> gameLoaded_{ false };
+    std::atomic<std::uint32_t> hidingMenus_{ 0 };  // one bit each for the main menu, a loading screen, the credits
     bool sentListening_ = false;
     bool lastActive_ = false;
     bool lastPtt_ = false;

@@ -3,6 +3,7 @@
   "steps": [
     { "waitListener": 60 },
     { "expect": { "listener": "ready" }, "label": "listener ready under MO2" },
+    { "expect": { "hudHidden": false }, "label": "the HUD shows in game, after the main menu and the loading screen" },
     { "wait": 2 },
     { "expect": { "vocabulary": "Fireball" }, "within": 10, "label": "vocabulary has Fireball" },
     { "expect": { "vocabulary": "Unrelenting Force" }, "label": "vocabulary has the shout" },

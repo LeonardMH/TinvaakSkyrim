@@ -559,6 +559,9 @@ struct TestMode::Impl {
             const bool ready = c.Listener().GetState() == Supervisor::State::Ready;
             if ((e["listener"] == "ready") != ready) return "listener: " + c.Listener().StatusText();
         }
+        if (e.contains("hudHidden") && e["hudHidden"].get<bool>() != c.HudHidden()) {
+            return std::format("HUD hidden {}, wanted {}", c.HudHidden(), e["hudHidden"].get<bool>());
+        }
         if (e.contains("listening") && e["listening"].get<bool>() != c.ListeningActive()) {
             return std::format("listening is {}", c.ListeningActive() ? "on" : "off");
         }
