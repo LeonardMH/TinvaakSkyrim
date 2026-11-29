@@ -686,3 +686,15 @@ TEST_CASE("matcher: hold takes only concentration spells")
     r = M(v, "hold accelerate both");
     if (r.command) CHECK(r.command->kind != CommandKind::HoldSpell);
 }
+
+TEST_CASE("matcher: maintain takes a spell and a hand")
+{
+    const auto v = HoldVocabulary();
+    auto r = M(v, "maintain accelerate on self both");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::MaintainSpell);
+    CHECK(r.command->hand == Hand::Both);
+    r = M(v, "keep up accelerate");
+    REQUIRE(r.accepted);
+    CHECK(r.command->kind == CommandKind::MaintainSpell);
+}

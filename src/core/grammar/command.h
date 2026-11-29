@@ -15,6 +15,7 @@ enum class CommandKind : std::uint8_t {
     CastSpell,       // cast <spell> [<hand>]
     CastOnFollower,  // cast <spell> on <follower>, <spell> <follower>
     HoldSpell,       // hold <spell> [<hand>]
+    MaintainSpell,   // maintain <spell> [<hand>]: recast it before it runs out
     Release,         // release
     Shout,           // <dovahzul words>
     EquipShout,      // <shout name>

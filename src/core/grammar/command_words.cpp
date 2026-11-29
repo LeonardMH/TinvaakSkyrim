@@ -55,6 +55,7 @@ const std::array<WordInfo, kWordCount>& Table()
         { "on", { "on" } },
         { "as", { "as" } },
         { "torch", { "torch" } },
+        { "maintain", { "maintain", "keep up" } },
     } };
     return table;
 }

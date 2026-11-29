@@ -147,6 +147,12 @@ void to_json(nlohmann::json& j, const Settings& s)
         { "potionPolicy", Name(s.potionPolicy, kPotions) },
         { "commandWords", s.words },
         { "shoutEnglishWords", s.shoutEnglishWords },
+        { "maintain",
+          { { "enabled", s.maintain.enabled },
+            { "inCombat", s.maintain.inCombat },
+            { "whileSneaking", s.maintain.whileSneaking },
+            { "refreshSec", s.maintain.refreshSec },
+            { "castMode", Name(s.maintain.castMode, kCast) } } },
         { "balance",
           { { "voiceCostMult", s.balance.voiceCostMult },
             { "recitalCostMult", s.balance.recitalCostMult },
@@ -194,6 +200,13 @@ void from_json(const nlohmann::json& in, Settings& s)
     s.potionPolicy = Parse(j, "potionPolicy", kPotions, s.potionPolicy);
     if (auto it = j.find("commandWords"); it != j.end()) s.words = it->get<CommandWords>();
     Get(j, "shoutEnglishWords", s.shoutEnglishWords);
+    if (auto it = j.find("maintain"); it != j.end() && it->is_object()) {
+        Get(*it, "enabled", s.maintain.enabled);
+        Get(*it, "inCombat", s.maintain.inCombat);
+        Get(*it, "whileSneaking", s.maintain.whileSneaking);
+        Get(*it, "refreshSec", s.maintain.refreshSec);
+        s.maintain.castMode = Parse(*it, "castMode", kCast, s.maintain.castMode);
+    }
     if (auto it = j.find("balance"); it != j.end() && it->is_object()) {
         Get(*it, "voiceCostMult", s.balance.voiceCostMult);
         Get(*it, "recitalCostMult", s.balance.recitalCostMult);
@@ -240,6 +253,7 @@ void from_json(const nlohmann::json& in, Settings& s)
     s.balance.recitalCostMult = std::clamp(s.balance.recitalCostMult, 0.0f, 10.0f);
     s.balance.cooldownSec = std::clamp(s.balance.cooldownSec, 0.0f, 600.0f);
     s.followers.range = std::clamp(s.followers.range, 100.0f, 100000.0f);
+    s.maintain.refreshSec = std::clamp(s.maintain.refreshSec, 1.0f, 120.0f);
 }
 
 }  // namespace tvk

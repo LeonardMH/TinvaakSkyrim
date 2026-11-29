@@ -27,6 +27,8 @@ struct SpellInfo {
     float magickaCost = 0.0f;  // the game's own cost formula for the player, per cast (per second for concentration)
     float chargeTime = 0.0f;   // seconds
     float duration = 0.0f;     // longest effect duration in seconds; 0 for instant
+    bool canDualCast = false;  // the player has a perk that dual casts it, and the spell has dual cast effects
+    float dualCastCost = 0.0f; // magicka for a dual cast
 };
 
 struct PotionEffect {
@@ -62,6 +64,9 @@ struct PlayerStatus {
     bool inBlockingMenu = false;
     bool weaponDrawn = false;
     float shoutCooldown = 0.0f;  // seconds until the voice is ready
+    bool inCombat = false;
+    bool sneaking = false;
+    bool handsFree = true;       // false while mounted, swimming, sitting, or already attacking or casting
 };
 
 struct EffectInstance {

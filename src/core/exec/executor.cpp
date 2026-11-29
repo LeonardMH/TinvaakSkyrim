@@ -50,8 +50,11 @@ std::string TitleCase(std::string s)
 }
 
 Executor::Executor(IGameAdapter& game, const Settings& settings, CharacterData& data) :
-    game_(game), settings_(settings), data_(data), runner_(game, *this, data.ledger)
+    game_(game), settings_(settings), data_(data), runner_(game, *this, data.ledger), maintainer_(game, settings, data.maintained)
 {
+    maintainer_.onNote = [this](const std::string& note) {
+        if (onNote) onNote(note);
+    };
     runner_.onFinished = [this](const RecitalRunner::Report& r) {
         if (!onNote) return;
         std::string note = std::format("{}: {} step{}", r.recitalName, r.ran, r.ran == 1 ? "" : "s");
@@ -186,6 +189,7 @@ ExecResult Executor::Execute(const Command& c)
     case CommandKind::CastSpell: return CastSpell(c);
     case CommandKind::CastOnFollower: return CastOnFollower(c);
     case CommandKind::HoldSpell: return HoldSpell(c);
+    case CommandKind::MaintainSpell: return MaintainSpell(c);
     case CommandKind::Release: {
         if (!game_.IsConcentrating()) return Fail("Nothing to release");
         auto r = game_.StopConcentration();
@@ -280,8 +284,12 @@ ExecResult Executor::Execute(const Command& c)
         return EndRecital(*r);
     }
     case CommandKind::EndSpell: {
+        // Ending a maintained spell also stops keeping it up; otherwise it would come straight back.
+        const bool wasMaintained = StopMaintaining(c.target->form);
         const int n = game_.DispelAllFrom(c.target->form);
-        return n > 0 ? Ok("Ended " + c.target->display) : Fail(c.target->display + " isn't active");
+        if (n > 0) return Ok("Ended " + c.target->display + (wasMaintained ? "; no longer maintained" : ""));
+        if (wasMaintained) return Ok("No longer maintaining " + c.target->display);
+        return Fail(c.target->display + " isn't active");
     }
     case CommandKind::BeginRecital:
         if (recorder_.Active()) return Fail("Already recording");
@@ -335,15 +343,21 @@ ExecResult Executor::CastSpell(const Command& c)
     }
     const float mult = settings_.balance.voiceCostMult;
     const auto status = game_.GetStatus();
-    if (status.magicka + 0.01f < info->magickaCost * mult) {
+    const bool native = settings_.singleCastMode == CastMode::Native;
+    // Both hands, cast natively: a dual cast with the perk, else one cast from each hand, as
+    // pressing both buttons does. Quick casts, and two-handed spells, come from one hand.
+    Hand h = c.hand.value_or(Hand::Right);
+    if (h == Hand::Both && (!native || info->twoHanded)) h = Hand::Right;
+    float cost = info->magickaCost;
+    if (h == Hand::Both) cost = info->canDualCast ? info->dualCastCost : 2.0f * info->magickaCost;
+    if (status.magicka + 0.01f < cost * mult) {
         return Fail("Not enough magicka");
     }
-    const Hand h = c.hand.value_or(Hand::Right) == Hand::Left ? Hand::Left : Hand::Right;
     ActionResult r;
-    if (settings_.singleCastMode == CastMode::Native) {
+    if (native) {
         r = game_.CastNative(c.target->form, h);
         if (r.ok && std::abs(mult - 1.0f) > 0.001f) {
-            game_.AdjustMagicka(info->magickaCost * (mult - 1.0f));
+            game_.AdjustMagicka(cost * (mult - 1.0f));
         }
     } else {
         r = game_.CastQuick(c.target->form, h, 0, mult, settings_.balance.quickCastXp);
@@ -394,6 +408,33 @@ ExecResult Executor::HoldSpell(const Command& c)
     const Hand h = c.hand.value_or(Hand::Right);
     auto r = game_.StartConcentration(c.target->form, h);
     return r.ok ? Ok(std::format("Holding {}, {}", info->name, HandText(h))) : Fail(r.message);
+}
+
+ExecResult Executor::MaintainSpell(const Command& c)
+{
+    auto info = game_.GetSpell(c.target->form);
+    if (!info) return Fail(c.target->display + " not found");
+    if (auto why = MaintainRefusal(*info)) return Fail(*why);
+    const Hand hand = c.hand.value_or(Hand::Both);
+    auto it = std::ranges::find_if(data_.maintained, [&](const MaintainedSpell& m) { return m.spell == c.target->form; });
+    const bool already = it != data_.maintained.end();
+    if (!already) {
+        data_.maintained.push_back({ c.target->form, info->name, hand });
+    } else {
+        it->hand = hand;
+        it->name = info->name;
+    }
+    maintainer_.CheckSoon(c.target->form);
+    const auto how = hand == Hand::Both ? "dual cast when it can" : HandText(hand);
+    std::string note;
+    if (!settings_.maintain.enabled) note = " (maintain is off in settings)";
+    else if (!settings_.maintain.inCombat) note = ", out of combat";
+    return Ok(std::format("{} {}, {}{}", already ? "Still maintaining" : "Maintaining", info->name, how, note));
+}
+
+bool Executor::StopMaintaining(const FormRef& spell)
+{
+    return std::erase_if(data_.maintained, [&](const MaintainedSpell& m) { return m.spell == spell; }) > 0;
 }
 
 ExecResult Executor::Shout(const Command& c)
@@ -651,6 +692,10 @@ void Executor::OnPlayerConsumed(const FormRef& item, const std::string& name)
 void Executor::Tick()
 {
     runner_.Tick();
+    std::string holdOff;
+    if (runner_.Running()) holdOff = "a recital is running";
+    else if (recorder_.Active()) holdOff = "recording a recital";
+    maintainer_.Tick(holdOff);
     if (recorder_.TimedOut(game_.Now())) {
         recorder_.Cancel();
         if (onNote) onNote("Recording timed out");

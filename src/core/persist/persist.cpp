@@ -31,7 +31,7 @@ std::optional<nlohmann::json> ParseJson(std::string_view bytes, std::string* err
 
 std::string EncodeCharacter(const CharacterData& data)
 {
-    nlohmann::json j{ { "recitals", data.recitals }, { "outfits", data.outfits } };
+    nlohmann::json j{ { "recitals", data.recitals }, { "outfits", data.outfits }, { "maintained", data.maintained } };
     return j.dump();
 }
 
@@ -46,8 +46,14 @@ bool DecodeCharacter(std::string_view bytes, std::uint32_t version, CharacterDat
     }
     data.recitals.clear();
     data.outfits.clear();
+    data.maintained.clear();
     for (const auto& r : j->value("recitals", nlohmann::json::array())) data.recitals.push_back(r.get<Recital>());
     for (const auto& o : j->value("outfits", nlohmann::json::array())) data.outfits.push_back(o.get<Outfit>());
+    // Added later in version 1: older saves have none.
+    for (const auto& m : j->value("maintained", nlohmann::json::array())) {
+        auto spell = m.get<MaintainedSpell>();
+        if (spell.spell.Valid()) data.maintained.push_back(std::move(spell));
+    }
     return true;
 }
 

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "core/exec/game_adapter.h"
+#include "core/maintain/maintainer.h"
 #include "core/match/matcher.h"
 #include "core/model/outfit.h"
 #include "core/model/recital.h"
@@ -23,11 +24,13 @@ struct CharacterData {
     std::vector<Outfit> outfits;
     UndoLedger ledger;
     std::deque<std::vector<OutfitPiece>> previousOutfits;  // newest first, at most 10
+    std::vector<MaintainedSpell> maintained;                // kept up by recasting
 
     void Clear()
     {
         recitals.clear();
         outfits.clear();
+        maintained.clear();
         ledger.Clear();
         previousOutfits.clear();
     }
@@ -59,6 +62,9 @@ public:
     [[nodiscard]] RecitalRecorder& Recorder() noexcept { return recorder_; }
     [[nodiscard]] RecitalRunner& Runner() noexcept { return runner_; }
     [[nodiscard]] CharacterData& Data() noexcept { return data_; }
+    [[nodiscard]] Maintainer& Maintain() noexcept { return maintainer_; }
+    // Stops keeping this spell up; true if it was maintained.
+    bool StopMaintaining(const FormRef& spell);
 
     // Undo one recital ("End <recital>"). Public for the menu's button.
     ExecResult EndRecital(const Recital& recital);
@@ -89,6 +95,7 @@ private:
     ExecResult CastSpell(const Command& c);
     ExecResult CastOnFollower(const Command& c);
     ExecResult HoldSpell(const Command& c);
+    ExecResult MaintainSpell(const Command& c);
     ExecResult Shout(const Command& c);
     ExecResult EquipItem(const Command& c);
     ExecResult DrinkEffect(const Command& c);
@@ -104,6 +111,7 @@ private:
     CharacterData& data_;
     RecitalRecorder recorder_;
     RecitalRunner runner_;
+    Maintainer maintainer_;
     bool paused_ = false;
     double lastVoiceCast_ = -1e9;
     // Suppresses the game's own cast/consume event for an action Tinvaak just recorded.

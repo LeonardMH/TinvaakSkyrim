@@ -72,6 +72,16 @@ struct HudSettings {
     float fadeSec = 2.0f;                              // how long the result line stays
 };
 
+// Spells kept up by recasting them before they run out ("maintain <spell>"). Which spells is
+// per character, in the co-save; how is here.
+struct MaintainSettings {
+    bool enabled = true;
+    bool inCombat = false;                 // off: only recast out of combat
+    bool whileSneaking = false;            // off: a cast makes noise, so wait until you stand up
+    float refreshSec = 10.0f;              // recast when this little is left (a quarter of the duration for short spells)
+    CastMode castMode = CastMode::Native;  // native: the hand animation, with perks and dual casting
+};
+
 struct DevSettings {
     bool testMode = false;
     std::string testScript;   // tests/game/<name>.json
@@ -103,6 +113,7 @@ struct Settings {
     PotionPolicy potionPolicy = PotionPolicy::SmallestThatCovers;
     CommandWords words;
     bool shoutEnglishWords = true;  // shouts also by the English meaning of their words ("force balance push")
+    MaintainSettings maintain;
     BalanceSettings balance;
     LoreUnlockSettings lore;
     FollowerSettings followers;

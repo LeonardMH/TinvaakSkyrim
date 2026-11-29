@@ -373,6 +373,7 @@ std::string Command::Describe() const
     case CommandKind::CastSpell: return "Cast " + what;
     case CommandKind::CastOnFollower: return std::format("Cast {} on {}", what, follower ? follower->display : "?");
     case CommandKind::HoldSpell: return "Hold " + what;
+    case CommandKind::MaintainSpell: return "Maintain " + what;
     case CommandKind::Release: return "Release";
     case CommandKind::Shout: return target ? std::format("{} ({} word{})", target->display, target->words, target->words == 1 ? "" : "s") : "Shout";
     case CommandKind::EquipShout: return what;

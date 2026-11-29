@@ -30,6 +30,7 @@ const std::vector<Pattern>& Patterns()
         { CommandKind::CastOnFollower, { W(Word::Cast), S(SlotKind::Spell), S(SlotKind::Follower) }, kSpell },
         { CommandKind::CastOnFollower, { S(SlotKind::Spell), S(SlotKind::Follower) }, kSpell },
         { CommandKind::HoldSpell, { W(Word::Hold), S(SlotKind::Spell), OptHand() }, kSpell },
+        { CommandKind::MaintainSpell, { W(Word::Maintain), S(SlotKind::Spell), OptHand() }, kSpell },
         { CommandKind::Release, { W(Word::Release) }, kFixed },
 
         // Shouts and powers

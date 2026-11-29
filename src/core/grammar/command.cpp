@@ -10,6 +10,7 @@ std::string_view ToString(CommandKind kind) noexcept
     case CommandKind::CastSpell: return "castSpell";
     case CommandKind::CastOnFollower: return "castOnFollower";
     case CommandKind::HoldSpell: return "holdSpell";
+    case CommandKind::MaintainSpell: return "maintainSpell";
     case CommandKind::Release: return "release";
     case CommandKind::Shout: return "shout";
     case CommandKind::EquipShout: return "equipShout";

@@ -72,7 +72,7 @@ std::string VocabSettingsKey(const Settings& s)
 {
     auto j = nlohmann::json(s);
     for (const char* k : { "hud", "micDevice", "mode", "vadSensitivity", "pushToTalk", "mute", "dev", "voiceEnabled",
-                           "inferenceThreads", "modelId" }) {
+                           "inferenceThreads", "modelId", "maintain" }) {
         j.erase(k);
     }
     return j.dump();
@@ -229,6 +229,7 @@ void Controller::OnGameLoaded()
 {
     gameLoaded_ = true;
     game_.CancelSequences();
+    executor_->Maintain().Reset();
     ledgerNeedsIds_ = true;
     loadedAt_ = game_.Now();
     MarkVocabularyDirty();
@@ -872,8 +873,8 @@ void Controller::Load(SKSE::SerializationInterface* intfc)
             if (!persist::DecodeLedger(buf, version, data_, &err)) logs::error("co-save TVKL: {}", err);
         }
     }
-    logs::info("co-save: {} recitals, {} outfits, {} undo runs", data_.recitals.size(), data_.outfits.size(),
-               data_.ledger.Runs().size());
+    logs::info("co-save: {} recitals, {} outfits, {} maintained spells, {} undo runs", data_.recitals.size(), data_.outfits.size(),
+               data_.maintained.size(), data_.ledger.Runs().size());
     MarkVocabularyDirty();
 }
 

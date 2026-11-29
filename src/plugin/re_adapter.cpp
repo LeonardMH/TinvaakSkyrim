@@ -237,6 +237,11 @@ PlayerStatus GameAdapter::GetStatus()
                            ui->IsMenuOpen(RE::Console::MENU_NAME);
     }
     s.shoutCooldown = p->GetVoiceRecoveryTime();
+    s.inCombat = p->IsInCombat();
+    s.sneaking = state && state->IsSneaking();
+    // Hands a native cast can't borrow: on a horse, in water, seated, or mid attack or cast.
+    s.handsFree = !p->IsOnMount() && !(state && (state->IsSwimming() || state->IsSitting())) && !p->IsAttacking() &&
+                  p->WhoIsCasting() == 0;
     return s;
 }
 
@@ -265,6 +270,18 @@ std::optional<SpellInfo> GameAdapter::GetSpell(const FormRef& ref)
     }
     info.magickaCost = Player() ? item->CalculateMagickaCost(Player()) : 0.0f;
     info.duration = LongestDuration(item);
+    // A dual cast needs a perk with the Can Dual Cast Spell entry point (the vanilla school perks,
+    // or an overhaul's own) and a spell that has dual cast effects.
+    if (auto* p = Player(); p && item->GetSpellType() == RE::MagicSystem::SpellType::kSpell && !item->GetNoDualCastModifications()) {
+        float can = 0.0f;
+        RE::BGSEntryPoint::HandleEntryPoint(RE::BGSEntryPoint::ENTRY_POINT::kCanDualCastSpell, p, item, &can);
+        info.canDualCast = can != 0.0f;
+    }
+    float dualMult = 2.8f;
+    if (auto* gs = RE::GameSettingCollection::GetSingleton()) {
+        if (auto* setting = gs->GetSetting("fMagicDualCastingCostMult")) dualMult = setting->GetFloat();
+    }
+    info.dualCastCost = info.magickaCost * dualMult;
     return info;
 }
 
@@ -436,7 +453,7 @@ ActionResult GameAdapter::CastNative(const FormRef& ref, Hand hand)
     if (!spell) return ActionResult::Fail("Spell not found");
     Sequence s{ Sequence::Kind::Native };
     s.form = ref;
-    s.hand = hand == Hand::Left ? Hand::Left : Hand::Right;
+    s.hand = hand;  // both hands: a dual cast with the perk, else one cast from each
     s.hold = std::max(spell->GetChargeTime(), 0.0f) + 0.15f;
     s.before = GetHands();
     sequence_ = s;

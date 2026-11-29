@@ -27,7 +27,7 @@ constexpr std::uint32_t FourCC(const char (&s)[5]) noexcept
 }
 
 inline constexpr std::uint32_t kPluginId = FourCC("TVAK");
-inline constexpr std::uint32_t kRecordCharacter = FourCC("TVKR");  // recitals and outfits
+inline constexpr std::uint32_t kRecordCharacter = FourCC("TVKR");  // recitals, outfits, maintained spells
 inline constexpr std::uint32_t kRecordLedger = FourCC("TVKL");     // undo ledger and previous outfits
 inline constexpr std::uint32_t kCharacterVersion = 1;
 inline constexpr std::uint32_t kLedgerVersion = 1;

@@ -752,6 +752,67 @@ void __stdcall BalancePage()
     if (changed) c.SettingsChanged();
 }
 
+// ---------------------------------------------------------------- Maintain
+
+int g_maintainAdd = 0;
+
+void __stdcall MaintainPage()
+{
+    auto& c = Controller::Get();
+    auto& s = c.GetSettings();
+    auto& data = c.Data();
+    bool changed = false;
+    I::TextWrapped("%s", T("Spells kept up: each is cast again shortly before it runs out. Say \"maintain <spell>\" to add one and \"end <spell>\" to stop."));
+    changed |= I::Checkbox(T("Maintain spells"), &s.maintain.enabled);
+    changed |= I::Checkbox(T("Also in combat"), &s.maintain.inCombat);
+    Help(T("Off: spells are recast only out of combat."));
+    changed |= I::Checkbox(T("Also while sneaking"), &s.maintain.whileSneaking);
+    Help(T("Off: a cast makes noise, so recasts wait until you stand up."));
+    changed |= I::SliderFloat(T("Recast with this many seconds left"), &s.maintain.refreshSec, 1.0f, 60.0f, "%.0f");
+    changed |= EnumCombo(T("Cast as"), s.maintain.castMode, std::array<const char*, 2>{ "Native (animation, dual casting)", "Quick (instant, one hand)" });
+    I::SeparatorText(T("Maintained spells (this character)"));
+    if (data.maintained.empty()) I::TextDisabled("%s", T("None yet."));
+    int remove = -1;
+    for (std::size_t i = 0; i < data.maintained.size(); ++i) {
+        auto& m = data.maintained[i];
+        I::PushID(static_cast<int>(i));
+        I::Text("%s%s", m.name.empty() ? m.spell.Key().c_str() : m.name.c_str(), Lookup(m.spell) ? "" : " (missing)");
+        I::SameLine();
+        I::SetNextItemWidth(220.0f);
+        EnumCombo("##hand", m.hand, std::array<const char*, 3>{ "Left hand", "Right hand", "Both (dual cast when possible)" });
+        I::SameLine();
+        I::TextDisabled("%s", c.Exec().Maintain().Status(m.spell).c_str());
+        I::SameLine();
+        if (I::Button(T("Remove"))) remove = static_cast<int>(i);
+        I::PopID();
+    }
+    if (remove >= 0) data.maintained.erase(data.maintained.begin() + remove);
+    if (auto snap = c.Vocab()) {
+        std::vector<const VocabEntry*> spells;
+        for (const auto& e : snap->vocab->Entries()) {
+            if (e.kind == EntryKind::Spell && e.concentration != true) spells.push_back(&e);
+        }
+        if (!spells.empty()) {
+            g_maintainAdd = std::clamp(g_maintainAdd, 0, static_cast<int>(spells.size()) - 1);
+            I::SetNextItemWidth(260.0f);
+            if (I::BeginCombo("##maintainadd", spells[g_maintainAdd]->display.c_str())) {
+                for (int i = 0; i < static_cast<int>(spells.size()); ++i) {
+                    if (I::Selectable(spells[i]->display.c_str(), i == g_maintainAdd)) g_maintainAdd = i;
+                }
+                I::EndCombo();
+            }
+            I::SameLine();
+            if (I::Button(T("Maintain"))) {
+                Command cmd;
+                cmd.kind = CommandKind::MaintainSpell;
+                cmd.target = *spells[g_maintainAdd];
+                c.ShowHud(c.Exec().Execute(cmd).hud, true);
+            }
+        }
+    }
+    if (changed) c.SettingsChanged();
+}
+
 // ---------------------------------------------------------------- Log
 
 int g_logFilter = 0;
@@ -880,6 +941,7 @@ void Register()
     SKSEMenuFramework::AddSectionItem("Vocabulary", VocabularyPage);
     SKSEMenuFramework::AddSectionItem("Command words", CommandWordsPage);
     SKSEMenuFramework::AddSectionItem("Recitals", RecitalsPage);
+    SKSEMenuFramework::AddSectionItem("Maintain", MaintainPage);
     SKSEMenuFramework::AddSectionItem("Outfits", OutfitsPage);
     SKSEMenuFramework::AddSectionItem("Followers", FollowersPage);
     SKSEMenuFramework::AddSectionItem("Balance", BalancePage);
