@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <optional>
 
 #include "listener/util.h"
@@ -122,7 +123,7 @@ void Pipeline::SetDevice(const std::string& name)
 
 ipc::Devices Pipeline::GetDevices() const { return ipc::Devices{ AudioCapture::ListDevices(), capture_.DeviceName() }; }
 
-void Pipeline::EmitUtterance(const EngineResult& r, const char* source, double endMs)
+void Pipeline::EmitUtterance(const EngineResult& r, const char* source, double endMs, const std::string& note)
 {
     ipc::Utterance u;
     {
@@ -134,8 +135,14 @@ void Pipeline::EmitUtterance(const EngineResult& r, const char* source, double e
     u.decodeMs = r.decodeMs;
     u.latencyMs = static_cast<float>(NowMs() - endMs);
     u.source = source;
-    Info("[{}] {:.2f}s audio, {:.0f} ms decode: {}", source, r.audioSec, r.decodeMs,
-         r.nbest.empty() ? std::string("(nothing)") : r.nbest.front().text);
+    // Every hypothesis with its confidence, and how loud the segment was: what the plugin's
+    // matcher gets, for reading misses afterwards.
+    std::string heard;
+    for (const auto& h : r.nbest) {
+        heard += std::format("{}{} ({:.2f})", heard.empty() ? "" : " | ", h.text, h.confidence);
+    }
+    Info("[{}] {:.2f}s audio, {:.0f} ms decode{}: {}", source, r.audioSec, r.decodeMs, note,
+         heard.empty() ? std::string("(nothing)") : heard);
     emit_(u);
 }
 
@@ -172,8 +179,27 @@ void Pipeline::HandleSegment(std::vector<float> pcm, const char* source, double 
             return;  // the audio is dropped here: nothing is written to disk
         }
     }
+    // Loudness (dBFS, without the pre-roll) and the gap since the previous segment ended.
+    std::string note;
+    {
+        const std::size_t skip = std::min<std::size_t>(pcm.size() / 2, kSampleRate * 3 / 10);
+        double e = 0.0;
+        float peak = 0.0f;
+        for (std::size_t i = skip; i < pcm.size(); ++i) {
+            e += static_cast<double>(pcm[i]) * pcm[i];
+            peak = std::max(peak, std::abs(pcm[i]));
+        }
+        const double rms = std::sqrt(e / static_cast<double>(std::max<std::size_t>(1, pcm.size() - skip)));
+        const auto db = [](double v) { return v > 0.0 ? 20.0 * std::log10(v) : -120.0; };
+        note = std::format(", {:.0f} dB rms, {:.0f} dB peak", db(rms), db(peak));
+        const double start = endMs - static_cast<double>(pcm.size() - skip) * 1000.0 / kSampleRate;
+        if (lastSegmentEndMs_ > 0.0 && std::string_view(source) == "mic") {
+            note += std::format(", {:.2f}s after the last", std::max(0.0, start - lastSegmentEndMs_) / 1000.0);
+        }
+        if (std::string_view(source) == "mic") lastSegmentEndMs_ = endMs;
+    }
     const auto r = engine_->Decode(pcm);
-    EmitUtterance(r, source, endMs);
+    EmitUtterance(r, source, endMs, note);
 }
 
 void Pipeline::CheckForSilence(const std::vector<float>& samples)

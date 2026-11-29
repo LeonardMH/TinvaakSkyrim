@@ -355,6 +355,15 @@ void Controller::HandleUtterance(const ipc::Utterance& u)
     const auto result = Match(hyps, *snap->vocab, snap->words, ms);
     const auto key = UnixMs();
     log_.Add(MakeLogEntry(key, hyps, result, u.latencyMs, u.source));
+    {
+        // The decision and its runner-up, so a miss can be read from Tinvaak.log afterwards.
+        std::string heard;
+        for (const auto& h : hyps) heard += std::format("{}\"{}\"", heard.empty() ? "" : " | ", h.text);
+        std::string why = result.accepted ? std::string("accepted") : "rejected (" + result.reason + ")";
+        if (!result.top.empty()) why += std::format(": {} {:.2f}", result.top[0].command.Describe(), result.top[0].score);
+        if (result.top.size() > 1) why += std::format(", next {} {:.2f}", result.top[1].command.Describe(), result.top[1].score);
+        logs::info("heard {} -> {}", heard, why);
+    }
     if (result.accepted) {
         ExecuteOnGameThread(*result.command, key);
     } else if (u.source == "ptt" || (!result.top.empty() && result.score > ms.acceptThreshold - 0.12)) {

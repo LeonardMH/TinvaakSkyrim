@@ -55,7 +55,7 @@ private:
     // Tells the plugin when Windows reports the microphone muted, and when it isn't any more.
     void CheckForSilence(const std::vector<float>& samples);
     void HandleSegment(std::vector<float> pcm, const char* source, double endMs);
-    void EmitUtterance(const EngineResult& r, const char* source, double endMs);
+    void EmitUtterance(const EngineResult& r, const char* source, double endMs, const std::string& note);
 
     std::function<void(const ipc::Message&)> emit_;
     PipelineOptions options_;
@@ -81,6 +81,7 @@ private:
     std::atomic<bool> levelMeter_{ false };
     std::vector<float> pttBuffer_;
     std::size_t silentSamples_ = 0;  // worker thread only
+    double lastSegmentEndMs_ = 0.0;  // worker thread only
     bool micMuted_ = false;
 
     // Teach

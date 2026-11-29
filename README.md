@@ -57,7 +57,7 @@ Some antivirus products are suspicious of a game spawning a helper that opens th
 
 - **The indicator says "Mic muted" or "No mic sound".** Windows or the headset has the microphone muted, so Tinvaak gets only silence. Unmute it with the headset's mute button, or in Windows Settings > System > Sound > Input.
 - **Check the microphone outside the game.** From the folder that holds `TinvaakListener.exe` (`Data\SKSE\Plugins\Tinvaak`), run `TinvaakListener.exe --mic-check`. It opens the microphone the same way the game does for 5 seconds and prints its levels and whether Windows has it muted. Nothing is recorded. Add `--device "name"` to test another microphone (`--list-devices` lists them).
-- **The Log page** shows what Tinvaak heard and why it rejected anything.
+- **The Log page** shows what Tinvaak heard and why it rejected anything. `Documents\My Games\Skyrim Special Edition\SKSE\Tinvaak.log` keeps the same for the whole session: each line starting `heard` gives what the recognizer wrote, what Tinvaak made of it, and the runner-up. `TinvaakListener.log` next to it has how loud each piece of speech was.
 
 ## Data
 
